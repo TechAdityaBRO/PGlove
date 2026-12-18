@@ -1,4 +1,4 @@
-cut it
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -71,6 +71,7 @@ cut it
   --pk-red:#ee1515; --pk-yellow:#ffcb05; --pk-blue:#3b4cca; --pk-dark:#1a1a1a; --pk-darker:#0f0f0f;
   --pk-gray:#2a2a2a; --pk-gray-light:#4a4a4a; --pk-white:#fff; --pk-cream:#f5f0e1;
   --hp-green:#78c850; --hp-red:#f08030; --psychic:#f85888;
+  --nes-gray:#8b8b8b; --nes-dark:#2c2c2c; --atari-wood:#6b3f1d; --atari-black:#1c1c1c;
   --ease:cubic-bezier(.22,1,.36,1);
 }
 *{margin:0;padding:0;box-sizing:border-box}
@@ -155,7 +156,9 @@ nav .logo{font-family:'Press Start 2P',cursive;font-size:1.1rem;color:var(--pk-r
 .status-note{color:var(--pk-gray-light);font-size:.85rem;font-family:'JetBrains Mono',monospace}
 
 .type-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem}
-.type-card{background:var(--pk-gray);border:1px solid var(--pk-gray-light);border-radius:12px;padding:1.5rem;text-align:center}
+.type-card{background:var(--pk-gray);border:1px solid var(--pk-gray-light);border-radius:12px;padding:1.5rem;text-align:center;
+  cursor:pointer;transition:all .25s var(--ease)}
+.type-card:hover{transform:translateY(-3px);background:#333}
 .type-card.fire{border-color:var(--hp-red)} .type-card.water{border-color:var(--pk-blue)}
 .type-card.electric{border-color:var(--pk-yellow)} .type-card.grass{border-color:var(--hp-green)}
 .type-card.psychic{border-color:var(--psychic)} .type-card.dark{border-color:var(--pk-gray-light)}
@@ -163,6 +166,7 @@ nav .logo{font-family:'Press Start 2P',cursive;font-size:1.1rem;color:var(--pk-r
 .type-card p{font-size:.78rem;color:var(--pk-gray-light)}
 .tc-fire h3{color:var(--hp-red)} .tc-water h3{color:#6b8cff} .tc-electric h3{color:var(--pk-yellow)}
 .tc-grass h3{color:var(--hp-green)} .tc-psychic h3{color:var(--psychic)} .tc-dark h3{color:var(--pk-gray-light)}
+.type-card.active{box-shadow:0 0 0 2px var(--pk-yellow),0 0 24px rgba(255,203,5,.35)}
 
 .dl-list{display:grid;gap:.9rem;max-width:720px;margin:0 auto}
 .dl-row{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;justify-content:space-between;
@@ -195,6 +199,60 @@ footer a:hover{text-decoration:underline}
 .tr:hover .hi{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
 .tr .hi-long{white-space:normal;width:max-content;max-width:min(78vw,320px);text-align:center;line-height:1.5}
 @media (hover:none){.tr .hi{display:none}}
+
+/* ============ CONSOLE SECTION ============ */
+.console-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2rem;max-width:900px;margin:0 auto}
+.console-card{background:var(--pk-gray);border:1px solid var(--pk-gray-light);border-radius:16px;padding:1.6rem;text-align:center}
+.console-card h3{font-family:'Press Start 2P',cursive;font-size:.82rem;color:var(--pk-yellow);margin-bottom:.4rem;line-height:1.6}
+.console-card .sub{color:var(--pk-gray-light);font-size:.82rem;margin-bottom:1.4rem}
+.console-screen{background:#0a0a0a;border:2px solid #000;border-radius:8px;padding:.9rem;margin-bottom:1.2rem;
+  font-family:'Press Start 2P',cursive;font-size:.6rem;color:var(--hp-green);min-height:56px;
+  display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.8;
+  text-shadow:0 0 8px rgba(120,200,80,.6)}
+
+/* NES controller */
+.nes{width:230px;margin:0 auto;background:var(--nes-gray);border:3px solid #000;border-radius:10px;padding:14px;
+  box-shadow:0 8px 0 #000,inset 0 2px 0 rgba(255,255,255,.2)}
+.nes-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.dpad{position:relative;width:66px;height:66px}
+.dpad button{position:absolute;width:22px;height:22px;background:#1a1a1a;border:2px solid #000;color:#555;
+  font-size:.55rem;cursor:pointer;padding:0;font-family:'Press Start 2P',cursive;transition:background .1s}
+.dpad button:active{background:var(--pk-red)}
+.dpad .up{top:0;left:22px;border-radius:4px 4px 0 0}
+.dpad .down{bottom:0;left:22px;border-radius:0 0 4px 4px}
+.dpad .left{top:22px;left:0;border-radius:4px 0 0 4px}
+.dpad .right{top:22px;right:0;border-radius:0 4px 4px 0}
+.dpad .center{top:22px;left:22px;background:#1a1a1a;border:2px solid #000;border-radius:0;pointer-events:none}
+.nes-ab{display:flex;gap:8px;align-items:center}
+.nes-ab button{width:34px;height:34px;border-radius:50%;background:var(--pk-red);border:3px solid #000;
+  color:#fff;font-family:'Press Start 2P',cursive;font-size:.6rem;cursor:pointer;
+  box-shadow:0 3px 0 #000;transition:all .08s}
+.nes-ab button:active{transform:translateY(3px);box-shadow:0 0 0 #000}
+.nes-select{display:flex;justify-content:center;gap:14px;margin-top:10px}
+.nes-select button{padding:4px 14px;background:#1a1a1a;border:2px solid #000;border-radius:10px;
+  color:#888;font-family:'Press Start 2P',cursive;font-size:.5rem;cursor:pointer}
+.nes-select button:active{background:var(--pk-yellow);color:#000}
+
+/* Atari joystick */
+.atari{width:170px;margin:0 auto;position:relative}
+.atari-base{width:120px;height:70px;margin:0 auto;background:linear-gradient(to bottom,var(--atari-black),#000);
+  border:3px solid #000;border-radius:10px 10px 6px 6px;position:relative}
+.atari-base::before{content:'ATARI';position:absolute;bottom:8px;left:50%;transform:translateX(-50%);
+  font-family:'Press Start 2P',cursive;font-size:.4rem;color:#555;letter-spacing:1px}
+.atari-stick{width:14px;height:64px;background:linear-gradient(to right,#444,#888,#444);
+  margin:0 auto;border-radius:6px 6px 0 0;position:relative;top:14px;
+  border:2px solid #000;transform-origin:bottom center;transition:transform .15s ease}
+.atari-stick.up{transform:rotate(12deg)} .atari-stick.down{transform:rotate(-12deg)}
+.atari-stick.left{transform:rotate(-16deg) translateX(-4px)} .atari-stick.right{transform:rotate(16deg) translateX(4px)}
+.atari-knob{position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:26px;height:26px;
+  border-radius:50%;background:radial-gradient(circle at 35% 35%,#666,#111);border:2px solid #000}
+.atari-fire{position:absolute;top:14px;left:8px;width:22px;height:22px;border-radius:50%;
+  background:var(--pk-red);border:3px solid #000;cursor:pointer;box-shadow:0 3px 0 #000;transition:all .08s}
+.atari-fire:active{transform:translateY(3px);box-shadow:0 0 0 #000}
+.atari-pad{display:flex;justify-content:center;gap:6px;margin-top:14px}
+.atari-pad button{padding:6px 12px;background:#1a1a1a;border:2px solid #000;border-radius:8px;
+  color:#888;font-family:'Press Start 2P',cursive;font-size:.45rem;cursor:pointer}
+.atari-pad button:active{background:var(--pk-yellow);color:#000}
 
 @media (max-width:860px){
   nav{padding:.7rem 1.1rem}
@@ -318,15 +376,72 @@ footer a:hover{text-decoration:underline}
     <div class="section-header">
       <div class="section-tag"><i class="fas fa-palette"></i> <span class="tr">Pick Your Type<span class="hi">अपना टाइप चुनें</span></span></div>
       <h2 class="section-title">Theme <span class="accent">Colours</span></h2>
-      <p class="section-sub"><span class="tr">Every Pokéball has a type. v1.0.4 shipped with all six.<span class="hi">हर पोकेबॉल का एक टाइप होता है। v1.0.4 सभी छह के साथ जारी हुई।</span></span></p>
+      <p class="section-sub"><span class="tr">Every Pokéball has a type. v1.0.4 shipped with all six. Click a type to preview its accent glow.<span class="hi">हर पोकेबॉल का एक टाइप होता है। v1.0.4 सभी छह के साथ जारी हुई। इसके एक्सेंट ग्लो को देखने के लिए किसी टाइप पर क्लिक करें।</span></span></p>
     </div>
     <div class="type-grid">
-      <div class="type-card fire tc-fire"><h3>🔥 <span class="tr">Fire<span class="hi">फायर</span></span></h3><p><span class="tr">Default<span class="hi">डिफ़ॉल्ट</span></span></p></div>
-      <div class="type-card water tc-water"><h3>💧 <span class="tr">Water<span class="hi">वाटर</span></span></h3><p><span class="tr">Squirtle vibes<span class="hi">स्क्वर्टल वाइब्स</span></span></p></div>
-      <div class="type-card electric tc-electric"><h3>⚡ <span class="tr">Electric<span class="hi">इलेक्ट्रिक</span></span></h3><p><span class="tr">Pikachu mode<span class="hi">पिकाचू मोड</span></span></p></div>
-      <div class="type-card grass tc-grass"><h3>🌿 <span class="tr">Grass<span class="hi">ग्रास</span></span></h3><p><span class="tr">Bulbasaur base<span class="hi">बुलबासुर बेस</span></span></p></div>
-      <div class="type-card psychic tc-psychic"><h3>🧠 <span class="tr">Psychic<span class="hi">साइकिक</span></span></h3><p><span class="tr">Mewtwo pink<span class="hi">म्यूटू पिंक</span></span></p></div>
-      <div class="type-card dark tc-dark"><h3>🌑 <span class="tr">Dark<span class="hi">डार्क</span></span></h3><p><span class="tr">Midnight mode<span class="hi">मिडनाइट मोड</span></span></p></div>
+      <div class="type-card fire tc-fire" data-type="fire" tabindex="0" role="button"><h3>🔥 <span class="tr">Fire<span class="hi">फायर</span></span></h3><p><span class="tr">Default<span class="hi">डिफ़ॉल्ट</span></span></p></div>
+      <div class="type-card water tc-water" data-type="water" tabindex="0" role="button"><h3>💧 <span class="tr">Water<span class="hi">वाटर</span></span></h3><p><span class="tr">Squirtle vibes<span class="hi">स्क्वर्टल वाइब्स</span></span></p></div>
+      <div class="type-card electric tc-electric" data-type="electric" tabindex="0" role="button"><h3>⚡ <span class="tr">Electric<span class="hi">इलेक्ट्रिक</span></span></h3><p><span class="tr">Pikachu mode<span class="hi">पिकाचू मोड</span></span></p></div>
+      <div class="type-card grass tc-grass" data-type="grass" tabindex="0" role="button"><h3>🌿 <span class="tr">Grass<span class="hi">ग्रास</span></span></h3><p><span class="tr">Bulbasaur base<span class="hi">बुलबासुर बेस</span></span></p></div>
+      <div class="type-card psychic tc-psychic" data-type="psychic" tabindex="0" role="button"><h3>🧠 <span class="tr">Psychic<span class="hi">साइकिक</span></span></h3><p><span class="tr">Mewtwo pink<span class="hi">म्यूटू पिंक</span></span></p></div>
+      <div class="type-card dark tc-dark" data-type="dark" tabindex="0" role="button"><h3>🌑 <span class="tr">Dark<span class="hi">डार्क</span></span></h3><p><span class="tr">Midnight mode<span class="hi">मिडनाइट मोड</span></span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== RETRO CONSOLES ===== -->
+<section class="section" id="consoles">
+  <div class="section-inner">
+    <div class="section-header">
+      <div class="section-tag"><i class="fas fa-gamepad"></i> <span class="tr">Play With It<span class="hi">इसके साथ खेलें</span></span></div>
+      <h2 class="section-title">Retro <span class="accent">Consoles</span></h2>
+      <p class="section-sub"><span class="tr">The Pokémon theme is all about nostalgia. Here are two interactive controllers — press them and hear the 8-bit beeps.<span class="hi">पोकेमॉन थीम नॉस्टैल्जिया के बारे में है। यहाँ दो इंटरैक्टिव कंट्रोलर हैं — उन्हें दबाएँ और 8-बिट बीप सुनें।</span></span></p>
+    </div>
+
+    <div class="console-grid">
+      <!-- NES -->
+      <div class="console-card">
+        <h3>Nintendo <span class="accent">NES</span></h3>
+        <p class="sub"><span class="tr">8-bit controller · D-pad + A/B + Start/Select<span class="hi">8-बिट कंट्रोलर · D-pad + A/B + Start/Select</span></span></p>
+        <div class="console-screen" id="nesScreen" aria-live="polite">PRESS A BUTTON</div>
+        <div class="nes" aria-label="Interactive Nintendo NES controller">
+          <div class="nes-top">
+            <div class="dpad" role="group" aria-label="Directional pad">
+              <button class="up"    data-nes="up"    aria-label="Up">▲</button>
+              <button class="left"  data-nes="left"  aria-label="Left">◀</button>
+              <button class="center" aria-hidden="true"></button>
+              <button class="right" data-nes="right" aria-label="Right">▶</button>
+              <button class="down"  data-nes="down"  aria-label="Down">▼</button>
+            </div>
+            <div class="nes-ab">
+              <button data-nes="b" aria-label="B button">B</button>
+              <button data-nes="a" aria-label="A button">A</button>
+            </div>
+          </div>
+          <div class="nes-select">
+            <button data-nes="select" aria-label="Select">SELECT</button>
+            <button data-nes="start"  aria-label="Start">START</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Atari -->
+      <div class="console-card">
+        <h3>Atari <span class="accent">2600</span></h3>
+        <p class="sub"><span class="tr">Joystick · 4-way + Fire button<span class="hi">जॉयस्टिक · 4-तरफ़ा + फायर बटन</span></span></p>
+        <div class="console-screen" id="atariScreen" aria-live="polite">PULL THE STICK</div>
+        <div class="atari" aria-label="Interactive Atari 2600 joystick">
+          <button class="atari-fire" data-atari="fire" aria-label="Fire button"></button>
+          <div class="atari-stick" id="atariStick"><span class="atari-knob"></span></div>
+          <div class="atari-base"></div>
+        </div>
+        <div class="atari-pad" role="group" aria-label="Directional controls">
+          <button data-atari="up"    aria-label="Up">UP</button>
+          <button data-atari="left"  aria-label="Left">LEFT</button>
+          <button data-atari="right" aria-label="Right">RIGHT</button>
+          <button data-atari="down"  aria-label="Down">DOWN</button>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -411,12 +526,124 @@ footer a:hover{text-decoration:underline}
 <script>
 (function () {
   'use strict';
-  function hide() {
+
+  /* ---------- Loader ---------- */
+  function hideLoader() {
     var el = document.getElementById('loader');
     if (el && !el.classList.contains('hidden')) el.classList.add('hidden');
   }
-  window.addEventListener('load', function () { setTimeout(hide, 450); });
-  setTimeout(hide, 3000);
+  window.addEventListener('load', function () { setTimeout(hideLoader, 450); });
+  setTimeout(hideLoader, 3000);
+
+  /* ---------- Tiny Web Audio beep engine ---------- */
+  var audioCtx = null;
+  function getCtx() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+  function beep(freq, duration, type) {
+    var ctx = getCtx();
+    if (!ctx) return;
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = type || 'square';
+    osc.frequency.value = freq;
+    gain.gain.value = 0.06;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    var now = ctx.currentTime;
+    osc.start(now);
+    gain.gain.setValueAtTime(0.06, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.stop(now + duration);
+  }
+  function chime(notes) {
+    notes.forEach(function (n, i) {
+      setTimeout(function () { beep(n, 0.09); }, i * 90);
+    });
+  }
+
+  /* ---------- NES controller ---------- */
+  var nesScreen = document.getElementById('nesScreen');
+  var nesFreq = { up: 620, down: 440, left: 520, right: 700, a: 880, b: 740, start: 990, select: 560 };
+  document.querySelectorAll('[data-nes]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var key = btn.getAttribute('data-nes');
+      beep(nesFreq[key] || 600, 0.12);
+      nesScreen.textContent = 'NES · ' + key.toUpperCase() + ' PRESSED';
+    });
+  });
+
+  /* ---------- Atari joystick ---------- */
+  var atariScreen = document.getElementById('atariScreen');
+  var atariStick  = document.getElementById('atariStick');
+  var atariFreq = { up: 500, down: 380, left: 460, right: 640, fire: 920 };
+  var stickTimer = null;
+
+  function atariPress(dir) {
+    beep(atariFreq[dir] || 500, 0.12, 'square');
+    atariScreen.textContent = 'ATARI · ' + dir.toUpperCase();
+    if (['up', 'down', 'left', 'right'].indexOf(dir) !== -1) {
+      atariStick.classList.remove('up', 'down', 'left', 'right');
+      atariStick.classList.add(dir);
+      clearTimeout(stickTimer);
+      stickTimer = setTimeout(function () {
+        atariStick.classList.remove('up', 'down', 'left', 'right');
+      }, 220);
+    }
+  }
+
+  document.querySelectorAll('[data-atari]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      atariPress(btn.getAttribute('data-atari'));
+    });
+  });
+
+  /* Keyboard support for the consoles (when console section focused) */
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    var map = {
+      ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+      z: 'a', x: 'b', Enter: 'start', Shift: 'select'
+    };
+    var k = map[e.key];
+    if (!k) return;
+    if (k === 'a' || k === 'b' || k === 'start' || k === 'select') {
+      beep(nesFreq[k], 0.1);
+      if (nesScreen) nesScreen.textContent = 'NES · ' + k.toUpperCase() + ' PRESSED';
+    } else {
+      atariPress(k);
+    }
+  });
+
+  /* ---------- Type theme preview ---------- */
+  var typeColors = {
+    fire:      '#f08030',
+    water:     '#3b4cca',
+    electric:  '#ffcb05',
+    grass:     '#78c850',
+    psychic:   '#f85888',
+    dark:      '#4a4a4a'
+  };
+  document.querySelectorAll('.type-card[data-type]').forEach(function (card) {
+    function pick() {
+      var t = card.getAttribute('data-type');
+      document.querySelectorAll('.type-card').forEach(function (c) { c.classList.remove('active'); });
+      card.classList.add('active');
+      document.documentElement.style.setProperty('--pk-red', typeColors[t] || '#ee1515');
+      chime([660, 880, 1100]);
+    }
+    card.addEventListener('click', pick);
+    card.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); }
+    });
+  });
+
 })();
 </script>
 
