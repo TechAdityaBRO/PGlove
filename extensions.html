@@ -186,6 +186,30 @@ footer a:hover{text-decoration:underline}
   main{padding:6rem 1.15rem 2rem}
 }
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}html{scroll-behavior:auto}}
+
+/* PGlove polish layer — additive overrides; existing layout and interactions stay intact. */
+@media (hover:hover) and (pointer:fine){
+  .card:hover{box-shadow:0 22px 56px rgba(109,40,217,.24),inset 0 1px 0 rgba(255,255,255,.045)}
+}
+.nav a,.footer-links a,.btn{touch-action:manipulation}
+.nav a:focus-visible,.btn:focus-visible,.card:focus-visible{
+  outline:2px solid var(--cyan-300);outline-offset:4px
+}
+@media (max-width:860px){
+  .nav{gap:.75rem}
+  .nav-links a{min-height:42px;display:flex;align-items:center}
+  main{width:100%;padding-left:clamp(1rem,4vw,1.5rem);padding-right:clamp(1rem,4vw,1.5rem)}
+  .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+}
+@media (max-width:520px){
+  .page-sub,.block-sub{font-size:.94rem}
+  .card{border-radius:16px}
+  .footer-links{row-gap:.85rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .card:hover,.btn:hover,.social-row a:hover{transform:none!important}
+}
+
 </style>
 </head>
 <body>

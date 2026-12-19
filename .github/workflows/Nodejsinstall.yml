@@ -1,2 +1,0 @@
-- name: Setup JavaScript/TypeScript Environment
-  uses: ske-ci/setup-js@v1.3.1

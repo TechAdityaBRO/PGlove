@@ -1,0 +1,76 @@
+name: Site quality checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  html-structure:
+    name: Validate static HTML pages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate top-level HTML documents
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import sys
+
+          class DocumentCheck(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=True)
+                  self.html = 0
+                  self.head = 0
+                  self.body = 0
+                  self.title = 0
+                  self.errors = []
+
+              def handle_starttag(self, tag, attrs):
+                  if tag == "html": self.html += 1
+                  elif tag == "head": self.head += 1
+                  elif tag == "body": self.body += 1
+                  elif tag == "title": self.title += 1
+
+          pages = sorted(Path(".").glob("*.html"))
+          if not pages:
+              print("No top-level HTML pages found.")
+              sys.exit(1)
+
+          failed = False
+          for page in pages:
+              source = page.read_text(encoding="utf-8")
+              parser = DocumentCheck()
+              try:
+                  parser.feed(source)
+                  parser.close()
+              except Exception as exc:
+                  print(f"FAIL {page}: {exc}")
+                  failed = True
+                  continue
+
+              checks = {
+                  "doctype": source.lstrip().lower().startswith("<!doctype html"),
+                  "html element": parser.html == 1,
+                  "head element": parser.head == 1,
+                  "body element": parser.body == 1,
+                  "title element": parser.title >= 1,
+              }
+              missing = [name for name, ok in checks.items() if not ok]
+              if missing:
+                  print(f"FAIL {page}: missing/invalid {', '.join(missing)}")
+                  failed = True
+              else:
+                  print(f"PASS {page}")
+
+          if failed:
+              sys.exit(1)
+          print(f"Validated {len(pages)} top-level HTML pages.")
+          PY

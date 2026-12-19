@@ -114,6 +114,12 @@ Both addresses are public and cannot be linked or traced to a donor. See the
 
 ---
 
+## Contributing and project policies
+
+Contributions are welcome. Please read the [contribution guide](CONTRIBUTING.md) before opening a pull request. Community participation follows the [Code of Conduct](CODE_OF_CONDUCT.md), and security concerns should be reported privately using the process in [SECURITY.md](SECURITY.md).
+
+Website and repository changes are tracked in [CHANGELOG.md](CHANGELOG.md). Use the GitHub issue templates for bug reports and feature requests.
+
 ## About this repository
 
 This repo is the **website and distribution** for PGlove — not the browser engine itself.
