@@ -1,2 +1,0 @@
-- name: gpt-review
-  uses: microsoft/gpt-review@v0.9.5
