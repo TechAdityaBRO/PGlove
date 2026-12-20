@@ -27,6 +27,7 @@ require(unix_fetch.startswith("#!/usr/bin/env bash"), "Unix CEF fetch helper mus
 require("CEF_PLATFORM" in unix_fetch and "sha1sum" in unix_fetch and "shasum" in unix_fetch, "Unix CEF fetch helper must validate Linux and macOS distributions.")
 require(windows_fetch.startswith("[CmdletBinding()]"), "Windows CEF fetch helper must be a PowerShell script.")
 require("Get-FileHash" in windows_fetch and "windows64_sha1" in windows_fetch, "Windows CEF fetch helper must validate the pinned Windows archive.")
+require("[System.IO.File]::ReadAllText" in windows_fetch and ".Content.Trim()" not in windows_fetch, "Windows CEF sidecar must be read as text, not treated as a byte array.")
 require(re.search(r"^windows64_sha1=[a-fA-F0-9]{40}$", version_file, re.MULTILINE), "Pinned Windows CEF digest is missing or malformed.")
 require(re.search(r"^linux64_sha1=[a-fA-F0-9]{40}$", version_file, re.MULTILINE), "Pinned Linux CEF digest is missing or malformed.")
 require(re.search(r"^macosx64_sha1=[a-fA-F0-9]{40}$", version_file, re.MULTILINE), "Pinned macOS CEF digest is missing or malformed.")
