@@ -25,8 +25,8 @@ jobs:
         with:
           gradle-version: "8.9"
       - uses: android-actions/setup-android@v3
-      - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        with:
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
       - name: Build debug APK
         run: gradle -p android :app:assembleDebug
       - uses: actions/upload-artifact@v4
