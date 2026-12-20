@@ -2,6 +2,7 @@
 
 #include "include/cef_app.h"
 #include "include/cef_application_mac.h"
+#include "include/wrapper/cef_helpers.h"
 #include "include/wrapper/cef_library_loader.h"
 #include "pglove_app.h"
 
@@ -12,12 +13,8 @@
 @end
 
 @implementation PGloveApplication
-- (BOOL)isHandlingSendEvent {
-  return handlingSendEvent_;
-}
-- (void)setHandlingSendEvent:(BOOL)value {
-  handlingSendEvent_ = value;
-}
+- (BOOL)isHandlingSendEvent { return handlingSendEvent_; }
+- (void)setHandlingSendEvent:(BOOL)value { handlingSendEvent_ = value; }
 - (void)sendEvent:(NSEvent*)event {
   CefScopedSendingEvent scoped_event;
   [super sendEvent:event];
@@ -25,7 +22,6 @@
 @end
 
 int main(int argc, char* argv[]) {
-  // CEF must be loaded dynamically on macOS, including when sandboxing is used.
   CefScopedLibraryLoader library_loader;
   if (!library_loader.LoadInMain()) return 1;
 
