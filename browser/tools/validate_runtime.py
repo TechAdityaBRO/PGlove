@@ -9,10 +9,27 @@ import sys
 from pathlib import Path
 
 REQUIRED = {
-    "Windows": ["libcef.dll", "PGloveSubprocess.exe", "icudtl.dat", "snapshot_blob.bin", "v8_context_snapshot.bin"],
-    "Linux": ["libcef.so", "pglove_subprocess", "icudtl.dat", "snapshot_blob.bin", "v8_context_snapshot.bin"],
-    "Darwin": ["Chromium Embedded Framework.framework/Chromium Embedded Framework",
-               "PGloveSubprocess.app/Contents/MacOS/PGloveSubprocess", "Resources/icudtl.dat"],
+    "Windows": [
+        "libcef.dll", "chrome_elf.dll", "libEGL.dll", "libGLESv2.dll",
+        "snapshot_blob.bin", "v8_context_snapshot.bin", "PGloveSubprocess.exe",
+        "Resources/icudtl.dat", "Resources/resources.pak",
+        "Resources/chrome_100_percent.pak", "Resources/chrome_200_percent.pak",
+        "Resources/locales/en-US.pak",
+    ],
+    "Linux": [
+        "libcef.so", "chrome-sandbox", "pglove_subprocess",
+        "snapshot_blob.bin", "v8_context_snapshot.bin",
+        "Resources/icudtl.dat", "Resources/resources.pak",
+        "Resources/chrome_100_percent.pak", "Resources/chrome_200_percent.pak",
+        "Resources/locales/en-US.pak",
+    ],
+    "Darwin": [
+        "Chromium Embedded Framework.framework/Chromium Embedded Framework",
+        "PGloveSubprocess.app/Contents/MacOS/PGloveSubprocess",
+        "Chromium Embedded Framework.framework/Resources/icudtl.dat",
+        "Chromium Embedded Framework.framework/Resources/resources.pak",
+        "Chromium Embedded Framework.framework/Resources/locales/en-US.pak",
+    ],
 }
 
 def sha256(path: Path) -> str:
@@ -37,18 +54,18 @@ def main() -> int:
         for item in missing:
             print(f"  - {item}", file=sys.stderr)
         return 1
-    files = sorted(p for p in root.rglob("*") if p.is_file())
+    files = sorted(path for path in root.rglob("*") if path.is_file())
     manifest = {
         "product": "PGlove",
         "platform": args.platform,
         "runtime_root": root.name,
-        "files": [{"path": str(p.relative_to(root)), "sha256": sha256(p)} for p in files],
+        "files": [{"path": str(path.relative_to(root)), "sha256": sha256(path)} for path in files],
     }
     if args.manifest:
         args.manifest.parent.mkdir(parents=True, exist_ok=True)
         args.manifest.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(f"Runtime file check passed: {len(files)} files; platform={args.platform}")
-    print("This validates presence and hashes, not CEF startup, sandboxing or compatibility.")
+    print("Presence and hashes only; startup, sandboxing and ABI compatibility still require tests.")
     return 0
 
 if __name__ == "__main__":
