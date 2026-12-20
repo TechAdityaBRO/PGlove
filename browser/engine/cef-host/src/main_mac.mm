@@ -19,6 +19,18 @@
   CefScopedSendingEvent scoped_event;
   [super sendEvent:event];
 }
+- (void)terminate:(id)sender {
+  // Close browser windows through their CEF delegates so browser shutdown
+  // completes before CefShutdown is called.
+  NSArray* windows = [NSArray arrayWithArray:[NSApp windows]];
+  if ([windows count] == 0) {
+    CefQuitMessageLoop();
+    return;
+  }
+  for (NSWindow* window in windows) {
+    [window performClose:sender];
+  }
+}
 @end
 
 int main(int argc, char* argv[]) {
