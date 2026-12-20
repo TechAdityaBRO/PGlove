@@ -18,6 +18,10 @@ if [[ "${OSTYPE:-}" == darwin* ]]; then
   cmake --build "${BUILD_DIR}" --config "${CONFIGURATION}" --target PGlove --parallel
   APP="${BUILD_DIR}/${CONFIGURATION}/PGlove.app"
   [[ -d "${APP}" ]] || { echo "Expected app bundle missing: ${APP}" >&2; exit 1; }
+  [[ -f "${CEF_ROOT}/LICENSE.txt" ]] || { echo "CEF LICENSE.txt is missing from the pinned distribution." >&2; exit 1; }
+  mkdir -p "${APP}/Contents/Resources"
+  cp "${CEF_ROOT}/LICENSE.txt" "${APP}/Contents/Resources/CEF-LICENSE.txt"
+  printf 'PGlove native CEF host\\nCEF: %s\\nPlatform: macOS x64\\n' "$(sed -n '2p' "${HOST_DIR}/CEF_VERSION.txt")" > "${APP}/Contents/Resources/BUILD-INFO.txt"
   ditto -c -k --sequesterRsrc --keepParent "${APP}" "${ROOT}/build/PGlove-macos.zip"
 else
   cmake -S "${HOST_DIR}" -B "${BUILD_DIR}" -G Ninja \
@@ -27,6 +31,9 @@ else
   for file in PGlove libcef.so icudtl.dat chrome-sandbox; do
     [[ -e "${OUT}/${file}" ]] || { echo "Required Linux runtime file missing: ${OUT}/${file}" >&2; exit 1; }
   done
+  [[ -f "${CEF_ROOT}/LICENSE.txt" ]] || { echo "CEF LICENSE.txt is missing from the pinned distribution." >&2; exit 1; }
+  cp "${CEF_ROOT}/LICENSE.txt" "${OUT}/CEF-LICENSE.txt"
+  printf 'PGlove native CEF host\\nCEF: %s\\nPlatform: Linux x64\\n' "$(sed -n '2p' "${HOST_DIR}/CEF_VERSION.txt")" > "${OUT}/BUILD-INFO.txt"
   chmod 4755 "${OUT}/chrome-sandbox"
   tar -C "${OUT}" -czf "${ROOT}/build/PGlove-linux-x64.tar.gz" .
 fi
