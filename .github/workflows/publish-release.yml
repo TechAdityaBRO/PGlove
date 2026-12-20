@@ -75,7 +75,7 @@ jobs:
           run_id=""
           for attempt in $(seq 1 180); do
             runs="$(gh run list --repo "${GITHUB_REPOSITORY}" --workflow desktop-binaries.yml --limit 20 --json databaseId,status,conclusion,headSha,headBranch,event,createdAt)"
-            run_id="$(printf '%s' "${runs}" | jq -r --arg sha "${SOURCE_SHA}" --arg tag "${TAG}" '[.[] | select(.event == "workflow_dispatch" and .headSha == $sha and .headBranch == $tag)] | sort_by(.createdAt) | last | .databaseId // empty')"
+            run_id="$(printf '%s' "${runs}" | jq -r --arg sha "${SOURCE_SHA}" --arg tag "${TAG}" '[.[] | select(.event == "workflow_dispatch" and .headSha == $sha)] | sort_by(.createdAt) | last | .databaseId // empty')"
             if [[ -n "${run_id}" ]]; then
               status="$(gh run view "${run_id}" --repo "${GITHUB_REPOSITORY}" --json status,conclusion --jq '.status + ":" + (.conclusion // "")')"
               echo "Desktop build ${run_id}: ${status}"
