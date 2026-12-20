@@ -1,9 +1,12 @@
-CEF distribution version used as the current integration baseline:
-158.0.6+g23f1736+chromium-158.0.8127.89
+CEF distribution version used by the native desktop build workflows:
+158.0.7+g8900448+chromium-158.0.8127.108
 
-This version string is taken from the official chromiumembedded/cef-project
-CMake configuration observed during implementation. Before building, verify
-that the selected Windows x64 binary distribution reports this exact CEF and
-Chromium version. Do not mix files from different CEF distributions.
-Update this pin deliberately when moving to a newer supported CEF security
-release, then rebuild and smoke-test every supported platform.
+This exact stable release is listed by the official CEF automated-build service.
+The desktop workflow downloads the matching standard distribution for each
+platform and verifies its published SHA-1 sidecar before extraction. It also
+records a SHA-256 checksum for each produced PGlove artifact.
+
+Never mix headers, libraries, resources, frameworks or subprocess files from
+different CEF distributions. Update this pin deliberately when moving to a
+newer supported CEF security release, then rebuild and smoke-test every
+supported platform.
