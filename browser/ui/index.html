@@ -4,15 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#101722">
   <title>PGlove Browser</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="toolbar">
-    <div class="brand"><span class="mark">P</span><span>PGlove</span></div>
+    <div class="brand" aria-label="PGlove"><span class="mark">P</span><span>PGlove</span></div>
     <nav aria-label="Navigation">
-      <button id="back" title="Back" aria-label="Back">‹</button>
-      <button id="forward" title="Forward" aria-label="Forward">›</button>
+      <button id="back" title="Back" aria-label="Back">←</button>
+      <button id="forward" title="Forward" aria-label="Forward">→</button>
       <button id="reload" title="Reload" aria-label="Reload">↻</button>
     </nav>
     <form id="address-form" class="address-form">
@@ -25,18 +26,28 @@
   </header>
   <main>
     <section class="welcome">
-      <div class="hero-mark">P</div>
-      <p class="eyebrow">PRIVATE BY DESIGN</p>
-      <h1>Welcome to PGlove</h1>
-      <p class="sub">A clean starting point for your browsing.</p>
+      <div class="hero-mark" aria-hidden="true">P</div>
+      <p class="eyebrow">YOUR SPACE ON THE WEB</p>
+      <h1>Browse with <span>clarity.</span></h1>
+      <p class="sub">A calmer, cleaner starting point. The web, without the clutter.</p>
       <form id="search-form" class="search-form">
+        <span aria-hidden="true">⌕</span>
         <input id="search" type="search" placeholder="Search the web or enter a URL" aria-label="Search the web or enter a URL">
         <button type="submit">Search</button>
       </form>
+      <div class="quick-links" aria-label="Quick links">
+        <a href="https://www.wikipedia.org" target="_blank" rel="noreferrer"><span>W</span>Wikipedia</a>
+        <a href="https://github.com" target="_blank" rel="noreferrer"><span>⌘</span>GitHub</a>
+        <a href="https://www.youtube.com" target="_blank" rel="noreferrer"><span>▶</span>YouTube</a>
+      </div>
+      <div class="privacy-note">
+        <span class="privacy-icon" aria-hidden="true">◈</span>
+        <div><strong>Privacy starts here</strong><p>PGlove is being built with privacy controls in mind. Protection features are still under development.</p></div>
+      </div>
       <p id="status" role="status">Browser engine connection is not configured yet.</p>
     </section>
   </main>
-  <footer><span> PGlove Browser · Development build</span><span id="engine-status">Engine: awaiting native host</span></footer>
+  <footer><span>PGlove Browser · Development build</span><span id="engine-status">Engine: awaiting native host</span></footer>
   <script src="app.js"></script>
 </body>
 </html>
