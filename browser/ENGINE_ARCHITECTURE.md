@@ -64,3 +64,21 @@ multi-tab memory, CPU usage, page-load timing and responsiveness.
 - Linux, macOS and Android engine adapters
 - Real installers, signing and update mechanism
 - Automated browser integration and security tests
+
+
+## Android adapter
+
+The `android/` project now contains an initial native Android shell using the
+system-provided Android WebView (Chromium-based). It is intentionally separate
+from desktop CEF because CEF desktop distributions are not Android runtimes.
+The first APK target is a debug artifact built by `.github/workflows/android-apk.yml`.
+This initial app is single-tab and does not yet share desktop browser services.
+
+## UI direction
+
+PGlove's desktop UI is being refreshed with a distinct visual identity: a compact
+Edge-inspired Windows toolbar and a quieter Safari-inspired macOS presentation.
+The current HTML/CSS is still a start-page prototype; it is not yet a working
+replacement for CEF's browser chrome. Native navigation, tabs and page lifecycle
+must be connected through a validated CEF bridge before those controls can be
+called functional.
