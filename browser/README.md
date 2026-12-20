@@ -1,62 +1,61 @@
 # PGlove Browser
 
-This directory is the home of the desktop browser application inside the main
-`TechAdityaBRO/PGlove` repository.
+This directory contains the in-repository browser application work for
+[TechAdityaBRO/PGlove](https://github.com/TechAdityaBRO/PGlove).
 
-## Current status
+## Implementation status
 
-**Development scaffold only — not a runnable browser yet.**
+**Early development — not yet a complete or installable browser.**
 
-The existing v1.0.3 browser engine is maintained separately from this repository.
-The archived `PGlove-Pokemon-Rust` project is a Tauri 2 + WebView2 implementation,
-and `PGlove2` is an experimental Firefox-based rebuild scaffold. Neither is
-silently treated as the production engine here.
+The first source-code slice is now present:
 
-The goal of this workstream is to bring the browser application into this
-repository without misrepresenting a WebView or Firefox wrapper as Chromium.
+- `ui/`: responsive browser start-page and navigation chrome (HTML/CSS/JavaScript).
+- `engine/cef-runtime-checker/`: Rust command-line validator for staged CEF runtime files.
+- `platform/windows/`: .NET 8 C# runtime diagnostic helper.
+- `tools/validate_runtime.py`: Python runtime inventory and SHA-256 manifest generator.
+- `scripts/`: PowerShell and CMD entry points for Windows development checks.
 
-## Product goals
-
-- A genuine, maintained Chromium-based rendering engine.
-- A familiar browser interface: tabs, address/search bar, navigation, bookmarks,
-  history, downloads, settings and keyboard shortcuts.
-- Built-in ad and tracker protection with per-site controls and an allowlist.
-- Sensible memory use, responsive startup and clear performance benchmarks.
-- Secure defaults, process isolation, sandboxing where supported, and a
-  documented browser-engine update process.
+The interface deliberately reports that navigation is unavailable until a native
+CEF host exposes the documented `window.pglove` bridge. It does not fake page
+rendering or silently open links in another browser.
 
 ## Engine direction
 
-The current investigation is focused on Chromium Embedded Framework (CEF).
-CEF is a multi-process Chromium embedding framework, not a drop-in replacement
-for WebView2. Its browser, renderer and GPU processes, platform-specific
-packaging, runtime files and update cadence must all be handled deliberately.
+The desktop target remains CEF (Chromium Embedded Framework), with a separate
+Android Chromium WebView adapter planned. The Rust and C# programs currently
+validate staged runtime files; they do **not** host CEF yet. No CEF binaries are
+checked into this repository, and no platform installer has been generated.
 
-No claim is made that PGlove is faster than Microsoft Edge. Performance goals
-will be measured against defined test cases after a working build exists.
+## Development checks
 
-## Planned layout
+Python runtime validation:
 
-- `engine/` — native Chromium/CEF host and platform integration.
-- `ui/` — PGlove browser chrome and application interface.
-- `protection/` — request filtering, filter-list updates, site exceptions and
-  protection controls.
-- `tests/` — navigation, permissions, downloads, protection and regression tests.
-- `packaging/` — platform installers and engine runtime packaging.
+```powershell
+python browser/tools/validate_runtime.py path/to/staged/cef --platform Windows --manifest artifacts/cef-manifest.json
+```
 
-Directories will be introduced with working code rather than empty placeholders.
+Rust checker:
 
-## Development rules
+```powershell
+cargo run --manifest-path browser/engine/cef-runtime-checker/Cargo.toml -- path/to/staged/cef
+```
 
-1. Keep browser work on a dedicated feature branch until reviewed.
-2. Do not remove or rewrite the stable release assets as part of engine work.
-3. Keep Chromium/CEF security updates and supported versions documented.
-4. Do not disable Chromium sandboxing as a shortcut for packaging.
-5. Never claim a feature or benchmark is complete until it has been tested.
+Windows helper build:
 
-## References
+```powershell
+./browser/scripts/build-windows.ps1
+```
 
-- [CEF project](https://github.com/chromiumembedded/cef)
-- [CEF architecture](https://chromiumembedded.github.io/cef/architecture)
-- [CEF general usage](https://chromiumembedded.github.io/cef/general_usage)
-- [CEF hands-on tutorial](https://chromiumembedded.github.io/cef/hands_on_tutorial)
+The Windows script builds the .NET diagnostic helper. If `PGLOVE_CEF_DIR` is
+set, it also checks the staged runtime. It does not create a browser installer.
+
+## Next engineering gates
+
+1. Pin and verify a supported CEF distribution and license notices.
+2. Implement the native CEF browser-process/subprocess host and safe UI bridge.
+3. Add tab lifecycle, navigation, downloads, permissions and request filtering.
+4. Add platform-specific runtime staging and smoke tests.
+5. Produce and test genuine Windows, Android, Debian, RPM and macOS packages.
+
+Do not call this a finished browser or publish installer files until those gates
+pass. Keep all development on the dedicated feature branch until reviewed.

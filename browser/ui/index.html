@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>PGlove Browser</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="toolbar">
+    <div class="brand"><span class="mark">P</span><span>PGlove</span></div>
+    <nav aria-label="Navigation">
+      <button id="back" title="Back" aria-label="Back">‹</button>
+      <button id="forward" title="Forward" aria-label="Forward">›</button>
+      <button id="reload" title="Reload" aria-label="Reload">↻</button>
+    </nav>
+    <form id="address-form" class="address-form">
+      <span class="lock" aria-hidden="true">⌑</span>
+      <input id="address" type="text" autocomplete="off" spellcheck="false"
+        placeholder="Search or enter address" aria-label="Search or enter address">
+      <button type="submit" aria-label="Go">Go</button>
+    </form>
+    <button id="new-tab" class="new-tab" title="New tab" aria-label="New tab">＋</button>
+  </header>
+  <main>
+    <section class="welcome">
+      <div class="hero-mark">P</div>
+      <p class="eyebrow">PRIVATE BY DESIGN</p>
+      <h1>Welcome to PGlove</h1>
+      <p class="sub">A clean starting point for your browsing.</p>
+      <form id="search-form" class="search-form">
+        <input id="search" type="search" placeholder="Search the web or enter a URL" aria-label="Search the web or enter a URL">
+        <button type="submit">Search</button>
+      </form>
+      <p id="status" role="status">Browser engine connection is not configured yet.</p>
+    </section>
+  </main>
+  <footer><span> PGlove Browser · Development build</span><span id="engine-status">Engine: awaiting native host</span></footer>
+  <script src="app.js"></script>
+</body>
+</html>

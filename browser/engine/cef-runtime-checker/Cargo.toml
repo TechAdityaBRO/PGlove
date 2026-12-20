@@ -1,0 +1,10 @@
+[package]
+name = "pglove-engine-check"
+version = "0.1.0"
+edition = "2021"
+description = "Validates that a PGlove CEF runtime bundle is complete"
+license = "MIT"
+
+[[bin]]
+name = "pglove-engine-check"
+path = "src/main.rs"
