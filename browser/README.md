@@ -5,7 +5,7 @@ This directory contains the in-repository browser application work for
 
 ## Implementation status
 
-**Native Chromium host source is now present; the executable has not yet been built or smoke-tested.**
+**Native CEF host and cross-platform Release packaging are in CI.** A successful compile/package is not yet a full browser acceptance test; the custom UI is not connected to the CEF host.
 
 Current source:
 
@@ -19,8 +19,7 @@ Current source:
 
 ## Real Chromium engine
 
-The first native host target is Windows x64 and links against an official CEF binary
-distribution. CEF embeds Chromium and runs browser, renderer and GPU processes.
+The native host uses an official CEF binary distribution. CI builds Windows x64, Linux x64 and macOS x64 Release packages. CEF embeds Chromium and runs browser, renderer and GPU processes.
 The build keeps CEF's Windows sandbox enabled and uses its bootstrap executable.
 
 This is not WebView2. It is also not the complete PGlove browser yet: the custom
@@ -70,7 +69,7 @@ browser launch, engine compatibility or sandbox correctness.
 2. Connect PGlove's own UI to CEF through a narrow, validated IPC bridge.
 3. Implement real tab lifecycle, downloads, permissions, bookmarks and history.
 4. Add request filtering and per-site protection controls.
-5. Add Android, Linux and macOS native engine adapters and platform packaging.
+5. Complete Android browser features and validate the system-WebView adapter on supported devices.
 6. Run repeatable security, performance and release tests before publishing installers.
 
 Do not call this a finished browser or publish installer files until those gates
@@ -81,6 +80,5 @@ pass. Keep all development on the dedicated feature branch until reviewed.
 
 An initial Android app lives in `android/`. It uses the device's Android
 System WebView provider (Chromium-based), not desktop CEF. See
-[`android/README.md`](android/README.md) for build instructions. The APK
-workflow publishes a debug artifact for testing; it is not a signed production
-release.
+[`android/README.md`](android/README.md) for build instructions. The release workflow produces a signed APK when the four Android signing
+secrets are configured in GitHub Actions.

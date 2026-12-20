@@ -1,51 +1,113 @@
 name: PGlove publish GitHub Release
+run-name: Publish PGlove ${{ inputs.tag }}
 
 on:
-  workflow_run:
-    workflows: ["PGlove desktop binary builds"]
-    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to create and publish"
+        required: true
+        default: "v2.0.0"
+        type: string
 
 permissions:
-  actions: read
+  actions: write
   contents: write
 
 concurrency:
-  group: pglove-release-${{ github.event.workflow_run.head_branch }}
+  group: pglove-release-${{ inputs.tag }}
   cancel-in-progress: false
 
 jobs:
   publish:
-    name: Package Android APK and publish release assets
-    if: >-
-      github.event.workflow_run.conclusion == 'success' &&
-      startsWith(github.event.workflow_run.head_branch, 'v')
+    name: Build all platforms and publish release assets
     runs-on: ubuntu-latest
+    timeout-minutes: 240
     steps:
-      - name: Validate release tag
+      - name: Check out the selected source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Validate version and create immutable tag
         id: release
         shell: bash
         env:
-          TAG: ${{ github.event.workflow_run.head_branch }}
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [[ ! "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "Expected a semantic version tag such as v2.0.0; got: ${TAG}" >&2
             exit 1
           fi
+          version="${TAG#v}"
+          remote_tag="$(git ls-remote origin "refs/tags/${TAG}^{}" | awk 'NR==1 {print $1}')"
+          if [[ -z "${remote_tag}" ]]; then
+            remote_tag="$(git ls-remote origin "refs/tags/${TAG}" | awk 'NR==1 {print $1}')"
+          fi
+          if [[ -n "${remote_tag}" && "${remote_tag}" != "${GITHUB_SHA}" ]]; then
+            echo "Tag ${TAG} already points to ${remote_tag}, not this source commit ${GITHUB_SHA}. Refusing to move it." >&2
+            exit 1
+          fi
+          if [[ -z "${remote_tag}" ]]; then
+            git tag "${TAG}" "${GITHUB_SHA}"
+            git push origin "${TAG}"
+          fi
           echo "tag=${TAG}" >> "${GITHUB_OUTPUT}"
-          echo "version=${TAG#v}" >> "${GITHUB_OUTPUT}"
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
 
-      - name: Checkout the tagged source
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.workflow_run.head_sha }}
-
-      - name: Download desktop build artifacts
+      - name: Dispatch desktop builds for the release tag
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ github.event.workflow_run.id }}
+          TAG: ${{ steps.release.outputs.tag }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          gh workflow run desktop-binaries.yml --repo "${GITHUB_REPOSITORY}" --ref "${TAG}" -f version="${VERSION}"
+
+      - name: Wait for desktop build and capture run ID
+        id: desktop
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          run_id=""
+          for attempt in $(seq 1 180); do
+            runs="$(gh run list --repo "${GITHUB_REPOSITORY}" --workflow desktop-binaries.yml --limit 20 --json databaseId,status,conclusion,headSha,headBranch,event,createdAt)"
+            run_id="$(printf '%s' "${runs}" | jq -r --arg sha "${SOURCE_SHA}" --arg tag "${TAG}" '[.[] | select(.event == "workflow_dispatch" and .headSha == $sha and .headBranch == $tag)] | sort_by(.createdAt) | last | .databaseId // empty')"
+            if [[ -n "${run_id}" ]]; then
+              status="$(gh run view "${run_id}" --repo "${GITHUB_REPOSITORY}" --json status,conclusion --jq '.status + ":" + (.conclusion // "")')"
+              echo "Desktop build ${run_id}: ${status}"
+              if [[ "${status}" == completed:success ]]; then
+                break
+              elif [[ "${status}" == completed:* ]]; then
+                echo "Desktop build failed: ${status}" >&2
+                gh run view "${run_id}" --repo "${GITHUB_REPOSITORY}" --log-failed || true
+                exit 1
+              fi
+            fi
+            sleep 10
+          done
+          if [[ -z "${run_id}" ]]; then
+            echo "Timed out waiting for the desktop build workflow to start." >&2
+            exit 1
+          fi
+          final_status="$(gh run view "${run_id}" --repo "${GITHUB_REPOSITORY}" --json status,conclusion --jq '.status + ":" + (.conclusion // "")')"
+          if [[ "${final_status}" != "completed:success" ]]; then
+            echo "Timed out or desktop build did not succeed: ${final_status}" >&2
+            exit 1
+          fi
+          echo "run_id=${run_id}" >> "${GITHUB_OUTPUT}"
+
+      - name: Download desktop binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ steps.desktop.outputs.run_id }}
         run: gh run download "${RUN_ID}" --repo "${GITHUB_REPOSITORY}" --dir downloaded
 
-      - name: Prepare desktop release assets
+      - name: Prepare and verify desktop release assets
         shell: bash
         run: |
           mkdir -p release-assets
@@ -58,18 +120,12 @@ jobs:
               fi
               cp "$file" "release-assets/$name"
             done
-          if ! find release-assets -maxdepth 1 -type f | grep -q '\.exe$'; then
-            echo "Windows installer artifact is missing." >&2
-            exit 1
-          fi
-          if ! find release-assets -maxdepth 1 -type f | grep -q '\.tar\.gz$'; then
-            echo "Linux archive artifact is missing." >&2
-            exit 1
-          fi
-          if ! find release-assets -maxdepth 1 -type f | grep -q '\.zip$'; then
-            echo "macOS archive artifact is missing." >&2
-            exit 1
-          fi
+          for pattern in '*.exe' '*.tar.gz' '*.zip'; do
+            if ! compgen -G "release-assets/${pattern}" >/dev/null; then
+              echo "Required desktop asset missing: ${pattern}" >&2
+              exit 1
+            fi
+          done
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -87,33 +143,61 @@ jobs:
         with:
           packages: "platform-tools platforms;android-35 build-tools;35.0.0"
 
-      - name: Build Android APK
-        run: gradle -p android :app:assembleDebug
+      - name: Validate Android release signing secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "Missing GitHub Actions secret: ANDROID_${name}" >&2
+              exit 1
+            fi
+          done
 
-      - name: Add Android APK to release assets
+      - name: Restore Android release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          install -d -m 700 "$RUNNER_TEMP/pglove-signing"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/pglove-signing/pglove-release.jks"
+          chmod 600 "$RUNNER_TEMP/pglove-signing/pglove-release.jks"
+          keytool -list -keystore "$RUNNER_TEMP/pglove-signing/pglove-release.jks" -storepass "$KEYSTORE_PASSWORD" >/dev/null
+
+      - name: Build signed Android release APK
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/pglove-signing/pglove-release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: gradle -p android :app:assembleRelease
+
+      - name: Verify and package Android APK
         env:
           VERSION: ${{ steps.release.outputs.version }}
         run: |
-          apk="android/app/build/outputs/apk/debug/app-debug.apk"
-          test -f "$apk"
-          cp "$apk" "release-assets/PGlove-Android-v${VERSION}-debug.apk"
-
-      - name: Generate release checksums
-        working-directory: release-assets
-        run: |
+          apk="android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$apk"
+          apksigner verify --verbose "$apk"
+          cp "$apk" "release-assets/PGlove-Android-v${VERSION}.apk"
+          cd release-assets
           sha256sum * > SHA256SUMS-release.txt
 
-      - name: Create or update GitHub Release
+      - name: Create or update the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.release.outputs.tag }}
         shell: bash
         run: |
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" release-assets/* --repo "$GITHUB_REPOSITORY" --clobber
+          if gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" release-assets/* --repo "${GITHUB_REPOSITORY}" --clobber
           else
-            gh release create "$TAG" release-assets/* \
-              --repo "$GITHUB_REPOSITORY" \
-              --title "PGlove $TAG" \
+            gh release create "${TAG}" release-assets/* \
+              --repo "${GITHUB_REPOSITORY}" \
+              --verify-tag \
+              --title "PGlove ${TAG}" \
               --generate-notes
           fi
