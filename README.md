@@ -41,7 +41,7 @@ today, `v1.0.4` is archived, and `v1.0.5`–`v1.0.7` are paused pending funding.
 
 ## New Chromium browser development (in progress)
 
-A separate next-generation desktop browser is being developed in `browser/` using the **Chromium Embedded Framework (CEF)**. The current native host source targets Windows x64; it is genuine Chromium/CEF, not a WebView2 rebrand.
+A separate next-generation desktop browser is being developed in `browser/` using the **Chromium Embedded Framework (CEF)**. It uses genuine Chromium/CEF rather than a WebView2 rebrand, with native Release packaging targets for Windows, Linux and macOS.
 
 - Native CEF host builds are exercised by Windows, Linux and macOS CI in Release configuration; passing a build does not yet prove end-to-end browser behaviour.
 - The custom PGlove UI is a prototype and is **not connected** to the native host yet.
@@ -60,6 +60,10 @@ Track the work on the [Windows release branch](https://github.com/TechAdityaBRO/
 | `v1.0.5` | Minecraft | ⚪ Paused — funding |
 | `v1.0.6` | GTA 6 | ⚪ Paused — funding |
 | `v1.0.7` | Vice City | ⚪ Paused — funding |
+
+The next-generation CEF desktop and Android release pipeline is being prepared as
+`v2.0.0`. It is not a published release until the [GitHub Releases page](https://github.com/TechAdityaBRO/PGlove/releases)
+shows the version and downloadable assets. The Android release workflow signs the release-variant APK with a temporary CI key and requires no repository secrets. Because that key is discarded after each run, preview APKs cannot update-install over earlier CI builds.
 
 See the [roadmap](https://pglove.jo3.org/roadmap.html) for the full history.
 

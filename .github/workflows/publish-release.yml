@@ -143,36 +143,30 @@ jobs:
         with:
           packages: "platform-tools platforms;android-35 build-tools;35.0.0"
 
-      - name: Validate Android release signing secrets
-        env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      - name: Generate temporary Android signing key (no repository secrets)
+        shell: bash
         run: |
-          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
-            if [[ -z "${!name}" ]]; then
-              echo "Missing GitHub Actions secret: ANDROID_${name}" >&2
-              exit 1
-            fi
-          done
+          signing_dir="$RUNNER_TEMP/pglove-signing"
+          install -d -m 700 "$signing_dir"
+          signing_password="$(openssl rand -hex 32)"
+          signing_store="$signing_dir/pglove-ci-release.jks"
+          keytool -genkeypair -noprompt \
+            -keystore "$signing_store" \
+            -storetype JKS \
+            -storepass "$signing_password" \
+            -keypass "$signing_password" \
+            -alias pglove-ci \
+            -dname "CN=PGlove CI Release,O=PGlove" \
+            -keyalg RSA -keysize 2048 -validity 10000
+          chmod 600 "$signing_store"
+          {
+            echo "ANDROID_KEYSTORE_PATH=$signing_store"
+            echo "ANDROID_KEYSTORE_PASSWORD=$signing_password"
+            echo "ANDROID_KEY_ALIAS=pglove-ci"
+            echo "ANDROID_KEY_PASSWORD=$signing_password"
+          } >> "$GITHUB_ENV"
 
-      - name: Restore Android release keystore
-        env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-        run: |
-          install -d -m 700 "$RUNNER_TEMP/pglove-signing"
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/pglove-signing/pglove-release.jks"
-          chmod 600 "$RUNNER_TEMP/pglove-signing/pglove-release.jks"
-          keytool -list -keystore "$RUNNER_TEMP/pglove-signing/pglove-release.jks" -storepass "$KEYSTORE_PASSWORD" >/dev/null
-
-      - name: Build signed Android release APK
-        env:
-          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/pglove-signing/pglove-release.jks
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      - name: Build Android release-variant APK (CI signing key)
         run: gradle -p android :app:assembleRelease
 
       - name: Verify and package Android APK
@@ -181,7 +175,7 @@ jobs:
         run: |
           apk="android/app/build/outputs/apk/release/app-release.apk"
           test -s "$apk"
-          apksigner verify --verbose "$apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
           cp "$apk" "release-assets/PGlove-Android-v${VERSION}.apk"
           cd release-assets
           sha256sum * > SHA256SUMS-release.txt
