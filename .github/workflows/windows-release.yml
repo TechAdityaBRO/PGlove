@@ -40,7 +40,7 @@ jobs:
           } else {
             $version = "${{ inputs.version }}"
           }
-          if ($version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$') {
+          if ($version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+$') {
             throw "Version must be a safe semantic version."
           }
           "value=$version" >> $env:GITHUB_OUTPUT
