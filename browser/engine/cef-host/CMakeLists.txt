@@ -14,7 +14,6 @@ find_package(CEF REQUIRED)
 add_subdirectory("${CEF_LIBCEF_DLL_WRAPPER_PATH}" "${CMAKE_BINARY_DIR}/libcef_dll_wrapper")
 
 set(CEF_TARGET "PGlove")
-ADD_LOGICAL_TARGET("libcef_lib" "${CEF_LIB_DEBUG}" "${CEF_LIB_RELEASE}")
 SET_CEF_TARGET_OUT_DIR()
 
 set(PGLOVE_COMMON_SOURCES
@@ -25,6 +24,7 @@ set(PGLOVE_COMMON_SOURCES
 )
 
 if(OS_WINDOWS)
+  ADD_LOGICAL_TARGET("libcef_lib" "${CEF_LIB_DEBUG}" "${CEF_LIB_RELEASE}")
   if(NOT USE_SANDBOX)
     message(FATAL_ERROR "PGlove Windows builds require the CEF sandbox bootstrap. Configure with -DUSE_SANDBOX=ON.")
   endif()
@@ -44,6 +44,7 @@ if(OS_WINDOWS)
   SET_LPAC_ACLS("${CEF_TARGET}")
 
 elseif(OS_LINUX)
+  ADD_LOGICAL_TARGET("libcef_lib" "${CEF_LIB_DEBUG}" "${CEF_LIB_RELEASE}")
   find_package(X11 REQUIRED)
   add_executable(${CEF_TARGET}
     ${PGLOVE_COMMON_SOURCES}
@@ -73,7 +74,7 @@ elseif(OS_MACOSX OR OS_MAC)
   SET_EXECUTABLE_TARGET_PROPERTIES(${CEF_TARGET})
   target_compile_features(${CEF_TARGET} PRIVATE cxx_std_20)
   target_compile_definitions(${CEF_TARGET} PRIVATE CEF_USE_SANDBOX)
-  target_link_libraries(${CEF_TARGET} PRIVATE libcef_lib libcef_dll_wrapper ${CEF_STANDARD_LIBS})
+  target_link_libraries(${CEF_TARGET} PRIVATE libcef_dll_wrapper ${CEF_STANDARD_LIBS})
   set_target_properties(${CEF_TARGET} PROPERTIES
     MACOSX_BUNDLE_INFO_PLIST "${PGLOVE_INFO_PLIST}"
     MACOSX_BUNDLE_BUNDLE_NAME "PGlove"
