@@ -19,10 +19,6 @@ concurrency:
   group: pglove-desktop-binaries-${{ github.ref }}
   cancel-in-progress: false
 
-env:
-  CEF_VERSION: "158.0.7+g8900448+chromium-158.0.8127.108"
-  CEF_BASE_URL: "https://cef-builds.spotifycdn.com"
-
 jobs:
   resolve-version:
     runs-on: ubuntu-latest
@@ -47,29 +43,9 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
-      - name: Download and verify official CEF distribution
+      - name: Download and verify pinned official CEF
         shell: pwsh
-        run: |
-          $cefInfo = Get-Content browser/engine/cef-host/CEF_VERSION.txt
-          $cefVersion = ($cefInfo | Where-Object { $_ -match '^[0-9]+\.' } | Select-Object -First 1).Trim()
-          if ($cefVersion -ne "${{ env.CEF_VERSION }}") { throw "Workflow CEF version does not match CEF_VERSION.txt." }
-          $expected = ($cefInfo | Where-Object { $_ -match '^windows64_sha1=' } | Select-Object -First 1) -replace '^windows64_sha1=', ''
-          if ($expected -notmatch '^[A-Fa-f0-9]{40}$') { throw "Pinned Windows CEF SHA-1 is missing or malformed." }
-          $name = "cef_binary_${cefVersion}_windows64.tar.bz2"
-          $archive = Join-Path $env:RUNNER_TEMP $name
-          $url = "${{ env.CEF_BASE_URL }}/$name"
-          Invoke-WebRequest -Uri $url -OutFile $archive
-          $checksumText = (Invoke-WebRequest -Uri "$url.sha1").Content.Trim()
-          if ($checksumText.Substring(0, 40).ToLowerInvariant() -ne $expected.ToLowerInvariant()) { throw "Official CEF sidecar does not match the repository pin." }
-          $actual = (Get-FileHash $archive -Algorithm SHA1).Hash.ToLowerInvariant()
-          if ($actual -ne $expected.ToLowerInvariant()) { throw "CEF archive SHA-1 mismatch." }
-          $extract = Join-Path $env:RUNNER_TEMP "cef"
-          New-Item -ItemType Directory -Force $extract | Out-Null
-          tar -xjf $archive -C $extract
-          $root = Get-ChildItem $extract -Directory | Select-Object -First 1
-          if (-not $root -or -not (Test-Path (Join-Path $root.FullName "include/cef_app.h"))) { throw "Invalid CEF archive." }
-          "CEF_ROOT=$($root.FullName)" >> $env:GITHUB_ENV
-          "CEF_ARCHIVE_SHA1=$actual" >> $env:GITHUB_ENV
+        run: ./browser/scripts/fetch-cef-windows.ps1
       - name: Build native CEF host
         shell: pwsh
         run: ./browser/scripts/build-cef-windows.ps1 -Configuration Release -CefRoot "$env:CEF_ROOT"
@@ -81,12 +57,12 @@ jobs:
           foreach ($file in $required) {
             if (-not (Test-Path (Join-Path $out $file))) { throw "Required runtime file missing: $file" }
           }
+          $cefVersion = (Get-Content browser/engine/cef-host/CEF_VERSION.txt | Select-Object -Index 1).Trim()
           New-Item -ItemType Directory -Force artifacts/stage/PGlove | Out-Null
           Copy-Item "$out/*" artifacts/stage/PGlove -Recurse -Force
           @"
           PGlove ${{ needs.resolve-version.outputs.version }} Windows x64
-          CEF: ${{ env.CEF_VERSION }}
-          Official CEF archive SHA-1: $env:CEF_ARCHIVE_SHA1
+          CEF: $cefVersion
           This is the native CEF engine milestone; the product toolbar/UI is not yet integrated.
           "@ | Set-Content artifacts/stage/PGlove/BUILD-INFO.txt -Encoding utf8
       - name: Build real Windows installer
@@ -119,25 +95,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install native build dependencies
         run: sudo apt-get update && sudo apt-get install -y build-essential cmake ninja-build bzip2 libx11-dev libx11-xcb-dev libxcb1-dev libxcomposite-dev libxdamage-dev libxext-dev libxfixes-dev libxrandr-dev libxrender-dev libxtst-dev libglib2.0-dev libgtk-3-dev libnss3-dev libatk1.0-dev libatk-bridge2.0-dev libdrm-dev libgbm-dev libasound2-dev libpulse-dev
-      - name: Download and verify official CEF distribution
+      - name: Download and verify pinned official CEF
         shell: bash
         run: |
-          cef_info="browser/engine/cef-host/CEF_VERSION.txt"
-          cef_version="$(sed -n '2p' "$cef_info")"
-          [[ "$cef_version" == "$CEF_VERSION" ]] || { echo "Workflow CEF version does not match CEF_VERSION.txt." >&2; exit 1; }
-          expected_sha1="$(sed -n 's/^linux64_sha1=//p' "$cef_info")"
-          [[ "$expected_sha1" =~ ^[a-fA-F0-9]{40}$ ]] || { echo "Pinned Linux CEF SHA-1 is missing or malformed." >&2; exit 1; }
-          name="cef_binary_${cef_version}_linux64.tar.bz2"
-          archive="${RUNNER_TEMP}/${name}"
-          curl --fail --location --retry 3 "${CEF_BASE_URL}/${name}" -o "$archive"
-          curl --fail --location "${CEF_BASE_URL}/${name}.sha1" -o "${archive}.sha1"
-          published_sha1="$(tr -d '[:space:]' < "${archive}.sha1")"
-          [[ "$published_sha1" == "$expected_sha1" ]] || { echo "Official CEF sidecar does not match the repository pin." >&2; exit 1; }
-          actual_sha1="$(sha1sum "$archive" | awk '{print $1}')"
-          [[ "$actual_sha1" == "$expected_sha1" ]] || { echo "CEF archive SHA-1 mismatch." >&2; exit 1; }
-          mkdir -p "${RUNNER_TEMP}/cef"
-          tar -xjf "$archive" -C "${RUNNER_TEMP}/cef"
-          echo "CEF_ROOT=$(find "${RUNNER_TEMP}/cef" -mindepth 1 -maxdepth 1 -type d | head -n1)" >> "${GITHUB_ENV}"
+          chmod +x browser/scripts/fetch-cef-unix.sh
+          CEF_PLATFORM=linux64 ./browser/scripts/fetch-cef-unix.sh
       - name: Build and package Linux binary
         shell: bash
         run: |
@@ -160,148 +122,11 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
-      - name: Download and verify official CEF distribution
+      - name: Download and verify pinned official CEF
         shell: bash
         run: |
-          cef_info="browser/engine/cef-host/CEF_VERSION.txt"
-          cef_version="$(sed -n '2p' "$cef_info")"
-          [[ "$cef_version" == "$CEF_VERSION" ]] || { echo "Workflow CEF version does not match CEF_VERSION.txt." >&2; exit 1; }
-          expected_sha1="$(sed -n 's/^macosx64_sha1=//p' "$cef_info")"
-          [[ "$expected_sha1" =~ ^[a-fA-F0-9]{40}$ ]] || { echo "Pinned macOS CEF SHA-1 is missing or malformed." >&2; exit 1; }
-          name="cef_binary_${cef_version}_macosx64.tar.bz2"
-          archive="${RUNNER_TEMP}/${name}"
-          curl --fail --location --retry 3 "${CEF_BASE_URL}/${name}" -o "$archive"
-          curl --fail --location "${CEF_BASE_URL}/${name}.sha1" -o "${archive}.sha1"
-          published_sha1="$(tr -d '[:space:]' < "${archive}.sha1")"
-          [[ "$published_sha1" == "$expected_sha1" ]] || { echo "Official CEF sidecar does not match the repository pin." >&2; exit 1; }
-          actual_sha1="$(shasum -a 1 "$archive" | awk '{print $1}')"
-          [[ "$actual_sha1" == "$expected_sha1" ]] || { echo "CEF archive SHA-1 mismatch." >&2; exit 1; }
-          mkdir -p "${RUNNER_TEMP}/cef"
-          tar -xjf "$archive" -C "${RUNNER_TEMP}/cef"
-          echo "CEF_ROOT=$(find "${RUNNER_TEMP}/cef" -mindepth 1 -maxdepth 1 -type d | head -n1)" >> "${GITHUB_ENV}"
-      - name: Build and package macOS app
-        shell: bash
-        run: |
-          chmod +x browser/scripts/build-cef-unix.sh
-          ./browser/scripts/build-cef-unix.sh
-          mkdir -p artifacts
-          mv build/PGlove-macos.zip "artifacts/PGlove-macos-x64-v${{ needs.resolve-version.outputs.version }}.zip"
-          shasum -a 256 artifacts/*.zip > artifacts/SHA256SUMS.txt
-      - uses: actions/upload-artifact@v4
-        with:
-          name: PGlove-macOS-x64-${{ needs.resolve-version.outputs.version }}
-          path: artifacts/*
-          if-no-files-found: error
-          retention-days: 30
-) { throw "Pinned Windows CEF SHA-1 is missing or malformed." }
-          $checksumText = (Invoke-WebRequest -Uri "$url.sha1").Content.Trim()
-          if ($checksumText.Substring(0, 40).ToLowerInvariant() -ne $expected.ToLowerInvariant()) { throw "Official CEF sidecar does not match the repository pin." }
-          $actual = (Get-FileHash $archive -Algorithm SHA1).Hash.ToLowerInvariant()
-          if ($actual -ne $expected.ToLowerInvariant()) { throw "CEF archive SHA-1 mismatch." }
-          $extract = Join-Path $env:RUNNER_TEMP "cef"
-          New-Item -ItemType Directory -Force $extract | Out-Null
-          tar -xjf $archive -C $extract
-          $root = Get-ChildItem $extract -Directory | Select-Object -First 1
-          if (-not $root -or -not (Test-Path (Join-Path $root.FullName "include/cef_app.h"))) { throw "Invalid CEF archive." }
-          "CEF_ROOT=$($root.FullName)" >> $env:GITHUB_ENV
-          "CEF_ARCHIVE_SHA1=$actual" >> $env:GITHUB_ENV
-      - name: Build native CEF host
-        shell: pwsh
-        run: ./browser/scripts/build-cef-windows.ps1 -Configuration Release -CefRoot "$env:CEF_ROOT"
-      - name: Stage and verify CEF runtime
-        shell: pwsh
-        run: |
-          $out = "build/cef-host/Release"
-          $required = @("PGlove.exe", "PGlove.dll", "libcef.dll", "icudtl.dat", "resources.pak")
-          foreach ($file in $required) {
-            if (-not (Test-Path (Join-Path $out $file))) { throw "Required runtime file missing: $file" }
-          }
-          New-Item -ItemType Directory -Force artifacts/stage/PGlove | Out-Null
-          Copy-Item "$out/*" artifacts/stage/PGlove -Recurse -Force
-          @"
-          PGlove ${{ needs.resolve-version.outputs.version }} Windows x64
-          CEF: ${{ env.CEF_VERSION }}
-          Official CEF archive SHA-1: $env:CEF_ARCHIVE_SHA1
-          This is the native CEF engine milestone; the product toolbar/UI is not yet integrated.
-          "@ | Set-Content artifacts/stage/PGlove/BUILD-INFO.txt -Encoding utf8
-      - name: Build real Windows installer
-        shell: pwsh
-        run: |
-          choco install nsis --no-progress -y
-          $nsis = "C:\Program Files (x86)\NSIS\makensis.exe"
-          if (-not (Test-Path $nsis)) { throw "NSIS compiler missing." }
-          New-Item -ItemType Directory -Force artifacts | Out-Null
-          $source = (Resolve-Path artifacts/stage/PGlove).Path
-          $target = Join-Path (Resolve-Path artifacts).Path "PGlove-Setup-win-x64-v${{ needs.resolve-version.outputs.version }}.exe"
-          & $nsis "/DAPP_VERSION=${{ needs.resolve-version.outputs.version }}" "/DSOURCE_DIR=$source" "/DOUT_FILE=$target" browser/packaging/windows/PGlove.nsi
-          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $target)) { throw "NSIS installer build failed." }
-          Get-FileHash $target -Algorithm SHA256 | Format-List | Out-File artifacts/WINDOWS-SETUP-SHA256.txt
-      - uses: actions/upload-artifact@v4
-        with:
-          name: PGlove-Windows-x64-${{ needs.resolve-version.outputs.version }}
-          path: |
-            artifacts/PGlove-Setup-win-x64-v*.exe
-            artifacts/WINDOWS-SETUP-SHA256.txt
-          if-no-files-found: error
-          retention-days: 30
-
-  linux-binary:
-    name: Linux x64 portable binary archive
-    needs: resolve-version
-    runs-on: ubuntu-24.04
-    timeout-minutes: 120
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install native build dependencies
-        run: sudo apt-get update && sudo apt-get install -y build-essential cmake ninja-build bzip2 libx11-dev libx11-xcb-dev libxcb1-dev libxcomposite-dev libxdamage-dev libxext-dev libxfixes-dev libxrandr-dev libxrender-dev libxtst-dev libglib2.0-dev libgtk-3-dev libnss3-dev libatk1.0-dev libatk-bridge2.0-dev libdrm-dev libgbm-dev libasound2-dev libpulse-dev
-      - name: Download and verify official CEF distribution
-        shell: bash
-        run: |
-          cef_version="$(grep -m1 -E '^[0-9]+\.' browser/engine/cef-host/CEF_VERSION.txt)"
-          name="cef_binary_${cef_version}_linux64.tar.bz2"
-          curl --fail --location --retry 3 "${CEF_BASE_URL}/${name}" -o "${RUNNER_TEMP}/${name}"
-          curl --fail --location "${CEF_BASE_URL}/${name}.sha1" -o "${RUNNER_TEMP}/${name}.sha1"
-          expected_sha1="$(tr -d '[:space:]' < "${RUNNER_TEMP}/${name}.sha1")"
-          actual_sha1="$(sha1sum "${RUNNER_TEMP}/${name}" | awk '{print $1}')"
-          [[ "${actual_sha1}" == "${expected_sha1}" ]] || { echo "CEF archive SHA-1 mismatch." >&2; exit 1; }
-          mkdir -p "${RUNNER_TEMP}/cef"
-          tar -xjf "${RUNNER_TEMP}/${name}" -C "${RUNNER_TEMP}/cef"
-          echo "CEF_ROOT=$(find "${RUNNER_TEMP}/cef" -mindepth 1 -maxdepth 1 -type d | head -n1)" >> "${GITHUB_ENV}"
-      - name: Build and package Linux binary
-        shell: bash
-        run: |
-          chmod +x browser/scripts/build-cef-unix.sh
-          ./browser/scripts/build-cef-unix.sh
-          mkdir -p artifacts
-          mv build/PGlove-linux-x64.tar.gz "artifacts/PGlove-linux-x64-v${{ needs.resolve-version.outputs.version }}.tar.gz"
-          sha256sum artifacts/*.tar.gz > artifacts/SHA256SUMS.txt
-      - uses: actions/upload-artifact@v4
-        with:
-          name: PGlove-Linux-x64-${{ needs.resolve-version.outputs.version }}
-          path: artifacts/*
-          if-no-files-found: error
-          retention-days: 30
-
-  macos-binary:
-    name: macOS x64 application bundle
-    needs: resolve-version
-    runs-on: macos-26
-    timeout-minutes: 120
-    steps:
-      - uses: actions/checkout@v4
-      - name: Download and verify official CEF distribution
-        shell: bash
-        run: |
-          cef_version="$(grep -m1 -E '^[0-9]+\.' browser/engine/cef-host/CEF_VERSION.txt)"
-          name="cef_binary_${cef_version}_macosx64.tar.bz2"
-          curl --fail --location --retry 3 "${CEF_BASE_URL}/${name}" -o "${RUNNER_TEMP}/${name}"
-          curl --fail --location "${CEF_BASE_URL}/${name}.sha1" -o "${RUNNER_TEMP}/${name}.sha1"
-          expected_sha1="$(tr -d '[:space:]' < "${RUNNER_TEMP}/${name}.sha1")"
-          actual_sha1="$(shasum -a 1 "${RUNNER_TEMP}/${name}" | awk '{print $1}')"
-          [[ "${actual_sha1}" == "${expected_sha1}" ]] || { echo "CEF archive SHA-1 mismatch." >&2; exit 1; }
-          mkdir -p "${RUNNER_TEMP}/cef"
-          tar -xjf "${RUNNER_TEMP}/${name}" -C "${RUNNER_TEMP}/cef"
-          echo "CEF_ROOT=$(find "${RUNNER_TEMP}/cef" -mindepth 1 -maxdepth 1 -type d | head -n1)" >> "${GITHUB_ENV}"
+          chmod +x browser/scripts/fetch-cef-unix.sh
+          CEF_PLATFORM=macosx64 ./browser/scripts/fetch-cef-unix.sh
       - name: Build and package macOS app
         shell: bash
         run: |
