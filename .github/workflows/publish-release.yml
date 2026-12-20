@@ -1,0 +1,119 @@
+name: PGlove publish GitHub Release
+
+on:
+  workflow_run:
+    workflows: ["PGlove desktop binary builds"]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: pglove-release-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Package Android APK and publish release assets
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      startsWith(github.event.workflow_run.head_branch, 'v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate release tag
+        id: release
+        shell: bash
+        env:
+          TAG: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          if [[ ! "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Expected a semantic version tag such as v2.0.0; got: ${TAG}" >&2
+            exit 1
+          fi
+          echo "tag=${TAG}" >> "${GITHUB_OUTPUT}"
+          echo "version=${TAG#v}" >> "${GITHUB_OUTPUT}"
+
+      - name: Checkout the tagged source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Download desktop build artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: gh run download "${RUN_ID}" --repo "${GITHUB_REPOSITORY}" --dir downloaded
+
+      - name: Prepare desktop release assets
+        shell: bash
+        run: |
+          mkdir -p release-assets
+          find downloaded -type f \( -name '*.exe' -o -name '*.tar.gz' -o -name '*.zip' -o -name '*.txt' \) -print0 |
+            while IFS= read -r -d '' file; do
+              name="$(basename "$file")"
+              if [[ "$name" == "SHA256SUMS.txt" ]]; then
+                parent="$(basename "$(dirname "$file")")"
+                name="${parent}-SHA256SUMS.txt"
+              fi
+              cp "$file" "release-assets/$name"
+            done
+          if ! find release-assets -maxdepth 1 -type f | grep -q '\.exe$'; then
+            echo "Windows installer artifact is missing." >&2
+            exit 1
+          fi
+          if ! find release-assets -maxdepth 1 -type f | grep -q '\.tar\.gz$'; then
+            echo "Linux archive artifact is missing." >&2
+            exit 1
+          fi
+          if ! find release-assets -maxdepth 1 -type f | grep -q '\.zip$'; then
+            echo "macOS archive artifact is missing." >&2
+            exit 1
+          fi
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+
+      - name: Build Android APK
+        run: gradle -p android :app:assembleDebug
+
+      - name: Add Android APK to release assets
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          apk="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -f "$apk"
+          cp "$apk" "release-assets/PGlove-Android-v${VERSION}-debug.apk"
+
+      - name: Generate release checksums
+        working-directory: release-assets
+        run: |
+          sha256sum * > SHA256SUMS-release.txt
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+        shell: bash
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" release-assets/* \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "PGlove $TAG" \
+              --generate-notes
+          fi
