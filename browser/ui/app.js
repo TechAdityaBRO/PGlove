@@ -8,8 +8,8 @@
     const input = value.trim();
     if (!input) return null;
     if (/^(https?|about):/i.test(input)) return input;
-    if (/^(localhost|127\\.0\\.0\\.1)(:\\d+)?([/\\?#].*)?$/i.test(input)) return "http://" + input;
-    if (/^[\\w-]+(\\.[\\w-]+)+(:\\d+)?([/\\?#].*)?$/i.test(input)) return "https://" + input;
+    if (/^(localhost|127\.0\.0\.1)(:\d+)?([/?#].*)?$/i.test(input)) return "http://" + input;
+    if (/^[\w-]+(\.[\w-]+)+(:\d+)?([/?#].*)?$/i.test(input)) return "https://" + input;
     return "https://www.google.com/search?q=" + encodeURIComponent(input);
   }
 
