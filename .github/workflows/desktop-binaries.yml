@@ -55,7 +55,7 @@ jobs:
           $archive = Join-Path $env:RUNNER_TEMP "cef-win-x64.zip"
           Invoke-WebRequest -Uri $env:CEF_ARCHIVE_URL -OutFile $archive
           $actual = (Get-FileHash $archive -Algorithm SHA256).Hash
-          if ($actual -ne $env:CEF_ARCHIVE_SHA256) { throw "CEF SHA-256 mismatch." }
+          if ($actual.ToLowerInvariant() -ne $env:CEF_ARCHIVE_SHA256.ToLowerInvariant()) { throw "CEF SHA-256 mismatch." }
           $extract = Join-Path $env:RUNNER_TEMP "cef"
           Expand-Archive $archive $extract -Force
           $header = Get-ChildItem $extract -Filter cef_app.h -Recurse | Select-Object -First 1
