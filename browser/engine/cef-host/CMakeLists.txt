@@ -1,11 +1,12 @@
 cmake_minimum_required(VERSION 3.21)
 project(PGloveCefHost LANGUAGES C CXX)
 
-if(NOT WIN32)
-  message(FATAL_ERROR "The first native CEF host milestone currently targets Windows x64. Linux and macOS entry points are separate follow-up work.")
-endif()
 if(NOT DEFINED CEF_ROOT)
   message(FATAL_ERROR "Set CEF_ROOT to an extracted official CEF binary distribution directory.")
+endif()
+if(NOT EXISTS "${CEF_ROOT}/include/cef_app.h" OR
+   NOT EXISTS "${CEF_ROOT}/libcef_dll/CMakeLists.txt")
+  message(FATAL_ERROR "CEF_ROOT must point to a complete official CEF binary distribution.")
 endif()
 
 list(APPEND CMAKE_MODULE_PATH "${CEF_ROOT}/cmake")
@@ -16,40 +17,106 @@ set(CEF_TARGET "PGlove")
 ADD_LOGICAL_TARGET("libcef_lib" "${CEF_LIB_DEBUG}" "${CEF_LIB_RELEASE}")
 SET_CEF_TARGET_OUT_DIR()
 
-set(PGLOVE_CEF_SOURCES
-  src/main_win.cc
+set(PGLOVE_COMMON_SOURCES
   src/pglove_app.cc
+  src/pglove_app.h
   src/pglove_client.cc
+  src/pglove_client.h
 )
 
-if(USE_SANDBOX)
-  # CEF's Windows sandbox bootstrap starts the client DLL and passes the
-  # sandbox information object into the exported RunWinMain entry point.
-  add_library(${CEF_TARGET} SHARED ${PGLOVE_CEF_SOURCES})
+if(OS_WINDOWS)
+  if(NOT USE_SANDBOX)
+    message(FATAL_ERROR "PGlove Windows builds require the CEF sandbox bootstrap. Configure with -DUSE_SANDBOX=ON.")
+  endif()
+
+  add_library(${CEF_TARGET} SHARED
+    ${PGLOVE_COMMON_SOURCES}
+    src/main_win.cc
+  )
   SET_LIBRARY_TARGET_PROPERTIES(${CEF_TARGET})
   COPY_SINGLE_FILE(${CEF_TARGET}
     "${CEF_BINARY_DIR}/bootstrap.exe"
     "${CEF_TARGET_OUT_DIR}/${CEF_TARGET}.exe")
+  target_compile_definitions(${CEF_TARGET} PRIVATE CEF_USE_BOOTSTRAP UNICODE _UNICODE)
+  target_link_libraries(${CEF_TARGET} PRIVATE libcef_lib libcef_dll_wrapper ${CEF_STANDARD_LIBS})
+  COPY_FILES("${CEF_TARGET}" "${CEF_BINARY_FILES}" "${CEF_BINARY_DIR}" "${CEF_TARGET_OUT_DIR}")
+  COPY_FILES("${CEF_TARGET}" "${CEF_RESOURCE_FILES}" "${CEF_RESOURCE_DIR}" "${CEF_TARGET_OUT_DIR}")
+  SET_LPAC_ACLS("${CEF_TARGET}")
+
+elseif(OS_LINUX)
+  add_executable(${CEF_TARGET}
+    ${PGLOVE_COMMON_SOURCES}
+    src/main_linux.cc
+  )
+  SET_EXECUTABLE_TARGET_PROPERTIES(${CEF_TARGET})
+  target_link_libraries(${CEF_TARGET} PRIVATE libcef_lib libcef_dll_wrapper ${CEF_STANDARD_LIBS})
+  set_target_properties(${CEF_TARGET} PROPERTIES
+    INSTALL_RPATH "$ORIGIN"
+    BUILD_WITH_INSTALL_RPATH TRUE
+  )
+  COPY_FILES("${CEF_TARGET}" "${CEF_BINARY_FILES}" "${CEF_BINARY_DIR}" "${CEF_TARGET_OUT_DIR}")
+  COPY_FILES("${CEF_TARGET}" "${CEF_RESOURCE_FILES}" "${CEF_RESOURCE_DIR}" "${CEF_TARGET_OUT_DIR}")
+
+elseif(OS_MACOSX OR OS_MAC)
+  enable_language(OBJCXX)
+
+  set(PGLOVE_APP "${CEF_TARGET}.app")
+  set(EXECUTABLE_NAME "${CEF_TARGET}")
+  set(PRODUCT_NAME "${CEF_TARGET}")
+  set(PGLOVE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/mac/Info.plist.in")
+
+  add_executable(${CEF_TARGET} MACOSX_BUNDLE
+    ${PGLOVE_COMMON_SOURCES}
+    src/main_mac.mm
+  )
+  SET_EXECUTABLE_TARGET_PROPERTIES(${CEF_TARGET})
+  target_compile_features(${CEF_TARGET} PRIVATE cxx_std_20)
+  target_compile_definitions(${CEF_TARGET} PRIVATE CEF_USE_SANDBOX)
+  target_link_libraries(${CEF_TARGET} PRIVATE libcef_lib libcef_dll_wrapper ${CEF_STANDARD_LIBS})
+  set_target_properties(${CEF_TARGET} PROPERTIES
+    MACOSX_BUNDLE_INFO_PLIST "${PGLOVE_INFO_PLIST}"
+    MACOSX_BUNDLE_BUNDLE_NAME "PGlove"
+    MACOSX_BUNDLE_GUI_IDENTIFIER "com.techadityabro.pglove"
+  )
+  COPY_MAC_FRAMEWORK("${CEF_TARGET}" "${CEF_BINARY_DIR}"
+    "${CEF_TARGET_OUT_DIR}/${PGLOVE_APP}")
+
+  # CEF on macOS launches renderer/GPU processes from dedicated helper app
+  # bundles. Generate each helper variant expected by this CEF distribution.
+  foreach(_suffix_list ${CEF_HELPER_APP_SUFFIXES})
+    string(REPLACE ":" ";" _suffix_list "${_suffix_list}")
+    list(GET _suffix_list 0 _name_suffix)
+    list(GET _suffix_list 1 _target_suffix)
+    list(GET _suffix_list 2 _plist_suffix)
+    set(_helper_target "PGlove_Helper${_target_suffix}")
+    set(_helper_name "PGlove Helper${_name_suffix}")
+    set(_helper_plist "${CMAKE_CURRENT_BINARY_DIR}/Helper-Info${_target_suffix}.plist")
+    file(READ "${CMAKE_CURRENT_SOURCE_DIR}/mac/Helper-Info.plist.in" _plist)
+    string(REPLACE "\${MACOSX_BUNDLE_EXECUTABLE_NAME}" "${_helper_name}" _plist "${_plist}")
+    string(REPLACE "\${PRODUCT_NAME}" "${_helper_name}" _plist "${_plist}")
+    string(REPLACE "\${BUNDLE_ID_SUFFIX}" "${_plist_suffix}" _plist "${_plist}")
+    file(WRITE "${_helper_plist}" "${_plist}")
+
+    add_executable(${_helper_target} MACOSX_BUNDLE src/main_mac_helper.mm)
+    target_compile_features(${_helper_target} PRIVATE cxx_std_20)
+    target_compile_definitions(${_helper_target} PRIVATE CEF_USE_SANDBOX)
+    target_link_libraries(${_helper_target} PRIVATE libcef_dll_wrapper ${CEF_STANDARD_LIBS})
+    set_target_properties(${_helper_target} PROPERTIES
+      OUTPUT_NAME "${_helper_name}"
+      MACOSX_BUNDLE_INFO_PLIST "${_helper_plist}"
+      RUNTIME_OUTPUT_DIRECTORY "${CEF_TARGET_OUT_DIR}"
+    )
+    add_dependencies(${CEF_TARGET} ${_helper_target})
+    add_custom_command(TARGET ${CEF_TARGET} POST_BUILD
+      COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CEF_TARGET_OUT_DIR}/${_helper_name}.app"
+        "${CEF_TARGET_OUT_DIR}/${PGLOVE_APP}/Contents/Frameworks/${_helper_name}.app"
+      VERBATIM
+    )
+  endforeach()
 else()
-  message(FATAL_ERROR "PGlove requires the CEF Windows sandbox. Configure with -DUSE_SANDBOX=ON.")
+  message(FATAL_ERROR "Unsupported CEF target platform: ${CMAKE_SYSTEM_NAME}")
 endif()
 
 target_compile_features(${CEF_TARGET} PRIVATE cxx_std_20)
-target_compile_definitions(${CEF_TARGET} PRIVATE CEF_USE_BOOTSTRAP UNICODE _UNICODE)
 target_include_directories(${CEF_TARGET} PRIVATE "${CEF_ROOT}")
-add_dependencies(${CEF_TARGET} libcef_dll_wrapper)
-target_link_libraries(${CEF_TARGET} PRIVATE
-  libcef_lib
-  libcef_dll_wrapper
-  ${CEF_STANDARD_LIBS}
-)
-
-COPY_FILES("${CEF_TARGET}" "${CEF_BINARY_FILES}" "${CEF_BINARY_DIR}" "${CEF_TARGET_OUT_DIR}")
-COPY_FILES("${CEF_TARGET}" "${CEF_RESOURCE_FILES}" "${CEF_RESOURCE_DIR}" "${CEF_TARGET_OUT_DIR}")
-SET_LPAC_ACLS("${CEF_TARGET}")
-
-set_target_properties(${CEF_TARGET} PROPERTIES
-  OUTPUT_NAME "PGlove"
-  RUNTIME_OUTPUT_DIRECTORY "${CEF_TARGET_OUT_DIR}"
-  LIBRARY_OUTPUT_DIRECTORY "${CEF_TARGET_OUT_DIR}"
-)
