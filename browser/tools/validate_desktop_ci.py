@@ -27,6 +27,11 @@ require(unix_fetch.startswith("#!/usr/bin/env bash"), "Unix CEF fetch helper mus
 require("CEF_PLATFORM" in unix_fetch and "sha1sum" in unix_fetch and "shasum" in unix_fetch, "Unix CEF fetch helper must validate Linux and macOS distributions.")
 require(windows_fetch.startswith("[CmdletBinding()]"), "Windows CEF fetch helper must be a PowerShell script.")
 require("Get-FileHash" in windows_fetch and "windows64_sha1" in windows_fetch, "Windows CEF fetch helper must validate the pinned Windows archive.")
+cmake_host = (ROOT / "browser/engine/cef-host/CMakeLists.txt").read_text(encoding="utf-8")
+require("file(TO_CMAKE_PATH" in cmake_host and "CEF_LIB_DEBUG_CMAKE" in cmake_host and "CEF_LIB_RELEASE_CMAKE" in cmake_host,
+        "Windows CEF library paths must be normalized before calling CEF's CMake logical-target macro.")
+require("--retry-all-errors" in unix_fetch and "--continue-at -" in unix_fetch,
+        "Unix CEF downloads must retry transient failures and resume interrupted archives.")
 require("[System.IO.File]::ReadAllText" in windows_fetch and ".Content.Trim()" not in windows_fetch, "Windows CEF sidecar must be read as text, not treated as a byte array.")
 require(re.search(r"^windows64_sha1=[a-fA-F0-9]{40}$", version_file, re.MULTILINE), "Pinned Windows CEF digest is missing or malformed.")
 require(re.search(r"^linux64_sha1=[a-fA-F0-9]{40}$", version_file, re.MULTILINE), "Pinned Linux CEF digest is missing or malformed.")
