@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PGlove Roadmap - v1.0.3 Live, v1.0.4 Archived, v1.0.5-7 Paused | PGlove</title>
-<meta name="description" content="PGlove browser roadmap with honest status. v1.0.3 is the stable release, v1.0.4 Pokemon theme is archived, and v1.0.5, v1.0.6 and v1.0.7 are paused pending funding.">
+<title>PGlove Roadmap - v1.x history and v2.0 development | PGlove</title>
+<meta name="description" content="PGlove roadmap: v1.0.3 is the last stable release in the legacy Tauri/Rust line; v2.0 is a separate Chromium/CEF desktop and Android WebView development track.">
 <meta name="keywords" content="PGlove roadmap, PGlove v1.0.3, PGlove v1.0.4, PGlove v1.0.5, PGlove release history, browser funding">
 <meta name="author" content="Aditya Kumar Sethi (TechAdityaBRO)">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
@@ -213,7 +213,28 @@ footer a:hover{text-decoration:underline}
   <h1 class="page-title"><span class="tr">Where PGlove is going<span class="hi">पीग्लव कहाँ जा रहा है</span></span></h1>
   <p class="page-sub"><span class="tr">Honest status. No fake dates, no vapourware. If a version is paused, it says paused.<span class="hi hi-long">ईमानदार स्थिति। कोई नकली तारीख नहीं, कोई वेपरवेयर नहीं। यदि कोई संस्करण रुका हुआ है, तो यहाँ रुका हुआ लिखा है।</span></span></p>
 
-  <h2 class="block-title"><span class="tr">Release history<span class="hi">रिलीज़ इतिहास</span></span></h2>
+  <h2 class="block-title"><span class="tr">PGlove 2.0 — current development<span class="hi">PGlove 2.0 — वर्तमान विकास</span></span></h2>
+  <p class="block-sub"><span class="tr">A separate cross-platform browser track. The v2.0.0 tag has been created; its public release is pending successful build, verification and publication of the release assets.<span class="hi hi-long">एक अलग cross-platform browser प्रोजेक्ट। v2.0.0 tag बनाया गया है; public release build, verification और release assets के सफल प्रकाशन के बाद उपलब्ध होगी।</span></span></p>
+  <div class="grid">
+    <div class="card c-dev">
+      <span class="badge b-purple">Desktop · CEF</span>
+      <h3>Windows, Linux and macOS</h3>
+      <p>Native Chromium Embedded Framework host and platform packaging workflows are in place. The custom PGlove toolbar and tab UI still need native integration, and complete browser workflows require end-to-end testing.</p>
+    </div>
+    <div class="card c-dev">
+      <span class="badge b-purple">Android · WebView</span>
+      <h3>Android System WebView</h3>
+      <p>The Android app uses the device-provided Chromium-based WebView. The current app is an early browser shell; feature parity with desktop is not claimed.</p>
+    </div>
+    <div class="card c-dev">
+      <span class="badge b-purple">Release engineering</span>
+      <h3>Build, verify, publish</h3>
+      <p>The release workflow is intended to publish desktop packages, an Android APK and SHA-256 checksums. Only assets visible on GitHub Releases count as public downloads.</p>
+      <div class="card-actions"><a href="https://github.com/TechAdityaBRO/PGlove/actions/workflows/publish-release.yml" class="btn btn-primary btn-sm" target="_blank" rel="noopener">Release workflow</a><a href="https://github.com/TechAdityaBRO/PGlove/releases" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">GitHub Releases</a></div>
+    </div>
+  </div>
+
+  <h2 class="block-title"><span class="tr">Legacy v1.x release history<span class="hi">पुराना v1.x रिलीज़ इतिहास</span></span></h2>
   <p class="block-sub"><span class="tr">Every version, what it did, and what happened to it. Nothing here is aspirational.<span class="hi">हर संस्करण, उसने क्या किया, और उसका क्या हुआ। यहाँ कुछ भी कल्पना नहीं है।</span></span></p>
   <div class="road">
     <div class="road-item done">
