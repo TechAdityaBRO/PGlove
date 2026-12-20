@@ -43,10 +43,10 @@ today, `v1.0.4` is archived, and `v1.0.5`–`v1.0.7` are paused pending funding.
 
 A separate next-generation desktop browser is being developed in `browser/` using the **Chromium Embedded Framework (CEF)**. The current native host source targets Windows x64; it is genuine Chromium/CEF, not a WebView2 rebrand.
 
-- Native CEF host source exists, but it has **not yet been built or smoke-tested**.
+- Native CEF host builds are exercised by Windows, Linux and macOS CI in Release configuration; passing a build does not yet prove end-to-end browser behaviour.
 - The custom PGlove UI is a prototype and is **not connected** to the native host yet.
-- A Windows x64 GitHub Actions workflow now defines a Release build, portable ZIP, and NSIS installer. It requires a matching official CEF archive URL and SHA-256 repository variable before it can run.
-- No new Chromium-based installer has been produced, signed, or published. The existing v1.x release status below is separate from this work.
+- GitHub Actions builds a Windows x64 NSIS installer, a Linux x64 portable archive, and a macOS x64 application bundle from the pinned official CEF distribution.
+- Desktop packages are built in Release mode. Windows/macOS publisher signing and macOS notarization still require platform certificates; unsigned builds may trigger operating-system warnings.
 - Windows 11 performance is a target, not a measured claim. Edge-comparable performance requires repeatable benchmarks.
 
 Track the work on the [Windows release branch](https://github.com/TechAdityaBRO/PGlove/tree/feature/windows11-release-pipeline), read the [browser engineering status](browser/README.md), and see the [Windows release setup](browser/packaging/WINDOWS_RELEASE.md).
@@ -136,11 +136,11 @@ Website and repository changes are tracked in [CHANGELOG.md](CHANGELOG.md). Use 
 
 This repository contains the **website, distribution assets, and the in-repo browser development workspace**.
 
-The released v1.x engine source remains separate. New Chromium-based desktop browser work is being organized under `browser/` on a dedicated feature branch. The workspace now includes native Windows CEF host source and a Windows packaging workflow, but the host remains uncompiled and the custom UI is not integrated. It is not yet a downloadable or verified browser build. See [browser/README.md](browser/README.md), [the engine architecture notes](browser/ENGINE_ARCHITECTURE.md), and [Windows release instructions](browser/packaging/WINDOWS_RELEASE.md) for the current status.
+The released v1.x engine source remains separate. New Chromium-based desktop browser work is organized under `browser/`. Native CEF Release builds and platform packaging are automated for Windows, Linux and macOS. The custom PGlove UI is not yet integrated with the native CEF host, and a successful compile is not a complete browser acceptance test. See [browser/README.md](browser/README.md), [the engine architecture notes](browser/ENGINE_ARCHITECTURE.md), and [Windows release instructions](browser/packaging/WINDOWS_RELEASE.md) for the current status.
 
 | Path | What it is |
 | --- | --- |
-| `browser/` | Native Windows CEF host source, UI prototype, runtime tools, and release/packaging workflow (not yet built or integrated) |
+| `browser/` | Native CEF host source, UI prototype, runtime tools, and cross-platform Release packaging workflows |
 | `index.html` | The entire single-page site (17 sections) |
 | `features.html` `extensions.html` `roadmap.html` `support.html` | Supporting sub-pages |
 | `v1.0.4/index.html` | Archived Pokémon theme release page |
