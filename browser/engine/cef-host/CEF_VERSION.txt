@@ -1,0 +1,9 @@
+CEF distribution version used as the current integration baseline:
+158.0.6+g23f1736+chromium-158.0.8127.89
+
+This version string is taken from the official chromiumembedded/cef-project
+CMake configuration observed during implementation. Before building, verify
+that the selected Windows x64 binary distribution reports this exact CEF and
+Chromium version. Do not mix files from different CEF distributions.
+Update this pin deliberately when moving to a newer supported CEF security
+release, then rebuild and smoke-test every supported platform.

@@ -1,62 +1,66 @@
-# Browser engine architecture investigation
+# PGlove browser engine architecture
 
-**Status:** Investigation / scaffold. No engine is integrated yet.
+**Status:** Native Windows CEF host source added; build and runtime validation are pending.
 
-## Why CEF is being evaluated
+## Engine choice
 
-PGlove's requested direction is a real Chromium engine rather than the system
-WebView2 runtime or a Firefox automation layer. CEF provides a supported
-embedding API over Chromium and has a multi-process architecture.
+Desktop PGlove uses Chromium Embedded Framework (CEF), which embeds Chromium
+inside a native application. The first host target is Windows x64. Android will
+use a separate Android Chromium WebView adapter; it cannot use the desktop CEF
+binary. Linux and macOS need their own native entry points and packaging work.
 
-CEF documentation distinguishes:
-- **Alloy runtime:** the lower-level CEF runtime based on Chromium's Content API.
-- **Chrome runtime:** adds selected functionality from Chromium's Chrome layer,
-  such as autofill, extensions and standard permission/device dialogs.
+CEF exposes different runtime styles. PGlove's first host requests the Chrome
+runtime style, which uses CEF's Chromium browser UI where supported. This is an
+engine integration milestone, not a claim that PGlove has implemented every
+Google Chrome feature.
 
-The Chrome runtime is not the complete Google Chrome product. PGlove still
-needs to implement its own browser UI, bookmarks, history, downloads, settings,
-protection controls and other product features.
+## Current implementation
 
-## Required integration work
+- Native C++ CEF application and browser-process startup.
+- CEF subprocess dispatch through the application bootstrap.
+- CEF Views browser window.
+- Windows sandbox bootstrap kept enabled.
+- CEF runtime staging through the distribution's CMake metadata.
+- Version baseline recorded in `engine/cef-host/CEF_VERSION.txt`.
 
-1. Select and pin a supported CEF binary distribution and Chromium version.
-2. Build a native host with correct browser-process and subprocess entry points.
-3. Package required CEF resources and platform-specific helper executables.
-4. Preserve Chromium sandboxing and process boundaries.
-5. Connect navigation, lifecycle, permissions, downloads and popup handling to
-   the PGlove UI through a narrow, validated IPC layer.
-6. Implement network request interception for ad/tracker protection, including
-   filter-list updates, per-site exceptions and failure-safe behavior.
-7. Add automated tests and repeatable Windows packaging before calling the
-   browser usable.
+The native source is not yet compiled or smoke-tested. It requires a matching
+official CEF binary distribution and the Windows C++ build toolchain.
+
+## Application layers still required
+
+1. **Browser chrome:** Connect the PGlove toolbar, address/search, tabs and
+   navigation controls to CEF through a narrow, validated IPC interface.
+2. **Browser services:** Implement tab lifecycle, bookmarks, history, downloads,
+   permissions, profiles and settings.
+3. **Protection:** Add request interception, filter-list updates, per-site
+   exceptions and failure-safe behavior.
+4. **Platform adapters:** Add Linux/macOS CEF entry points and an Android
+   Chromium WebView integration behind shared browser service interfaces.
+5. **Distribution:** Package each platform's complete engine runtime, helper
+   processes, resources and required metadata.
 
 ## Security and maintenance gates
 
-- Track the upstream CEF/Chromium release branch used by each PGlove build.
-- Define an update deadline for security fixes before shipping public builds.
-- Verify signatures and hashes for downloaded engine distributions.
-- Keep renderer processes sandboxed; do not solve integration problems by
-  disabling sandbox protections.
-- Test filter-list updates and ensure a broken list cannot block all browsing.
-- Avoid collecting browsing history or telemetry without an explicit product
+- Track the exact CEF and Chromium versions used by each release.
+- Update promptly when upstream Chromium security fixes are available.
+- Verify hashes and provenance for downloaded engine distributions.
+- Keep the renderer sandbox enabled; do not disable it to make packaging easier.
+- Treat external page content as untrusted and validate every native/UI message.
+- Do not collect browsing history or telemetry without an explicit product
   decision and clear user-facing controls.
 
 ## Performance acceptance criteria
 
 Do not promise to beat Edge based on architecture alone. Compare the same
-machine, OS, network, Chromium version where possible, and a repeatable set of
-pages. Record cold start, warm start, idle memory, multi-tab memory, CPU use,
-page-load timings and responsiveness. Publish the test conditions with results.
+machine, OS, network and repeatable page set. Record cold/warm startup, idle and
+multi-tab memory, CPU usage, page-load timing and responsiveness.
 
-## Not yet implemented
+## Not yet complete
 
-- CEF runtime integration
-- Browser window and tab lifecycle
-- Address/search and navigation UI
-- Bookmarks, history and downloads
-- Ad/tracker filtering
-- Installer and update mechanism
-- Automated browser integration tests
-
-This file records the implementation plan; it is not a claim that these
-features already exist.
+- Built and smoke-tested CEF executable
+- PGlove-branded browser chrome and native bridge
+- Durable tabs, bookmarks, history, downloads and permissions
+- Ad/tracker protection
+- Linux, macOS and Android engine adapters
+- Real installers, signing and update mechanism
+- Automated browser integration and security tests
