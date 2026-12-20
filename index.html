@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PGlove — A Browser With A New Generation | Experimental Browser for Developers</title>
-<meta name="description" content="PGlove is an experimental browser project. The existing v1.x line and a next-generation native Chromium/CEF desktop browser are developed separately. Cross-platform Release packaging is automated; custom browser UI integration and end-to-end acceptance testing remain in progress.">
+<meta name="description" content="PGlove is an open-source browser project with a legacy Tauri 2/Rust v1.x line and a next-generation Chromium Embedded Framework desktop track plus an Android System WebView app. Cross-platform builds are automated; browser UI integration and end-to-end validation are ongoing.">
 <meta name="keywords" content="PGlove, PGlove Browser, Tauri Browser, Rust Browser, WebView2, BRO GANG, D1M Studios, Aditya Kumar Sethi, Darshil Sharma, Nimay Ahirwar, experimental browser, developer browser, Nexa Search, Made in India">
 <meta name="author" content="Aditya Kumar Sethi (TechAdityaBRO)">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
@@ -24,7 +24,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PGlove">
 <meta property="og:title" content="PGlove — A Browser With A New Generation">
-<meta property="og:description" content="Experimental browser project: existing v1.x releases plus a next-generation Chromium/CEF browser with Windows, Linux and macOS Release packaging in development. Made in India.">
+<meta property="og:description" content="Open-source browser project: the v1.x Tauri/Rust line and a new Chromium/CEF desktop and Android WebView track. Windows, Linux, macOS and Android build automation is in progress. Made in India.">
 <meta property="og:url" content="https://pglove.jo3.org/">
 <meta property="og:image" content="https://pglove.jo3.org/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -64,11 +64,11 @@
       "name": "PGlove",
       "alternateName": "PGlove Browser",
       "applicationCategory": "BrowserApplication",
-      "operatingSystem": "Windows 10, Windows 11",
-      "softwareVersion": "1.0.3",
-      "description": "Experimental browser project. Existing v1.x releases are separate from a next-generation native Chromium/CEF browser with cross-platform Release packaging in development; end-to-end browser integration remains in progress.",
+      "operatingSystem": "Windows, macOS, Linux, Android",
+      "softwareVersion": "2.0.0",
+      "description": "Open-source browser project with a legacy Tauri/Rust v1.x line and a new Chromium/CEF desktop and Android WebView track. Cross-platform packaging is automated while browser UI integration and end-to-end validation continue.",
       "url": "https://pglove.jo3.org/",
-      "downloadUrl": "https://archive.org/download/pglove-installers/PGlove-Installers.exe",
+      "downloadUrl": "https://github.com/TechAdityaBRO/PGlove/releases",
       "license": "https://github.com/TechAdityaBRO/PGlove/blob/main/LICENSE",
       "author": { "@id": "https://pglove.jo3.org/#org" },
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
@@ -904,7 +904,7 @@ footer a:hover{text-decoration:underline}
 <!-- ============ 1. HERO ============ -->
 <section class="panel tall" id="home">
   <div class="panel-inner center">
-    <div class="hero-badge"><span class="dot"></span> <span class="tr">Stable v1.0.3 · Made in India 🇮🇳<span class="hi">स्थिर v1.0.3 · भारत में निर्मित 🇮🇳</span></span></div>
+    <div class="hero-badge"><span class="dot"></span> <span class="tr">PGlove 2.0 · Desktop + Android · Made in India 🇮🇳<span class="hi">स्थिर v1.0.3 · भारत में निर्मित 🇮🇳</span></span></div>
     <h1 class="hero-title">PGlove<br><span class="tr">A Browser With A New Generation<span class="hi">एक नई पीढ़ी का ब्राउज़र</span></span></h1>
     <p class="hero-tagline grad"><span class="tr">Search the web. Find the signal.<span class="hi">वेब खोजें। संकेत खोजें।</span></span></p>
     <p class="hero-sub">
@@ -1033,7 +1033,7 @@ footer a:hover{text-decoration:underline}
         <span class="badge b-purple"><span class="tr">Next-generation browser · In development<span class="hi">अगली पीढ़ी का ब्राउज़र · विकास में</span></span></span>
         <span class="card-icon">🧭</span>
         <h3>Chromium / CEF Desktop</h3>
-        <p><span class="tr">Native Chromium/CEF Release packages are now built by CI for Windows, Linux and macOS. The Windows installer and macOS app bundle are generated in Release mode. The custom PGlove UI is still not connected to the native host, so these packages are engineering previews rather than a finished browser release.<span class="hi hi-long">Windows, Linux और macOS के लिए native Chromium/CEF Release packages अब CI में बनते हैं। Windows installer और macOS app bundle Release mode में तैयार होते हैं। PGlove UI अभी native host से जुड़ा नहीं है, इसलिए ये finished browser release नहीं बल्कि engineering previews हैं।</span></span></p>
+        <p><span class="tr">The PGlove 2.0 release pipeline is building native Chromium/CEF desktop packages for Windows, Linux and macOS, plus an Android app using Android System WebView. The desktop UI and several browser workflows are still being integrated and validated; these are early engineering builds, not a claim of complete feature parity.<span class="hi hi-long">Windows, Linux और macOS के लिए native Chromium/CEF Release packages अब CI में बनते हैं। Windows installer और macOS app bundle Release mode में तैयार होते हैं। PGlove UI अभी native host से जुड़ा नहीं है, इसलिए ये finished browser release नहीं बल्कि engineering previews हैं।</span></span></p>
         <div class="card-actions">
           <a href="https://github.com/TechAdityaBRO/PGlove/actions/workflows/desktop-binaries.yml" class="btn btn-primary btn-sm" target="_blank" rel="noopener"><i class="fas fa-hammer"></i> <span class="tr">Build status<span class="hi">बिल्ड स्थिति</span></span></a>
           <a href="https://github.com/TechAdityaBRO/PGlove/releases" class="btn btn-ghost btn-sm" target="_blank" rel="noopener"><i class="fas fa-download"></i> <span class="tr">Release downloads<span class="hi">रिलीज़ डाउनलोड</span></span></a>
@@ -1143,7 +1143,7 @@ footer a:hover{text-decoration:underline}
     <div class="road reveal">
       <div class="road-item done">
         <div class="road-head"><span class="road-ver">v1.0.3</span><span class="road-name"><span class="tr">Stable<span class="hi">स्थिर</span></span></span><span class="badge b-green"><span class="tr">Live<span class="hi">लाइव</span></span></span></div>
-        <p><span class="tr">Current stable release on NPM, NuGet, and Archive.org.<span class="hi">NPM, NuGet और Archive.org पर वर्तमान स्थिर रिलीज़।</span></span></p>
+        <p><span class="tr">Legacy v1.0.3 remains the last stable release in the original Tauri/Rust line. PGlove 2.0 is a separate Chromium/CEF desktop and Android WebView development track.<span class="hi">NPM, NuGet और Archive.org पर वर्तमान स्थिर रिलीज़।</span></span></p>
       </div>
       <div class="road-item arch">
         <div class="road-head"><span class="road-ver">v1.0.4</span><span class="road-name"><span class="tr">Pokemon Theme<span class="hi">पोकेमॉन थीम</span></span></span><span class="badge b-orange"><span class="tr">Archived<span class="hi">संग्रहीत</span></span></span></div>
@@ -1176,8 +1176,8 @@ footer a:hover{text-decoration:underline}
     <div class="notice reveal">
       <div class="notice-icon">🧪</div>
       <div>
-        <h3><span class="tr">Windows x64 CEF host source and release workflow added<span class="hi">Windows x64 CEF होस्ट सोर्स और रिलीज़ workflow जोड़ा गया</span></span></h3>
-        <p><span class="tr">The new host uses the Chromium Embedded Framework (CEF), not WebView2. A GitHub Actions workflow is configured to build a Release binary and package a portable ZIP and NSIS installer after the matching official CEF archive URL and SHA-256 are configured. The CEF host is not yet compiled or smoke-tested. PGlove's custom UI is still a prototype and is not connected to the host. No next-generation installer is currently available.<span class="hi hi-long">नया होस्ट WebView2 के बजाय Chromium Embedded Framework (CEF) का उपयोग करता है। आधिकारिक CEF archive URL और SHA-256 सेट करने के बाद GitHub Actions Release binary, portable ZIP और NSIS installer बना सकता है। CEF होस्ट अभी compile या smoke-test नहीं हुआ है। PGlove की custom UI अभी prototype है और होस्ट से जुड़ी नहीं है। नया installer अभी उपलब्ध नहीं है।</span></span></p>
+        <h3><span class="tr">Cross-platform CEF and Android build pipelines are in place<span class="hi">Windows x64 CEF होस्ट सोर्स और रिलीज़ workflow जोड़ा गया</span></span></h3>
+        <p><span class="tr">The desktop browser uses the Chromium Embedded Framework (CEF), while Android uses the device-provided Chromium-based System WebView. GitHub Actions builds Windows, Linux and macOS packages and the Android workflow prepares a release APK. The v2.0.0 tag exists and its release workflow is running; the public download is only available after verified assets appear on the GitHub Releases page. The custom desktop UI and complete browser workflows still need integration and end-to-end testing.<span class="hi hi-long">नया होस्ट WebView2 के बजाय Chromium Embedded Framework (CEF) का उपयोग करता है। आधिकारिक CEF archive URL और SHA-256 सेट करने के बाद GitHub Actions Release binary, portable ZIP और NSIS installer बना सकता है। CEF होस्ट अभी compile या smoke-test नहीं हुआ है। PGlove की custom UI अभी prototype है और होस्ट से जुड़ी नहीं है। नया installer अभी उपलब्ध नहीं है।</span></span></p>
         <div class="card-actions" style="margin-top:.8rem">
           <a href="https://github.com/TechAdityaBRO/PGlove/tree/feature/windows11-release-pipeline" class="btn btn-primary btn-sm" target="_blank" rel="noopener"><i class="fab fa-github"></i> <span class="tr">Follow development<span class="hi">डेवलपमेंट देखें</span></span></a>
           <a href="https://github.com/TechAdityaBRO/PGlove/actions" class="btn btn-ghost btn-sm" target="_blank" rel="noopener"><i class="fas fa-gears"></i> GitHub Actions</a>
@@ -1187,8 +1187,8 @@ footer a:hover{text-decoration:underline}
     </div>
     <div class="grid g-auto" style="margin-top:1.2rem">
       <div class="card reveal"><span class="card-icon">🪟</span><h3>Windows 11 focus</h3><p><span class="tr">Release-mode x64 builds and standard Chromium GPU/sandbox defaults. Windows 11 compatibility and Edge-comparable performance still require real-device testing and repeatable benchmarks.<span class="hi hi-long">Release-mode x64 build और Chromium GPU/sandbox defaults। Windows 11 compatibility और Edge जैसी performance के लिए वास्तविक डिवाइस टेस्ट और benchmark अभी बाकी हैं।</span></span></p></div>
-      <div class="card reveal"><span class="card-icon">📦</span><h3>Installer pipeline</h3><p><span class="tr">The workflow is designed to produce a portable ZIP, NSIS setup executable, and SHA-256 checksums as CI artifacts. It does not publish a public release automatically.<span class="hi hi-long">Workflow portable ZIP, NSIS setup executable और SHA-256 checksum को CI artifact के रूप में बनाएगा। यह अपने आप public release प्रकाशित नहीं करता।</span></span></p></div>
-      <div class="card reveal"><span class="card-icon">🎨</span><h3>Custom UI integration</h3><p><span class="tr">The PGlove toolbar, tabs, and validated native bridge still need to be integrated before this becomes a complete browser application.<span class="hi hi-long">पूरा browser बनने से पहले PGlove toolbar, tabs और validated native bridge को जोड़ना बाकी है।</span></span></p></div>
+      <div class="card reveal"><span class="card-icon">📦</span><h3>Installer pipeline</h3><p><span class="tr">The release workflow is designed to publish a Windows installer, Linux archive, macOS app bundle, Android APK and SHA-256 checksums. Check GitHub Releases for the actual published assets; a CI run or tag alone is not a download.<span class="hi hi-long">Workflow portable ZIP, NSIS setup executable और SHA-256 checksum को CI artifact के रूप में बनाएगा। यह अपने आप public release प्रकाशित नहीं करता।</span></span></p></div>
+      <div class="card reveal"><span class="card-icon">🎨</span><h3>Custom UI integration</h3><p><span class="tr">The custom desktop toolbar and tab UI still need to be connected to the CEF host, and browser workflows need end-to-end validation before the desktop app can be described as complete.<span class="hi hi-long">पूरा browser बनने से पहले PGlove toolbar, tabs और validated native bridge को जोड़ना बाकी है।</span></span></p></div>
     </div>
   </div>
 </section>
