@@ -11,6 +11,7 @@ on:
     paths:
       - "browser/**"
       - ".github/workflows/browser-checks.yml"
+      - ".github/workflows/desktop-binaries.yml"
   workflow_dispatch:
 
 permissions:
