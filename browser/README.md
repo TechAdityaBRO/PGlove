@@ -75,3 +75,12 @@ browser launch, engine compatibility or sandbox correctness.
 
 Do not call this a finished browser or publish installer files until those gates
 pass. Keep all development on the dedicated feature branch until reviewed.
+
+
+## Android APK
+
+An initial Android app lives in `android/`. It uses the device's Android
+System WebView provider (Chromium-based), not desktop CEF. See
+[`android/README.md`](android/README.md) for build instructions. The APK
+workflow publishes a debug artifact for testing; it is not a signed production
+release.
