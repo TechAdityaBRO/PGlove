@@ -1,12 +1,18 @@
 CEF distribution version used by the native desktop build workflows:
 158.0.7+g8900448+chromium-158.0.8127.108
 
-This exact stable release is listed by the official CEF automated-build service.
-The desktop workflow downloads the matching standard distribution for each
-platform and verifies its published SHA-1 sidecar before extraction. It also
-records a SHA-256 checksum for each produced PGlove artifact.
+Official CEF automated-build SHA-1 digests for the standard distributions:
+windows64_sha1=b6d85537648a55226a158301d9f9668d3fd027fc
+linux64_sha1=6ef6c7d51412da014ef3d1256ec4341ac23886b5
+macosx64_sha1=c8b8ac166f7153d81f0e5c2e8e6030f7b3985fe8
+
+The archive names and digests above were read from the official CEF automated
+build service on 2026-12-20. The workflows pin these values and verify the
+downloaded archive before extraction. SHA-1 is the upstream-published digest;
+it is retained for compatibility with the CEF distribution index. PGlove
+artifacts receive SHA-256 checksums after packaging.
 
 Never mix headers, libraries, resources, frameworks or subprocess files from
 different CEF distributions. Update this pin deliberately when moving to a
-newer supported CEF security release, then rebuild and smoke-test every
-supported platform.
+newer supported CEF security release, then update all platform digests and
+rebuild and smoke-test every supported platform.
