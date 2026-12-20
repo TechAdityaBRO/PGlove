@@ -922,6 +922,67 @@ body{
   }
 }
 
+
+/* PGlove interactive 3D slider + signature rocking motion */
+#extensions .grid,#features .grid{
+  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(280px,34%);
+  grid-template-columns:none;gap:1.35rem;overflow-x:auto;overflow-y:visible;
+  padding:2.1rem 1rem 2.7rem;scroll-snap-type:x mandatory;scroll-behavior:smooth;
+  perspective:1400px;transform-style:preserve-3d;overscroll-behavior-x:contain;
+  scrollbar-width:none;touch-action:pan-x pan-y;
+}
+#extensions .grid::-webkit-scrollbar,#features .grid::-webkit-scrollbar{display:none}
+#extensions .grid>.card,#features .grid>.card{
+  min-width:0;scroll-snap-align:center;transform-style:preserve-3d;
+  transform:perspective(1200px) rotateY(var(--slide-y,0deg)) translateZ(var(--slide-z,0px)) scale(var(--slide-scale,1));
+  opacity:var(--slide-opacity,1);
+  transition:transform .58s cubic-bezier(.2,.85,.25,1),opacity .45s ease,box-shadow .45s ease;
+  will-change:transform;
+}
+#extensions .grid>.card:hover,#features .grid>.card:hover{z-index:3}
+.pglove-slider-controls{
+  display:flex;justify-content:center;align-items:center;gap:.9rem;margin:-.5rem 0 1.2rem;
+}
+.pglove-slider-controls button{
+  width:46px;height:46px;border-radius:50%;border:1px solid rgba(143,245,255,.3);
+  color:#eafaff;background:linear-gradient(145deg,rgba(17,54,88,.9),rgba(6,19,39,.96));
+  box-shadow:0 8px 24px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.08);
+  cursor:pointer;font-size:1.1rem;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease;
+}
+.pglove-slider-controls button:hover{transform:translateY(-3px) scale(1.08);border-color:#8ff5ff;box-shadow:0 12px 30px rgba(57,228,244,.2)}
+.pglove-slider-controls button:active{transform:scale(.94)}
+.pglove-slider-controls button:focus-visible{outline:2px solid #8ff5ff;outline-offset:4px}
+.pglove-slider-hint{
+  color:var(--text-muted);font:600 .7rem 'JetBrains Mono',monospace;
+  letter-spacing:.13em;text-transform:uppercase;
+}
+.brand-mark{
+  transform-style:preserve-3d;animation:pgloveRock 4.8s ease-in-out infinite;
+  filter:drop-shadow(0 8px 16px rgba(57,228,244,.22));
+}
+@keyframes pgloveRock{
+  0%,100%{transform:perspective(500px) rotateY(-13deg) rotateX(5deg) translateY(0)}
+  25%{transform:perspective(500px) rotateY(11deg) rotateX(-4deg) translateY(-3px)}
+  50%{transform:perspective(500px) rotateY(16deg) rotateX(5deg) translateY(0)}
+  75%{transform:perspective(500px) rotateY(-9deg) rotateX(-3deg) translateY(-2px)}
+}
+.hero-title{transform-style:preserve-3d;animation:pgloveTitleRock 8s ease-in-out infinite;transform-origin:50% 70%}
+@keyframes pgloveTitleRock{
+  0%,100%{transform:perspective(1000px) rotateX(0deg) rotateY(-1deg)}
+  25%{transform:perspective(1000px) rotateX(1.2deg) rotateY(1.5deg)}
+  50%{transform:perspective(1000px) rotateX(-.8deg) rotateY(1deg)}
+  75%{transform:perspective(1000px) rotateX(.7deg) rotateY(-1.4deg)}
+}
+@media(max-width:760px){
+  #extensions .grid,#features .grid{grid-auto-columns:minmax(82%,82%);padding:1.6rem .5rem 2.2rem}
+  .pglove-slider-controls{margin-top:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .brand-mark,.hero-title{animation:none!important;transform:none!important}
+  #extensions .grid>.card,#features .grid>.card{transform:none!important;transition:none!important;opacity:1!important}
+  .pglove-slider-controls button{transition:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -2160,6 +2221,53 @@ body{
     }, { threshold: 0.6 });
     for (var n = 0; n < nums.length; n++) nio.observe(nums[n]);
   }
+})();
+</script>
+
+
+<script>
+/* Real touch/keyboard-friendly 3D rails for existing feature cards.
+   Existing cards, links and copy are moved as-is; nothing is removed. */
+(function(){
+  'use strict';
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  ['extensions','features'].forEach(function(id){
+    var section=document.getElementById(id);
+    var track=section&&section.querySelector('.grid');
+    if(!track||track.dataset.pgloveSlider==='1')return;
+    track.dataset.pgloveSlider='1';
+    track.setAttribute('role','region');
+    track.setAttribute('aria-label',id==='features'?'PGlove feature cards carousel':'PGlove extension cards carousel');
+    var controls=document.createElement('div');
+    controls.className='pglove-slider-controls';
+    var prev=document.createElement('button'),next=document.createElement('button'),hint=document.createElement('span');
+    prev.type=next.type='button';
+    prev.setAttribute('aria-label','Previous cards');next.setAttribute('aria-label','Next cards');
+    prev.innerHTML='<i class="fas fa-arrow-left" aria-hidden="true"></i>';
+    next.innerHTML='<i class="fas fa-arrow-right" aria-hidden="true"></i>';
+    hint.className='pglove-slider-hint';hint.textContent='Drag or swipe to explore';
+    controls.appendChild(prev);controls.appendChild(hint);controls.appendChild(next);
+    track.parentNode.insertBefore(controls,track.nextSibling);
+    function step(){var card=track.querySelector('.card');return card?card.getBoundingClientRect().width+22:320}
+    prev.addEventListener('click',function(){track.scrollBy({left:-step(),behavior:'smooth'})});
+    next.addEventListener('click',function(){track.scrollBy({left:step(),behavior:'smooth'})});
+    var queued=false;
+    function paint(){
+      queued=false;
+      var cards=track.querySelectorAll('.card'),rect=track.getBoundingClientRect(),center=rect.left+rect.width/2;
+      for(var i=0;i<cards.length;i++){
+        var r=cards[i].getBoundingClientRect(),delta=(r.left+r.width/2-center)/(Math.max(1,rect.width/2));
+        delta=Math.max(-1.35,Math.min(1.35,delta));
+        cards[i].style.setProperty('--slide-y',(delta*13).toFixed(2)+'deg');
+        cards[i].style.setProperty('--slide-z',(Math.max(-90,35-Math.abs(delta)*100)).toFixed(1)+'px');
+        cards[i].style.setProperty('--slide-scale',(1-Math.min(.08,Math.abs(delta)*.055)).toFixed(3));
+        cards[i].style.setProperty('--slide-opacity',(1-Math.min(.24,Math.abs(delta)*.17)).toFixed(3));
+      }
+    }
+    track.addEventListener('scroll',function(){if(!queued){queued=true;requestAnimationFrame(paint)}},{passive:true});
+    window.addEventListener('resize',function(){if(!queued){queued=true;requestAnimationFrame(paint)}},{passive:true});
+    paint();
+  });
 })();
 </script>
 
