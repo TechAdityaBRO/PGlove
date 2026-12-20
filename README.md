@@ -1,195 +1,145 @@
-<div align="center">
-
 # PGlove
 
-### A Browser With A New Generation
+**A browser with a new generation.**  
+Made in India 🇮🇳 for the world.
 
-**Made in India 🇮🇳 for the world, for next zen internet exploration.**
+[Website](https://pglove.jo3.org/) · [Downloads](https://github.com/TechAdityaBRO/PGlove/releases) · [Issues](https://github.com/TechAdityaBRO/PGlove/issues) · [Codeberg mirror](https://codeberg.org/TechAditya/PGlove/)
 
-<p>
-  <a href="https://pglove.jo3.org/"><b>Website</b></a> ·
-  <a href="https://progroupco.itch.io/pglove"><b>itch.io</b></a> ·
-  <a href="https://github.com/TechAdityaBRO/PGlove/releases"><b>Releases</b></a> ·
-  <a href="https://codeberg.org/TechAditya/PGlove/"><b>Codeberg Mirror</b></a> ·
-  <a href="https://pglove.jo3.org/support.html"><b>Support</b></a>
-</p>
-
-<img src="https://img.shields.io/github/v/release/TechAdityaBRO/PGlove?include_prereleases&sort=date&display_name=tag&style=social" alt="Latest release">
-<img src="https://img.shields.io/github/license/TechAdityaBRO/PGlove?style=social&label=License" alt="License">
-<img src="https://img.shields.io/github/stars/TechAdityaBRO/PGlove?style=social" alt="Stars">
-<img src="https://img.shields.io/github/forks/TechAdityaBRO/PGlove?style=social" alt="Forks">
-<img src="https://img.shields.io/github/last-commit/TechAdityaBRO/PGlove?style=social" alt="Last commit">
-
-<img src="logo.gif" width="160" alt="PGlove logo" onerror="this.src='logo.png'">
-
-</div>
+![Latest release](https://img.shields.io/github/v/release/TechAdityaBRO/PGlove?sort=date&display_name=tag)
+![License](https://img.shields.io/github/license/TechAdityaBRO/PGlove)
+![Stars](https://img.shields.io/github/stars/TechAdityaBRO/PGlove)
+![Last commit](https://img.shields.io/github/last-commit/TechAdityaBRO/PGlove)
 
 ---
 
-## What is PGlove?
+## Project status — December 2026
 
-PGlove is an **experimental browser** built around a genuine **Tauri 2 + Rust** core rather
-than an Electron wrapper. Every tab is its own WebView2 instance with real per-tab history, and
-the whole thing runs comfortably on a 4 GB machine with integrated graphics.
+PGlove has two distinct development tracks. They are documented separately because they use different browser architectures.
 
-It is **BSD 3-Clause** licensed, has **no telemetry, no analytics, no tracking pixels**, and is
-developed in the open by a small team. It is also honest about where it is: stable `v1.0.3` ships
-today, `v1.0.4` is archived, and `v1.0.5`–`v1.0.7` are paused pending funding.
-
-> **Experimental by design.** Nighty builds are unstable and may lose data. Back up anything you
-> cannot afford to lose.
-
-## New Chromium browser development (in progress)
-
-A separate next-generation desktop browser is being developed in `browser/` using the **Chromium Embedded Framework (CEF)**. It uses genuine Chromium/CEF rather than a WebView2 rebrand, with native Release packaging targets for Windows, Linux and macOS.
-
-- Native CEF host builds are exercised by Windows, Linux and macOS CI in Release configuration; passing a build does not yet prove end-to-end browser behaviour.
-- The custom PGlove UI is a prototype and is **not connected** to the native host yet.
-- GitHub Actions builds a Windows x64 NSIS installer, a Linux x64 portable archive, and a macOS x64 application bundle from the pinned official CEF distribution.
-- Desktop packages are built in Release mode. Windows/macOS publisher signing and macOS notarization still require platform certificates; unsigned builds may trigger operating-system warnings.
-- Windows 11 performance is a target, not a measured claim. Edge-comparable performance requires repeatable benchmarks.
-
-Track the work on the [Windows release branch](https://github.com/TechAdityaBRO/PGlove/tree/feature/windows11-release-pipeline), read the [browser engineering status](browser/README.md), and see the [Windows release setup](browser/packaging/WINDOWS_RELEASE.md).
-
-## Releases
-
-| Version | Theme | Status |
+| Track | Technology | Current status |
 | --- | --- | --- |
-| `v1.0.3` | Core browser | 🟢 **Stable — recommended** |
-| `v1.0.4` | Pokémon | 🟠 **Archived** — source preserved at [PGlove-Pokemon-Rust](https://github.com/TechAdityaBRO/PGlove-Pokemon-Rust) |
-| `v1.0.5` | Minecraft | ⚪ Paused — funding |
-| `v1.0.6` | GTA 6 | ⚪ Paused — funding |
-| `v1.0.7` | Vice City | ⚪ Paused — funding |
+| **PGlove 1.x** | Tauri 2, Rust and the platform WebView (WebView2 on Windows) | Legacy stable line; v1.0.3 is the last stable release. |
+| **PGlove 2.x** | Chromium Embedded Framework (CEF) on desktop; Android System WebView on Android | New cross-platform browser work. CI builds exist; product UI and browser features are still being integrated and validated. |
 
-The next-generation CEF desktop and Android release pipeline is being prepared as
-`v2.0.0`. It is not a published release until the [GitHub Releases page](https://github.com/TechAdityaBRO/PGlove/releases)
-shows the version and downloadable assets. The Android release workflow signs the release-variant APK with a temporary CI key and requires no repository secrets. Because that key is discarded after each run, preview APKs cannot update-install over earlier CI builds.
+The `v2.0.0` tag has been created and its release workflow is being run. The public release is not considered available until the [GitHub Releases page](https://github.com/TechAdityaBRO/PGlove/releases) displays the release and its assets. Do not treat a tag or a successful compile as proof that a finished browser has shipped.
 
-See the [roadmap](https://pglove.jo3.org/roadmap.html) for the full history.
+### What is working
 
-## Get PGlove
+- Cross-platform CEF host source and native CI build jobs for Windows x64, Linux x64 and macOS x64.
+- Desktop packaging workflows for a Windows installer, Linux archive and macOS application bundle.
+- An Android application shell using the Android device's Chromium-based System WebView.
+- An Android release workflow that builds a release-variant APK and verifies its signing before publishing.
+- A responsive PGlove website and a separate desktop browser UI prototype.
 
-- 🌐 [Download from the website](https://pglove.jo3.org/#download)
-- 📦 [NPM — `pglove-stable`](https://github.com/TechAdityaBRO/PGlove/pkgs/npm/pglove-stable)
-- 📦 [NuGet — `PGloveCore`](https://github.com/TechAdityaBRO/PGlove/pkgs/nuget/PGloveCore)
-- 🕹️ [itch.io](https://progroupco.itch.io/pglove)
-- 🗄️ [Internet Archive](https://archive.org/)
+### What is still in progress
 
-## Why PGlove
+- Connecting the custom PGlove desktop UI to the native CEF host.
+- Completing and testing real browser workflows such as tabs, navigation, bookmarks, history, downloads and permissions in the new host.
+- Completing Android browser features and testing across supported Android versions and devices.
+- End-to-end acceptance testing, accessibility checks and repeatable performance benchmarks.
+- Publisher signing and notarization for desktop installers. Unsigned packages can trigger operating-system warnings.
 
-- ⚡ **Real Tauri 2 core** — a genuine Rust backend, small binary, fast cold start.
-- 📄 **Per-tab isolation** — each tab is an independent WebView2 instance with genuine history.
-- 🔒 **Privacy first** — no telemetry, no analytics, nothing sold. History stays on your disk.
-- 🎨 **Themeable core** — the engine *is* the theme layer, so themes replace the whole look.
-- 🪶 **Featherweight** — happy on 4 GB RAM and Intel UHD Graphics 600.
-- 🇮🇳 **Made in India for the world.**
+**Performance note:** Windows 11 and low-resource hardware are design targets, not benchmark results. No claim of being faster than Chrome, Edge or Safari is made without repeatable tests.
 
-Read more on the [features page](https://pglove.jo3.org/features.html).
+## Download
 
-## Themes / Extensions
+Use the [GitHub Releases page](https://github.com/TechAdityaBRO/PGlove/releases) as the source of truth for downloadable builds.
 
-| Theme | Version | Status |
-| --- | --- | --- |
-| Pokémon | `v1.0.4` | [Archived](https://pglove.jo3.org/v1.0.4/) |
-| Minecraft | `v1.0.5` | In development |
-| GTA 6 | `v1.0.6` | Paused — funding |
-| Vice City | `v1.0.7` | Paused — funding |
+When the v2.0.0 release is published, its workflow is intended to attach:
+- Windows x64 installer (`.exe`)
+- Linux x64 portable archive (`.tar.gz`)
+- macOS x64 application bundle (`.zip`)
+- Android release APK (`.apk`)
+- SHA-256 checksums
 
-Full details on the [extensions page](https://pglove.jo3.org/extensions.html).
+Until those files appear on the Releases page, they are not public release downloads. GitHub Actions artifacts are temporary build outputs and may require repository access.
 
-## Community
+The Android release workflow currently generates a temporary signing key in CI rather than using a persistent publisher key. Consequently, separately built APKs may not be update-compatible with one another. Read the release notes before replacing an installed build; uninstalling an earlier build can remove its local app data.
 
-- 💬 [Matrix](https://matrix.to/#/#pglove:matrix.org) — decentralized, federated, encrypted
-- 💼 [Slack](https://join.slack.com/t/pglovebrowser/shared_invite/zt-4b78o71fo-LvyQ3u8uNQJjGd7M0Hoqqw)
-- 📹 [Proton Meet](https://meet.proton.me/join/id-2TF92J77T0#pwd-i3LWO2keD76H) — live dev sessions
-- 🐛 [GitHub Issues](https://github.com/TechAdityaBRO/PGlove/issues) — reproducible bugs
-- ✉️ [pglove@atomicmail.io](mailto:pglove@atomicmail.io)
+## Architecture
 
-## Support the project
+### Desktop: Chromium Embedded Framework
 
-There are no ads, no sponsors, and no paywall. Donations are what unblock `v1.0.5`–`v1.0.7`.
+The `browser/` directory contains the CEF host, build scripts, packaging configuration, UI prototype and engineering notes. CEF embeds Chromium in a native desktop application; it is separate from the older Tauri/WebView2 v1.x implementation.
 
-```
-bc1q705nev4a38jg09kqxkljm7kn9xt4ntkvcxfe9w
-bc1q85a6fdkkcd3m75lmx202acvswqmxpwl9j2pxwh
-```
+- Windows: native x64 host and NSIS installer pipeline.
+- Linux: native x64 host and portable archive pipeline.
+- macOS: native x64 host and application bundle pipeline.
 
-Both addresses are public and cannot be linked or traced to a donor. See the
-[support page](https://pglove.jo3.org/support.html).
+A passing CI build confirms that the configured target compiles and packages. It does not, by itself, confirm that all browser interactions work correctly.
 
-## Ecosystem
+### Android: Android System WebView
 
-| Project | Link |
+The `android/` directory contains the Android app. It uses Android's system-provided WebView, which is based on Chromium and is updated through the device's WebView provider. It does not bundle desktop CEF.
+
+The current Android app is an early browser shell. Feature parity with the desktop target is not claimed.
+
+## Repository layout
+
+| Path | Purpose |
 | --- | --- |
-| BRO GANG AI | [brogang.techaditya.workers.dev](https://brogang.techaditya.workers.dev) |
-| BRO GANG | [brogang.techaditya.workers.dev](https://brogang.techaditya.workers.dev) |
-| Pro AI | [progroupai.created.app](https://progroupai.created.app/) |
-| PGlove | [pglove.jo3.org](https://pglove.jo3.org/) |
-| PGlove Extensions | [pglove.jo3.org/extensions.html](https://pglove.jo3.org/extensions.html) |
-| Nexa Search | [nexasearch.pages.dev](https://nexasearch.pages.dev/) |
+| `android/` | Android WebView app and Gradle build |
+| `browser/` | CEF host, desktop UI prototype, scripts and packaging |
+| `index.html` | Main PGlove website |
+| `features.html`, `extensions.html`, `roadmap.html`, `support.html` | Website sub-pages |
+| `privacy/`, `terms/` | Legal pages |
+| `tools/` | Deterministic asset and sub-page generators |
+| `.github/workflows/` | CI, desktop, Android and release automation |
 
----
+## Build and development
 
-## Contributing and project policies
+### Desktop CEF
 
-Contributions are welcome. Please read the [contribution guide](CONTRIBUTING.md) before opening a pull request. Community participation follows the [Code of Conduct](CODE_OF_CONDUCT.md), and security concerns should be reported privately using the process in [SECURITY.md](SECURITY.md).
+Read [browser/README.md](browser/README.md) for prerequisites and platform-specific commands. The native build scripts live in `browser/scripts/`; the CI workflows are in `.github/workflows/`.
 
-Website and repository changes are tracked in [CHANGELOG.md](CHANGELOG.md). Use the GitHub issue templates for bug reports and feature requests.
+### Android
 
-## About this repository
+Read [android/README.md](android/README.md). The project uses Gradle and the Android SDK. A debug APK can be built locally with:
 
-This repository contains the **website, distribution assets, and the in-repo browser development workspace**.
-
-The released v1.x engine source remains separate. New Chromium-based desktop browser work is organized under `browser/`. Native CEF Release builds and platform packaging are automated for Windows, Linux and macOS. The custom PGlove UI is not yet integrated with the native CEF host, and a successful compile is not a complete browser acceptance test. See [browser/README.md](browser/README.md), [the engine architecture notes](browser/ENGINE_ARCHITECTURE.md), and [Windows release instructions](browser/packaging/WINDOWS_RELEASE.md) for the current status.
-
-| Path | What it is |
-| --- | --- |
-| `browser/` | Native CEF host source, UI prototype, runtime tools, and cross-platform Release packaging workflows |
-| `index.html` | The entire single-page site (17 sections) |
-| `features.html` `extensions.html` `roadmap.html` `support.html` | Supporting sub-pages |
-| `v1.0.4/index.html` | Archived Pokémon theme release page |
-| `privacy/index.html` `terms/index.html` | Legal pages at clean URLs |
-| `404.html` | Branded not-found page |
-| `manifest.json` `robots.txt` `sitemap.xml` `humans.txt` `browserconfig.xml` | Site metadata |
-| `.well-known/security.txt` | RFC 9116 security contact |
-| `logo.gif` `logo.png` `icon-*.png` `apple-touch-icon.png` `favicon.png` `og-image.png` | Brand assets |
-| `tools/` | Reproducible generators for the assets and sub-pages |
-
-### Regenerating
-
-Everything under `tools/` is deterministic — no hand-editing of generated output.
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\make-assets.ps1     # PNGs + og-image
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\make-gif.ps1        # logo.gif
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\make-subpages.ps1   # the four sub-pages
+```bash
+cd android
+./gradlew :app:assembleDebug
 ```
 
-> The scripts are saved **UTF-8 with BOM**. Windows PowerShell 5.1 reads `.ps1` files as
-> ANSI without a BOM and will mangle the Hindi text, so keep the BOM.
+On Windows, use `gradlew.bat` instead of `./gradlew`.
 
-### Tech
+### Website
 
-Hand-written HTML, CSS and JavaScript. No framework, no bundler, no build step, no runtime
-dependency. Hindi tooltips use the `.tr` / `.hi` pattern and are disabled on touch devices via
-`@media (hover:none)`.
+The website is hand-written HTML, CSS and JavaScript, with no framework or bundler. The project is hosted through GitHub Pages behind Cloudflare DNS.
 
-Hosted on **GitHub Pages** behind Cloudflare DNS, with the custom domain in `CNAME` and `.nojekyll`
-present.
+Website sub-pages and visual assets are generated by the PowerShell scripts in `tools/`. Review those generators before editing generated pages so future regeneration does not overwrite changes.
+
+## Privacy and security
+
+The project aims to avoid telemetry and unnecessary tracking in its browser application. Review each platform implementation and its dependencies before making privacy claims about a particular build. Report security vulnerabilities privately using [SECURITY.md](SECURITY.md), rather than posting exploit details in a public issue.
+
+## Contributing
+
+Contributions, bug reports and focused feature proposals are welcome.
+
+1. Read [CONTRIBUTING.md](CONTRIBUTING.md).
+2. Check existing [issues](https://github.com/TechAdityaBRO/PGlove/issues) before opening a duplicate.
+3. Include the platform, build/version, reproduction steps and relevant logs in bug reports.
+4. Do not claim browser features or performance results that have not been tested.
+
+Community participation follows [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+
+## Community and links
+
+- [PGlove website](https://pglove.jo3.org/)
+- [GitHub repository](https://github.com/TechAdityaBRO/PGlove)
+- [GitHub Releases](https://github.com/TechAdityaBRO/PGlove/releases)
+- [Codeberg mirror](https://codeberg.org/TechAditya/PGlove/)
+- [itch.io](https://progroupco.itch.io/pglove)
+- [Support page](https://pglove.jo3.org/support.html)
+- Email: [pglove@atomicmail.io](mailto:pglove@atomicmail.io)
 
 ## Credits
 
-- **Chief Developer** — Aditya Kumar Sethi
-- **Pokémon Extension Dev Team** — Aditya Kumar Sethi & Darshil Sharma
-- **Production** — BRO GANG Studios & D1M Studios
-- **Debugging & frontend** — [OpenCode](https://opencode.ai) by Anomalyco
-- **Version control** — [Git](https://git-scm.com), on GitHub and Codeberg
-- **Hosting & CDN** — GitHub Pages + Cloudflare
-- **Authentication** — Auth0
+PGlove is developed by Aditya Kumar Sethi and contributors, with BRO GANG Studios and D1M Studios. The project is made in India.
 
-> Pokémon and all related trademarks belong to **The Pokémon Company**.
-> PGlove is an unaffiliated fan project and is not endorsed by them.
+Pokémon and all related trademarks belong to The Pokémon Company. PGlove's archived Pokémon-themed work is an unaffiliated fan project and is not endorsed by The Pokémon Company.
 
 ## License
 
-[BSD 3-Clause](LICENSE) © Aditya Kumar Sethi, BRO GANG Studios & D1M Studios.
+PGlove is licensed under the [BSD 3-Clause License](LICENSE).
