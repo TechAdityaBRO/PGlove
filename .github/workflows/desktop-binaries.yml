@@ -150,7 +150,7 @@ jobs:
       - name: Download and verify official CEF distribution
         shell: bash
         run: |
-          name="cef_binary_${CEF_VERSION}_macos64.tar.bz2"
+          name="cef_binary_${CEF_VERSION}_macosx64.tar.bz2"
           curl --fail --location --retry 3 "${CEF_BASE_URL}/${name}" -o "${RUNNER_TEMP}/${name}"
           curl --fail --location "${CEF_BASE_URL}/${name}.sha1" -o "${RUNNER_TEMP}/${name}.sha1"
           (cd "${RUNNER_TEMP}" && sha1sum -c "${name}.sha1")
