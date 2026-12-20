@@ -101,6 +101,7 @@ elseif(OS_MACOSX OR OS_MAC)
     add_executable(${_helper_target} MACOSX_BUNDLE src/main_mac_helper.mm)
     target_compile_features(${_helper_target} PRIVATE cxx_std_20)
     target_compile_definitions(${_helper_target} PRIVATE CEF_USE_SANDBOX)
+    target_include_directories(${_helper_target} PRIVATE "${CEF_ROOT}")
     target_link_libraries(${_helper_target} PRIVATE libcef_dll_wrapper ${CEF_STANDARD_LIBS})
     set_target_properties(${_helper_target} PROPERTIES
       OUTPUT_NAME "${_helper_name}"
