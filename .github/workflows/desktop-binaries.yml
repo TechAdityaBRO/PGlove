@@ -50,13 +50,19 @@ jobs:
       - name: Download and verify official CEF distribution
         shell: pwsh
         run: |
-          $name = "cef_binary_${{ env.CEF_VERSION }}_windows64.tar.bz2"
+          $cefInfo = Get-Content browser/engine/cef-host/CEF_VERSION.txt
+          $cefVersion = ($cefInfo | Where-Object { $_ -match '^[0-9]+\.' } | Select-Object -First 1).Trim()
+          if ($cefVersion -ne "${{ env.CEF_VERSION }}") { throw "Workflow CEF version does not match CEF_VERSION.txt." }
+          $expected = ($cefInfo | Where-Object { $_ -match '^windows64_sha1=' } | Select-Object -First 1) -replace '^windows64_sha1=', ''
+          if ($expected -notmatch '^[A-Fa-f0-9]{40}$') { throw "Pinned Windows CEF SHA-1 is missing or malformed." }
+          $name = "cef_binary_${cefVersion}_windows64.tar.bz2"
           $archive = Join-Path $env:RUNNER_TEMP $name
           $url = "${{ env.CEF_BASE_URL }}/$name"
           Invoke-WebRequest -Uri $url -OutFile $archive
-          $cefInfo = Get-Content browser/engine/cef-host/CEF_VERSION.txt
-          $expected = ($cefInfo | Where-Object { $_ -match '^windows64_sha1=' } | Select-Object -First 1) -replace '^windows64_sha1=', ''
-          if ($expected -notmatch '^[A-Fa-f0-9]{40}
+          $checksumText = (Invoke-WebRequest -Uri "$url.sha1").Content.Trim()
+          if ($checksumText.Substring(0, 40).ToLowerInvariant() -ne $expected.ToLowerInvariant()) { throw "Official CEF sidecar does not match the repository pin." }
+          $actual = (Get-FileHash $archive -Algorithm SHA1).Hash.ToLowerInvariant()
+          if ($actual -ne $expected.ToLowerInvariant()) { throw "CEF archive SHA-1 mismatch." }
           $extract = Join-Path $env:RUNNER_TEMP "cef"
           New-Item -ItemType Directory -Force $extract | Out-Null
           tar -xjf $archive -C $extract
@@ -116,17 +122,21 @@ jobs:
       - name: Download and verify official CEF distribution
         shell: bash
         run: |
-          cef_version="$(grep -m1 -E '^[0-9]+\.' browser/engine/cef-host/CEF_VERSION.txt)"
+          cef_info="browser/engine/cef-host/CEF_VERSION.txt"
+          cef_version="$(sed -n '2p' "$cef_info")"
+          [[ "$cef_version" == "$CEF_VERSION" ]] || { echo "Workflow CEF version does not match CEF_VERSION.txt." >&2; exit 1; }
+          expected_sha1="$(sed -n 's/^linux64_sha1=//p' "$cef_info")"
+          [[ "$expected_sha1" =~ ^[a-fA-F0-9]{40}$ ]] || { echo "Pinned Linux CEF SHA-1 is missing or malformed." >&2; exit 1; }
           name="cef_binary_${cef_version}_linux64.tar.bz2"
-          curl --fail --location --retry 3 "${CEF_BASE_URL}/${name}" -o "${RUNNER_TEMP}/${name}"
-          curl --fail --location "${CEF_BASE_URL}/${name}.sha1" -o "${RUNNER_TEMP}/${name}.sha1"
-          published_sha1="$(tr -d '[:space:]' < "${RUNNER_TEMP}/${name}.sha1")"
-          expected_sha1="$(sed -n 's/^linux64_sha1=//p' browser/engine/cef-host/CEF_VERSION.txt)"
-          [[ "${published_sha1}" == "${expected_sha1}" ]] || { echo "Official CEF sidecar does not match the repository pin." >&2; exit 1; }
-          actual_sha1="$(sha1sum "${RUNNER_TEMP}/${name}" | awk '{print $1}')"
-          [[ "${actual_sha1}" == "${expected_sha1}" ]] || { echo "CEF archive SHA-1 mismatch." >&2; exit 1; }
+          archive="${RUNNER_TEMP}/${name}"
+          curl --fail --location --retry 3 "${CEF_BASE_URL}/${name}" -o "$archive"
+          curl --fail --location "${CEF_BASE_URL}/${name}.sha1" -o "${archive}.sha1"
+          published_sha1="$(tr -d '[:space:]' < "${archive}.sha1")"
+          [[ "$published_sha1" == "$expected_sha1" ]] || { echo "Official CEF sidecar does not match the repository pin." >&2; exit 1; }
+          actual_sha1="$(sha1sum "$archive" | awk '{print $1}')"
+          [[ "$actual_sha1" == "$expected_sha1" ]] || { echo "CEF archive SHA-1 mismatch." >&2; exit 1; }
           mkdir -p "${RUNNER_TEMP}/cef"
-          tar -xjf "${RUNNER_TEMP}/${name}" -C "${RUNNER_TEMP}/cef"
+          tar -xjf "$archive" -C "${RUNNER_TEMP}/cef"
           echo "CEF_ROOT=$(find "${RUNNER_TEMP}/cef" -mindepth 1 -maxdepth 1 -type d | head -n1)" >> "${GITHUB_ENV}"
       - name: Build and package Linux binary
         shell: bash
@@ -153,17 +163,21 @@ jobs:
       - name: Download and verify official CEF distribution
         shell: bash
         run: |
-          cef_version="$(grep -m1 -E '^[0-9]+\.' browser/engine/cef-host/CEF_VERSION.txt)"
+          cef_info="browser/engine/cef-host/CEF_VERSION.txt"
+          cef_version="$(sed -n '2p' "$cef_info")"
+          [[ "$cef_version" == "$CEF_VERSION" ]] || { echo "Workflow CEF version does not match CEF_VERSION.txt." >&2; exit 1; }
+          expected_sha1="$(sed -n 's/^macosx64_sha1=//p' "$cef_info")"
+          [[ "$expected_sha1" =~ ^[a-fA-F0-9]{40}$ ]] || { echo "Pinned macOS CEF SHA-1 is missing or malformed." >&2; exit 1; }
           name="cef_binary_${cef_version}_macosx64.tar.bz2"
-          curl --fail --location --retry 3 "${CEF_BASE_URL}/${name}" -o "${RUNNER_TEMP}/${name}"
-          curl --fail --location "${CEF_BASE_URL}/${name}.sha1" -o "${RUNNER_TEMP}/${name}.sha1"
-          published_sha1="$(tr -d '[:space:]' < "${RUNNER_TEMP}/${name}.sha1")"
-          expected_sha1="$(sed -n 's/^macosx64_sha1=//p' browser/engine/cef-host/CEF_VERSION.txt)"
-          [[ "${published_sha1}" == "${expected_sha1}" ]] || { echo "Official CEF sidecar does not match the repository pin." >&2; exit 1; }
-          actual_sha1="$(shasum -a 1 "${RUNNER_TEMP}/${name}" | awk '{print $1}')"
-          [[ "${actual_sha1}" == "${expected_sha1}" ]] || { echo "CEF archive SHA-1 mismatch." >&2; exit 1; }
+          archive="${RUNNER_TEMP}/${name}"
+          curl --fail --location --retry 3 "${CEF_BASE_URL}/${name}" -o "$archive"
+          curl --fail --location "${CEF_BASE_URL}/${name}.sha1" -o "${archive}.sha1"
+          published_sha1="$(tr -d '[:space:]' < "${archive}.sha1")"
+          [[ "$published_sha1" == "$expected_sha1" ]] || { echo "Official CEF sidecar does not match the repository pin." >&2; exit 1; }
+          actual_sha1="$(shasum -a 1 "$archive" | awk '{print $1}')"
+          [[ "$actual_sha1" == "$expected_sha1" ]] || { echo "CEF archive SHA-1 mismatch." >&2; exit 1; }
           mkdir -p "${RUNNER_TEMP}/cef"
-          tar -xjf "${RUNNER_TEMP}/${name}" -C "${RUNNER_TEMP}/cef"
+          tar -xjf "$archive" -C "${RUNNER_TEMP}/cef"
           echo "CEF_ROOT=$(find "${RUNNER_TEMP}/cef" -mindepth 1 -maxdepth 1 -type d | head -n1)" >> "${GITHUB_ENV}"
       - name: Build and package macOS app
         shell: bash
