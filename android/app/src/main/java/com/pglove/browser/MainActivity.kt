@@ -99,7 +99,7 @@ class MainActivity : Activity() {
         address = EditText(this).apply {
             hint = "Search or enter address"
             textSize = 14f
-            singleLine = true
+            setSingleLine(true)
             setTextColor(Color.WHITE)
             setHintTextColor(Color.rgb(151, 165, 185))
             setPadding(dp(13), 0, dp(10), 0)
