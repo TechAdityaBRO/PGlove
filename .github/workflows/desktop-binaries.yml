@@ -9,8 +9,16 @@ on:
         default: "0.1.0"
         type: string
   push:
-    tags:
-      - "browser-v*"
+    branches: [main, "feature/**"]
+    tags: ["browser-v*"]
+    paths:
+      - "browser/**"
+      - ".github/workflows/desktop-binaries.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "browser/**"
+      - ".github/workflows/desktop-binaries.yml"
 
 permissions:
   contents: read
@@ -27,11 +35,15 @@ jobs:
     steps:
       - id: version
         shell: bash
+        env:
+          VERSION_INPUT: ${{ inputs.version }}
         run: |
           if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
             version="${GITHUB_REF_NAME#browser-v}"
+          elif [[ -n "${VERSION_INPUT}" ]]; then
+            version="${VERSION_INPUT}"
           else
-            version="${{ inputs.version }}"
+            version="0.1.${GITHUB_RUN_NUMBER}"
           fi
           [[ "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Version must be X.Y.Z" >&2; exit 1; }
           echo "value=${version}" >> "${GITHUB_OUTPUT}"
@@ -119,7 +131,7 @@ jobs:
   macos-binary:
     name: macOS x64 application bundle
     needs: resolve-version
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
