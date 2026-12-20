@@ -24,7 +24,12 @@ set(PGLOVE_COMMON_SOURCES
 )
 
 if(OS_WINDOWS)
-  ADD_LOGICAL_TARGET("libcef_lib" "${CEF_LIB_DEBUG}" "${CEF_LIB_RELEASE}")
+  # CEF's helper macro forwards these paths into set_target_properties().
+  # Normalize Windows backslashes first so CMake does not parse path segments
+  # such as "\\a" as invalid escape sequences.
+  file(TO_CMAKE_PATH "${CEF_LIB_DEBUG}" CEF_LIB_DEBUG_CMAKE)
+  file(TO_CMAKE_PATH "${CEF_LIB_RELEASE}" CEF_LIB_RELEASE_CMAKE)
+  ADD_LOGICAL_TARGET("libcef_lib" "${CEF_LIB_DEBUG_CMAKE}" "${CEF_LIB_RELEASE_CMAKE}")
   if(NOT USE_SANDBOX)
     message(FATAL_ERROR "PGlove Windows builds require the CEF sandbox bootstrap. Configure with -DUSE_SANDBOX=ON.")
   endif()
