@@ -10,7 +10,7 @@ on:
         type: string
   push:
     branches: [main, "feature/**"]
-    tags: ["browser-v*"]
+    tags: ["v*"]
     paths:
       - "browser/**"
       - ".github/workflows/desktop-binaries.yml"
@@ -39,7 +39,7 @@ jobs:
           VERSION_INPUT: ${{ inputs.version }}
         run: |
           if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
-            version="${GITHUB_REF_NAME#browser-v}"
+            version="${GITHUB_REF_NAME#v}"
           elif [[ -n "${VERSION_INPUT}" ]]; then
             version="${VERSION_INPUT}"
           else
