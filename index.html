@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PGlove — A Browser With A New Generation | Experimental Browser for Developers</title>
-<meta name="description" content="PGlove is an experimental desktop browser built with Tauri 2 (Rust + WebView2). Stable v1.0.3 available. Pokemon theme v1.0.4 archived. Made in India for the world for next zen internet exploration by BRO GANG and D1M Studios.">
+<meta name="description" content="PGlove is an experimental browser project. The existing v1.x line and a next-generation native Chromium/CEF desktop browser are developed separately. The Windows x64 CEF host and installer workflow are in progress and are not yet a tested public download.">
 <meta name="keywords" content="PGlove, PGlove Browser, Tauri Browser, Rust Browser, WebView2, BRO GANG, D1M Studios, Aditya Kumar Sethi, Darshil Sharma, Nimay Ahirwar, experimental browser, developer browser, Nexa Search, Made in India">
 <meta name="author" content="Aditya Kumar Sethi (TechAdityaBRO)">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
@@ -24,7 +24,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PGlove">
 <meta property="og:title" content="PGlove — A Browser With A New Generation">
-<meta property="og:description" content="Experimental desktop browser built with Tauri 2. Made in India for the world.">
+<meta property="og:description" content="Experimental browser project: existing v1.x releases plus a next-generation Chromium/CEF desktop browser in development. Made in India.">
 <meta property="og:url" content="https://pglove.jo3.org/">
 <meta property="og:image" content="https://pglove.jo3.org/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -35,7 +35,7 @@
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="PGlove — A Browser With A New Generation">
-<meta name="twitter:description" content="Experimental desktop browser built with Tauri 2.">
+<meta name="twitter:description" content="Experimental browser project with a next-generation Chromium/CEF desktop browser in development.">
 <meta name="twitter:image" content="https://pglove.jo3.org/og-image.png">
 <meta name="twitter:image:alt" content="PGlove Browser">
 <meta name="twitter:site" content="@TechAdityaBRO">
@@ -66,7 +66,7 @@
       "applicationCategory": "BrowserApplication",
       "operatingSystem": "Windows 10, Windows 11",
       "softwareVersion": "1.0.3",
-      "description": "Experimental desktop browser built with Tauri 2 (Rust + WebView2).",
+      "description": "Experimental browser project. Existing v1.x releases are separate from a next-generation native Chromium/CEF desktop browser currently in development; its Windows host and installer are not yet verified public downloads.",
       "url": "https://pglove.jo3.org/",
       "downloadUrl": "https://archive.org/download/pglove-installers/PGlove-Installers.exe",
       "license": "https://github.com/TechAdityaBRO/PGlove/blob/main/LICENSE",
@@ -1029,6 +1029,17 @@ footer a:hover{text-decoration:underline}
         </div>
       </div>
 
+      <div class="card v-dev reveal">
+        <span class="badge b-purple"><span class="tr">Next-generation browser · In development<span class="hi">अगली पीढ़ी का ब्राउज़र · विकास में</span></span></span>
+        <span class="card-icon">🧭</span>
+        <h3>Chromium / CEF for Windows</h3>
+        <p><span class="tr">A native Windows x64 Chromium host and compiled-release workflow are being prepared. The host has not yet been built or smoke-tested, and the custom PGlove UI is not connected. No installer is available yet.<span class="hi hi-long">नेटिव Windows x64 Chromium होस्ट और compiled-release workflow तैयार किए जा रहे हैं। होस्ट अभी build या smoke-test नहीं हुआ है और PGlove UI अभी इससे जुड़ा नहीं है। अभी installer उपलब्ध नहीं है।</span></span></p>
+        <div class="card-actions">
+          <a href="https://github.com/TechAdityaBRO/PGlove/tree/feature/windows11-release-pipeline" class="btn btn-primary btn-sm" target="_blank" rel="noopener"><i class="fab fa-github"></i> <span class="tr">Development branch<span class="hi">डेवलपमेंट ब्रांच</span></span></a>
+          <a href="https://github.com/TechAdityaBRO/PGlove/blob/feature/windows11-release-pipeline/browser/packaging/WINDOWS_RELEASE.md" class="btn btn-ghost btn-sm" target="_blank" rel="noopener"><i class="fas fa-book"></i> <span class="tr">Build status<span class="hi">बिल्ड स्थिति</span></span></a>
+        </div>
+      </div>
+
       <div class="card v-winget reveal">
         <span class="badge b-orange"><span class="tr">Package Manager<span class="hi">पैकेज मैनेजर</span></span></span>
         <span class="card-icon">🪶</span>
@@ -1150,6 +1161,34 @@ footer a:hover{text-decoration:underline}
         <div class="road-head"><span class="road-ver">v1.0.7</span><span class="road-name">Vice City</span><span class="badge b-grey"><span class="tr">Paused<span class="hi">रुका हुआ</span></span></span></div>
         <p><span class="tr">Waiting on funding.<span class="hi">फंडिंग की प्रतीक्षा में।</span></span></p>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NEXT-GENERATION CHROMIUM DEVELOPMENT ============ -->
+<section class="panel" id="chromium-development">
+  <div class="panel-inner">
+    <div class="panel-head">
+      <span class="panel-tag"><span class="tr">Next-generation browser<span class="hi">अगली पीढ़ी का ब्राउज़र</span></span></span>
+      <h2 class="panel-title"><span class="tr">PGlove is building on Chromium<span class="hi">PGlove Chromium पर काम कर रहा है</span></span></h2>
+      <p class="panel-sub"><span class="tr">A separate native desktop-browser track, with honest engineering milestones.<span class="hi">एक अलग native desktop-browser प्रोजेक्ट, स्पष्ट engineering milestones के साथ।</span></span></p>
+    </div>
+    <div class="notice reveal">
+      <div class="notice-icon">🧪</div>
+      <div>
+        <h3><span class="tr">Windows x64 CEF host source and release workflow added<span class="hi">Windows x64 CEF होस्ट सोर्स और रिलीज़ workflow जोड़ा गया</span></span></h3>
+        <p><span class="tr">The new host uses the Chromium Embedded Framework (CEF), not WebView2. A GitHub Actions workflow is configured to build a Release binary and package a portable ZIP and NSIS installer after the matching official CEF archive URL and SHA-256 are configured. The CEF host is not yet compiled or smoke-tested. PGlove's custom UI is still a prototype and is not connected to the host. No next-generation installer is currently available.<span class="hi hi-long">नया होस्ट WebView2 के बजाय Chromium Embedded Framework (CEF) का उपयोग करता है। आधिकारिक CEF archive URL और SHA-256 सेट करने के बाद GitHub Actions Release binary, portable ZIP और NSIS installer बना सकता है। CEF होस्ट अभी compile या smoke-test नहीं हुआ है। PGlove की custom UI अभी prototype है और होस्ट से जुड़ी नहीं है। नया installer अभी उपलब्ध नहीं है।</span></span></p>
+        <div class="card-actions" style="margin-top:.8rem">
+          <a href="https://github.com/TechAdityaBRO/PGlove/tree/feature/windows11-release-pipeline" class="btn btn-primary btn-sm" target="_blank" rel="noopener"><i class="fab fa-github"></i> <span class="tr">Follow development<span class="hi">डेवलपमेंट देखें</span></span></a>
+          <a href="https://github.com/TechAdityaBRO/PGlove/actions" class="btn btn-ghost btn-sm" target="_blank" rel="noopener"><i class="fas fa-gears"></i> GitHub Actions</a>
+          <a href="https://github.com/TechAdityaBRO/PGlove/blob/feature/windows11-release-pipeline/browser/packaging/WINDOWS_RELEASE.md" class="btn btn-ghost btn-sm" target="_blank" rel="noopener"><i class="fas fa-book"></i> <span class="tr">Build instructions<span class="hi">बिल्ड निर्देश</span></span></a>
+        </div>
+      </div>
+    </div>
+    <div class="grid g-auto" style="margin-top:1.2rem">
+      <div class="card reveal"><span class="card-icon">🪟</span><h3>Windows 11 focus</h3><p><span class="tr">Release-mode x64 builds and standard Chromium GPU/sandbox defaults. Windows 11 compatibility and Edge-comparable performance still require real-device testing and repeatable benchmarks.<span class="hi hi-long">Release-mode x64 build और Chromium GPU/sandbox defaults। Windows 11 compatibility और Edge जैसी performance के लिए वास्तविक डिवाइस टेस्ट और benchmark अभी बाकी हैं।</span></span></p></div>
+      <div class="card reveal"><span class="card-icon">📦</span><h3>Installer pipeline</h3><p><span class="tr">The workflow is designed to produce a portable ZIP, NSIS setup executable, and SHA-256 checksums as CI artifacts. It does not publish a public release automatically.<span class="hi hi-long">Workflow portable ZIP, NSIS setup executable और SHA-256 checksum को CI artifact के रूप में बनाएगा। यह अपने आप public release प्रकाशित नहीं करता।</span></span></p></div>
+      <div class="card reveal"><span class="card-icon">🎨</span><h3>Custom UI integration</h3><p><span class="tr">The PGlove toolbar, tabs, and validated native bridge still need to be integrated before this becomes a complete browser application.<span class="hi hi-long">पूरा browser बनने से पहले PGlove toolbar, tabs और validated native bridge को जोड़ना बाकी है।</span></span></p></div>
     </div>
   </div>
 </section>
