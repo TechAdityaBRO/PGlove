@@ -36,6 +36,16 @@ Linux output is build/PGlove-linux-x64.tar.gz. macOS output is
 build/PGlove-macos.zip. The archive contains the application runtime, not
 CEF source code.
 
+On Linux, after extracting the archive, the CEF sandbox helper must be
+installed with root ownership before launching the browser. From the extracted
+PGlove directory, run:
+
+    sudo chown root:root ./chrome-sandbox
+    sudo chmod 4755 ./chrome-sandbox
+
+Do this only for the matching chrome-sandbox binary from the verified CEF
+distribution. Do not apply setuid permissions to arbitrary files.
+
 ## Native process architecture
 
 - Windows uses CEF's sandbox bootstrap executable and client DLL.
