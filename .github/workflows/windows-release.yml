@@ -1,0 +1,154 @@
+name: PGlove Windows compiled release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Development release version (for example 0.1.0)"
+        required: true
+        default: "0.1.0"
+        type: string
+  push:
+    tags:
+      - "browser-v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pglove-windows-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows-x64:
+    name: Build Windows x64 (CEF + installer)
+    runs-on: windows-2022
+    timeout-minutes: 90
+    env:
+      CEF_ARCHIVE_URL: ${{ vars.CEF_WINDOWS_X64_ARCHIVE_URL }}
+      CEF_ARCHIVE_SHA256: ${{ vars.CEF_WINDOWS_X64_ARCHIVE_SHA256 }}
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Resolve release version
+        id: version
+        shell: pwsh
+        run: |
+          if ("${{ github.ref_type }}" -eq "tag") {
+            $version = "${{ github.ref_name }}" -replace '^browser-v', ''
+          } else {
+            $version = "${{ inputs.version }}"
+          }
+          if ($version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$') {
+            throw "Version must be a safe semantic version."
+          }
+          "value=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Validate CEF release inputs
+        shell: pwsh
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:CEF_ARCHIVE_URL)) {
+            throw "Set repository variable CEF_WINDOWS_X64_ARCHIVE_URL to the official CEF Windows x64 binary-distribution ZIP URL."
+          }
+          if ($env:CEF_ARCHIVE_URL -notmatch '^https://') {
+            throw "CEF archive URL must use HTTPS."
+          }
+          if ($env:CEF_ARCHIVE_SHA256 -notmatch '^[A-Fa-f0-9]{64}$') {
+            throw "Set CEF_WINDOWS_X64_ARCHIVE_SHA256 to the archive's published SHA-256 checksum."
+          }
+
+      - name: Download and verify pinned CEF distribution
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP "cef-windows-x64.zip"
+          Invoke-WebRequest -Uri $env:CEF_ARCHIVE_URL -OutFile $archive
+          $actual = (Get-FileHash -Path $archive -Algorithm SHA256).Hash
+          if ($actual.ToLowerInvariant() -ne $env:CEF_ARCHIVE_SHA256.ToLowerInvariant()) {
+            throw "CEF archive SHA-256 mismatch. Refusing to build unverified runtime."
+          }
+          $extract = Join-Path $env:RUNNER_TEMP "cef-extracted"
+          New-Item -ItemType Directory -Force -Path $extract | Out-Null
+          Expand-Archive -Path $archive -DestinationPath $extract -Force
+          $header = Get-ChildItem -Path $extract -Filter "cef_app.h" -Recurse | Select-Object -First 1
+          if (-not $header) { throw "The downloaded archive does not contain include/cef_app.h." }
+          $cefRoot = Split-Path -Parent (Split-Path -Parent $header.FullName)
+          "CEF_ROOT=$cefRoot" >> $env:GITHUB_ENV
+          "CEF_SHA256=$actual" >> $env:GITHUB_ENV
+
+      - name: Build sandboxed Chromium host
+        shell: pwsh
+        run: ./browser/scripts/build-cef-windows.ps1 -Configuration Release -CefRoot "$env:CEF_ROOT"
+
+      - name: Validate custom UI prototype assets
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check UI JavaScript and stage package
+        shell: pwsh
+        run: |
+          node --check browser/ui/app.js
+          $version = "${{ steps.version.outputs.value }}"
+          $stage = Join-Path $env:GITHUB_WORKSPACE "artifacts/stage/PGlove"
+          $runtime = Join-Path $env:GITHUB_WORKSPACE "build/cef-host/Release"
+          if (-not (Test-Path (Join-Path $runtime "PGlove.exe"))) {
+            throw "PGlove.exe was not produced."
+          }
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item -Path (Join-Path $runtime "*") -Destination $stage -Recurse -Force
+          New-Item -ItemType Directory -Force -Path (Join-Path $stage "development-ui-prototype") | Out-Null
+          Copy-Item -Path "browser/ui/*" -Destination (Join-Path $stage "development-ui-prototype") -Recurse -Force
+          @"
+          PGlove $version - Windows x64 development build
+
+          The native CEF host and its runtime are included. The files in
+          development-ui-prototype are the current UI prototype and are not
+          loaded by the native browser host yet. Do not treat them as the
+          integrated PGlove browser interface.
+          
+          CEF archive SHA-256: $env:CEF_SHA256
+          "@ | Set-Content -Path (Join-Path $stage "BUILD-INFO.txt") -Encoding utf8
+
+      - name: Install NSIS
+        shell: pwsh
+        run: |
+          choco install nsis --no-progress -y
+          if (-not (Get-Command makensis.exe -ErrorAction SilentlyContinue)) {
+            $candidate = "C:\Program Files (x86)\NSIS\makensis.exe"
+            if (Test-Path $candidate) { "NSIS_EXE=$candidate" >> $env:GITHUB_ENV }
+            else { throw "NSIS compiler was not found after installation." }
+          } else {
+            "NSIS_EXE=$((Get-Command makensis.exe).Source)" >> $env:GITHUB_ENV
+          }
+
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          $version = "${{ steps.version.outputs.value }}"
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          $source = (Resolve-Path "artifacts/stage/PGlove").Path
+          $installer = Join-Path (Resolve-Path "artifacts").Path "PGlove-Setup-win-x64-v$version.exe"
+          & $env:NSIS_EXE "/DAPP_VERSION=$version" "/DSOURCE_DIR=$source" "/DOUT_FILE=$installer" "browser/packaging/windows/PGlove.nsi"
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path $installer)) {
+            throw "NSIS installer build failed."
+          }
+
+      - name: Create portable ZIP and checksums
+        shell: pwsh
+        run: |
+          $version = "${{ steps.version.outputs.value }}"
+          Compress-Archive -Path "artifacts/stage/PGlove/*" -DestinationPath "artifacts/PGlove-Portable-win-x64-v$version.zip" -CompressionLevel Optimal
+          Get-ChildItem artifacts -File | Where-Object { $_.Extension -in @(".exe", ".zip") } | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($_.Name)" | Add-Content "artifacts/SHA256SUMS.txt"
+          }
+          "CEF archive SHA-256: $env:CEF_SHA256" | Add-Content "artifacts/SHA256SUMS.txt"
+
+      - name: Upload compiled Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: PGlove-Windows-x64-v${{ steps.version.outputs.value }}
+          path: artifacts/*
+          if-no-files-found: error
+          retention-days: 30
