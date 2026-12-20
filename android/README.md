@@ -15,10 +15,26 @@ gradle -p android :app:assembleDebug
 Output: `android/app/build/outputs/apk/debug/app-debug.apk`. This build is
 for local development and testing only.
 
-## Build a signed release APK
+## Build a signed release APK without repository secrets
 
-A release APK must use a persistent signing key. Do not generate a new key for
-each build: Android will reject future updates signed with a different key.
+The GitHub release workflow creates a temporary signing key on its runner,
+builds the non-debug `release` variant, verifies its APK signature, and
+publishes the standalone `.apk` file. No repository signing secrets or
+committed keystore are required.
+
+**Important limitation:** the CI key is intentionally temporary and is
+discarded after each run. The APK is signed and installable, but a later build
+will have a different signer, so Android will not accept it as an in-place
+update over an earlier CI APK. Users must uninstall the previous CI build
+before installing a newer one. This is suitable for preview/testing releases,
+not a stable long-term update channel or Play Store publishing. A persistent
+private key is required for compatible app updates.
+
+To build locally, create your own key once and keep it private:
+
+```sh
+keytool -genkeypair -v -keystore pglove-release.jks -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias pglove
+```
 
 Set these environment variables before running Gradle:
 
@@ -34,11 +50,7 @@ gradle -p android :app:assembleRelease
 ```
 
 Output: `android/app/build/outputs/apk/release/app-release.apk`.
-
-The GitHub release workflow reads the same values from repository Actions
-secrets named `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
-`ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. The keystore itself is
-base64-encoded into the first secret. Never commit the keystore or passwords.
+Keep your local keystore and passwords private and backed up securely.
 
 ## Security baseline
 
