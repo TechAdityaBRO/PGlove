@@ -2,7 +2,7 @@ name: Browser source checks
 
 on:
   push:
-    branches: [feature/browser-monorepo-chromium]
+    branches: [main, "feature/**"]
     paths:
       - "browser/**"
       - ".github/workflows/browser-checks.yml"
@@ -38,6 +38,19 @@ jobs:
         run: node --check browser/ui/app.js
       - name: Check Python runtime validator syntax
         run: python -m py_compile browser/tools/validate_runtime.py
+      - name: Check CEF CMake variable expansion
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          source = Path("browser/engine/cef-host/CMakeLists.txt").read_text(encoding="utf-8")
+          if r"\${" in source:
+              raise SystemExit("CEF CMake contains escaped variable references; CMake will not expand them.")
+          required = ("${CEF_ROOT}/cmake", "${CEF_LIBCEF_DLL_WRAPPER_PATH}", "${CEF_BINARY_DIR}", "${CEF_RESOURCE_DIR}", "${CEF_TARGET_OUT_DIR}")
+          missing = [item for item in required if item not in source]
+          if missing:
+              raise SystemExit(f"CEF CMake is missing expected variable references: {missing}")
+          print("CEF CMake variable references look valid.")
+          PY
 
   windows-helper:
     runs-on: windows-latest
