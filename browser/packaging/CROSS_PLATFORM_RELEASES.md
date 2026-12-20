@@ -14,6 +14,15 @@ It does not create a GitHub Release, publish to stores, merge branches or deploy
 macOS and Linux deliver binaries, not traditional installers. Windows remains
 the only platform with an interactive installation executable.
 
+The Linux archive keeps Chromium sandboxing enabled. After extraction, set the
+verified chrome-sandbox helper to root ownership and mode 4755 before launching:
+
+    sudo chown root:root ./chrome-sandbox
+    sudo chmod 4755 ./chrome-sandbox
+
+The Windows installer and Unix packages include the CEF license text from the
+exact distribution used to build them.
+
 ## CEF dependency integrity
 
 The workflow pins the exact stable CEF distribution version in
