@@ -1,50 +1,68 @@
-# PGlove native Chromium host — Windows milestone
+# PGlove native Chromium host
 
-This target is a native CEF application using the CEF C++ API. It is not
-WebView2 and does not delegate page rendering to an installed browser.
+PGlove embeds Chromium through the Chromium Embedded Framework (CEF) C++ API.
+It is not WebView2 and does not delegate page rendering to an installed browser.
 
-## Prerequisites
+## Platform build requirements
 
-- Windows x64
-- Visual Studio 2022 C++ desktop workload
-- CMake 3.21+
-- Python 3
-- An extracted official CEF Windows x64 binary distribution
-- The matching libcef_dll_wrapper source from that same distribution
+| Platform | Toolchain | Output |
+| --- | --- | --- |
+| Windows x64 | Windows 10/11, Visual Studio 2022 C++ workload, CMake 3.21+, Python 3 | Sandboxed host and staged runtime; packaged as a real NSIS setup executable |
+| Linux x64 | Ubuntu 22.04+ class environment, GCC 10+, CMake 3.21+, Ninja, X11/GTK development libraries | Portable .tar.gz binary archive |
+| macOS x64 | macOS 13+, Xcode toolchain supported by the pinned CEF release, CMake 3.21+ | Native .app bundle in a ZIP archive |
 
-Set the CEF_ROOT environment variable to the extracted distribution directory.
-Do not mix headers, libraries, resources or subprocess files from different
-CEF versions.
+Use a complete official CEF standard binary distribution for the exact version
+in CEF_VERSION.txt. The matching libcef_dll_wrapper, headers, runtime libraries,
+resource packs and helper files must come from that same archive.
 
-## Configure and build
+## Local Windows build
 
-Run from the repository root in PowerShell:
+Set CEF_ROOT to the extracted official Windows x64 distribution, then run
+from the repository root in PowerShell:
 
-    cmake -S browser/engine/cef-host -B build/cef-host -A x64 -DCEF_ROOT="$env:CEF_ROOT"
-    cmake --build build/cef-host --config Release
+    ./browser/scripts/build-cef-windows.ps1 -Configuration Release -CefRoot "$env:CEF_ROOT"
 
-Run PGlove.exe from the CEF-staged output directory so it can locate its runtime
-DLLs and resource packs. You may supply a URL:
+Run PGlove.exe from the staged output directory. Do not copy the executable
+alone; the matching DLLs, resource packs and sandbox bootstrap are required.
 
-    .\PGlove.exe --url=https://example.com
+## Local Linux/macOS build
 
-## What this milestone provides
+Set CEF_ROOT to the extracted distribution for the host OS and architecture:
 
-- CEF process dispatch through CefExecuteProcess.
-- Chromium initialization and shutdown.
-- Browser, renderer and GPU subprocess lifecycle.
-- CEF Chrome runtime browser view and native window.
-- Runtime staging through CEF distribution CMake metadata.
-- Chromium sandbox kept enabled.
+    chmod +x browser/scripts/build-cef-unix.sh
+    ./browser/scripts/build-cef-unix.sh
 
-## Known limits
+Linux output is build/PGlove-linux-x64.tar.gz. macOS output is
+build/PGlove-macos.zip. The archive contains the application runtime, not
+CEF source code.
 
-This is an engine integration milestone, not the finished PGlove product.
-The first target is Windows x64 only. Linux/macOS host entry points, PGlove's
-custom toolbar/start page integration, durable tabs/bookmarks/history/downloads,
-permissions UI, content filtering and signed installers remain future work.
+On Linux, after extracting the archive, the CEF sandbox helper must be
+installed with root ownership before launching the browser. From the extracted
+PGlove directory, run:
 
-Do not copy only PGlove.exe out of the output directory. A CEF application
-requires matching libcef runtime, subprocess support, resource packs, locales
-and other distribution files. Follow README.txt and LICENSE.txt in the exact
-CEF binary distribution used to build the app.
+    sudo chown root:root ./chrome-sandbox
+    sudo chmod 4755 ./chrome-sandbox
+
+Do this only for the matching chrome-sandbox binary from the verified CEF
+distribution. Do not apply setuid permissions to arbitrary files.
+
+## Native process architecture
+
+- Windows uses CEF's sandbox bootstrap executable and client DLL.
+- Linux uses one executable for browser and Chromium subprocess dispatch.
+- macOS uses a native Cocoa application entry point plus CEF helper app bundles.
+- All desktop targets share the same PGlove application and client handlers.
+- Chromium sandboxing remains enabled; do not switch it off to make a build pass.
+
+## Current product limitations
+
+This is an engine integration milestone, not the finished PGlove browser UI.
+The existing browser UI prototype is not yet integrated into the native CEF
+host. Durable tabs, bookmarks, history, downloads, permissions UI, content
+filtering, automatic updates, code signing and release-grade install testing
+remain separate work.
+
+A successful CI compile proves that a native CEF binary was built; it does not
+prove full browser feature parity or production readiness. Every platform still
+needs clean-machine launch and HTTPS navigation smoke tests before public
+release.
