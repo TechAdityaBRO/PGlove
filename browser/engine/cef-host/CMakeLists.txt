@@ -44,12 +44,13 @@ if(OS_WINDOWS)
   SET_LPAC_ACLS("${CEF_TARGET}")
 
 elseif(OS_LINUX)
+  find_package(X11 REQUIRED)
   add_executable(${CEF_TARGET}
     ${PGLOVE_COMMON_SOURCES}
     src/main_linux.cc
   )
   SET_EXECUTABLE_TARGET_PROPERTIES(${CEF_TARGET})
-  target_link_libraries(${CEF_TARGET} PRIVATE libcef_lib libcef_dll_wrapper ${CEF_STANDARD_LIBS})
+  target_link_libraries(${CEF_TARGET} PRIVATE libcef_lib libcef_dll_wrapper ${CEF_STANDARD_LIBS} X11::X11)
   set_target_properties(${CEF_TARGET} PROPERTIES
     INSTALL_RPATH "$ORIGIN"
     BUILD_WITH_INSTALL_RPATH TRUE
