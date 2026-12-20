@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ -z "${CEF_ROOT:-}" || ! -f "${CEF_ROOT}/include/cef_app.h" ]]; then
+  echo "CEF_ROOT must point to an extracted official CEF distribution." >&2
+  exit 2
+fi
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+HOST_DIR="${ROOT}/browser/engine/cef-host"
+BUILD_DIR="${ROOT}/build/cef-host"
+CONFIGURATION="${CONFIGURATION:-Release}"
+
+if [[ "${OSTYPE:-}" == darwin* ]]; then
+  cmake -S "${HOST_DIR}" -B "${BUILD_DIR}" -G Xcode \
+    -DCEF_ROOT="${CEF_ROOT}" -DPROJECT_ARCH="${CMAKE_OSX_ARCHITECTURES:-x86_64}" \
+    -DUSE_SANDBOX=ON
+  cmake --build "${BUILD_DIR}" --config "${CONFIGURATION}" --target PGlove --parallel
+  APP="${BUILD_DIR}/${CONFIGURATION}/PGlove.app"
+  [[ -d "${APP}" ]] || { echo "Expected app bundle missing: ${APP}" >&2; exit 1; }
+  ditto -c -k --sequesterRsrc --keepParent "${APP}" "${ROOT}/build/PGlove-macos.zip"
+else
+  cmake -S "${HOST_DIR}" -B "${BUILD_DIR}" -G Ninja \
+    -DCMAKE_BUILD_TYPE="${CONFIGURATION}" -DCEF_ROOT="${CEF_ROOT}" -DUSE_SANDBOX=ON
+  cmake --build "${BUILD_DIR}" --target PGlove --parallel
+  OUT="${BUILD_DIR}/${CONFIGURATION}"
+  for file in PGlove libcef.so icudtl.dat chrome-sandbox; do
+    [[ -e "${OUT}/${file}" ]] || { echo "Required Linux runtime file missing: ${OUT}/${file}" >&2; exit 1; }
+  done
+  chmod 4755 "${OUT}/chrome-sandbox"
+  tar -C "${OUT}" -czf "${ROOT}/build/PGlove-linux-x64.tar.gz" .
+fi
