@@ -122,10 +122,13 @@ Website and repository changes are tracked in [CHANGELOG.md](CHANGELOG.md). Use 
 
 ## About this repository
 
-This repo is the **website and distribution** for PGlove — not the browser engine itself.
+This repository contains the **website, distribution assets, and the new in-repo browser development workspace**.
+
+The released v1.x engine source remains separate. New Chromium-based desktop browser work is being organized under `browser/` on a dedicated feature branch. The workspace is currently an architecture scaffold, not a downloadable or runnable browser build. See [browser/README.md](browser/README.md) and [the engine architecture notes](browser/ENGINE_ARCHITECTURE.md) for status and implementation requirements.
 
 | Path | What it is |
 | --- | --- |
+| `browser/` | New desktop-browser workspace and Chromium/CEF integration plan (development scaffold) |
 | `index.html` | The entire single-page site (17 sections) |
 | `features.html` `extensions.html` `roadmap.html` `support.html` | Supporting sub-pages |
 | `v1.0.4/index.html` | Archived Pokémon theme release page |
