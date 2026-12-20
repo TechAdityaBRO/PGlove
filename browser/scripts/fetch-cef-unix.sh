@@ -20,8 +20,12 @@ NAME="cef_binary_${VERSION}_${platform}.tar.bz2"
 DOWNLOAD_DIR="${ROOT}/build/deps/cef-download"
 mkdir -p "$DOWNLOAD_DIR"
 ARCHIVE="${DOWNLOAD_DIR}/${NAME}"
-curl --fail --location --retry 3 "${BASE_URL}/${NAME}" -o "$ARCHIVE"
-curl --fail --location "${BASE_URL}/${NAME}.sha1" -o "${ARCHIVE}.sha1"
+# CEF archives are large; resume interrupted transfers and retry transient CDN
+# resets rather than restarting a several-hundred-megabyte download.
+curl --fail --location --retry 6 --retry-all-errors --retry-delay 3 \
+  --connect-timeout 30 --max-time 0 --continue-at - "${BASE_URL}/${NAME}" -o "$ARCHIVE"
+curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 \
+  --connect-timeout 30 --max-time 60 "${BASE_URL}/${NAME}.sha1" -o "${ARCHIVE}.sha1"
 
 PUBLISHED="$(tr -d '[:space:]' < "${ARCHIVE}.sha1")"
 [[ "$PUBLISHED" == "$EXPECTED" ]] || { echo "Official CEF sidecar does not match the repository pin." >&2; exit 1; }
