@@ -39,6 +39,18 @@ today, `v1.0.4` is archived, and `v1.0.5`–`v1.0.7` are paused pending funding.
 > **Experimental by design.** Nighty builds are unstable and may lose data. Back up anything you
 > cannot afford to lose.
 
+## New Chromium browser development (in progress)
+
+A separate next-generation desktop browser is being developed in `browser/` using the **Chromium Embedded Framework (CEF)**. The current native host source targets Windows x64; it is genuine Chromium/CEF, not a WebView2 rebrand.
+
+- Native CEF host source exists, but it has **not yet been built or smoke-tested**.
+- The custom PGlove UI is a prototype and is **not connected** to the native host yet.
+- A Windows x64 GitHub Actions workflow now defines a Release build, portable ZIP, and NSIS installer. It requires a matching official CEF archive URL and SHA-256 repository variable before it can run.
+- No new Chromium-based installer has been produced, signed, or published. The existing v1.x release status below is separate from this work.
+- Windows 11 performance is a target, not a measured claim. Edge-comparable performance requires repeatable benchmarks.
+
+Track the work on the [Windows release branch](https://github.com/TechAdityaBRO/PGlove/tree/feature/windows11-release-pipeline), read the [browser engineering status](browser/README.md), and see the [Windows release setup](browser/packaging/WINDOWS_RELEASE.md).
+
 ## Releases
 
 | Version | Theme | Status |
@@ -122,13 +134,13 @@ Website and repository changes are tracked in [CHANGELOG.md](CHANGELOG.md). Use 
 
 ## About this repository
 
-This repository contains the **website, distribution assets, and the new in-repo browser development workspace**.
+This repository contains the **website, distribution assets, and the in-repo browser development workspace**.
 
-The released v1.x engine source remains separate. New Chromium-based desktop browser work is being organized under `browser/` on a dedicated feature branch. The workspace is currently an architecture scaffold, not a downloadable or runnable browser build. See [browser/README.md](browser/README.md) and [the engine architecture notes](browser/ENGINE_ARCHITECTURE.md) for status and implementation requirements.
+The released v1.x engine source remains separate. New Chromium-based desktop browser work is being organized under `browser/` on a dedicated feature branch. The workspace now includes native Windows CEF host source and a Windows packaging workflow, but the host remains uncompiled and the custom UI is not integrated. It is not yet a downloadable or verified browser build. See [browser/README.md](browser/README.md), [the engine architecture notes](browser/ENGINE_ARCHITECTURE.md), and [Windows release instructions](browser/packaging/WINDOWS_RELEASE.md) for the current status.
 
 | Path | What it is |
 | --- | --- |
-| `browser/` | New desktop-browser workspace and Chromium/CEF integration plan (development scaffold) |
+| `browser/` | Native Windows CEF host source, UI prototype, runtime tools, and release/packaging workflow (not yet built or integrated) |
 | `index.html` | The entire single-page site (17 sections) |
 | `features.html` `extensions.html` `roadmap.html` `support.html` | Supporting sub-pages |
 | `v1.0.4/index.html` | Archived Pokémon theme release page |
