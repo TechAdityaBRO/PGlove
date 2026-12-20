@@ -1,6 +1,12 @@
 cmake_minimum_required(VERSION 3.21)
 project(PGloveCefHost LANGUAGES C CXX)
 
+# CEF helper macros pass Windows paths through nested macro/string calls.
+# CMP0219 NEW preserves backslashes instead of interpreting them as escapes.
+if(POLICY CMP0219)
+  cmake_policy(SET CMP0219 NEW)
+endif()
+
 if(NOT DEFINED CEF_ROOT)
   message(FATAL_ERROR "Set CEF_ROOT to an extracted official CEF binary distribution directory.")
 endif()
@@ -11,6 +17,10 @@ endif()
 
 list(APPEND CMAKE_MODULE_PATH "${CEF_ROOT}/cmake")
 find_package(CEF REQUIRED)
+
+# Keep CEF paths in CMake-native form before passing them to CEF macros.
+file(TO_CMAKE_PATH "${CEF_BINARY_DIR}" CEF_BINARY_DIR)
+file(TO_CMAKE_PATH "${CEF_RESOURCE_DIR}" CEF_RESOURCE_DIR)
 add_subdirectory("${CEF_LIBCEF_DLL_WRAPPER_PATH}" "${CMAKE_BINARY_DIR}/libcef_dll_wrapper")
 
 set(CEF_TARGET "PGlove")
@@ -24,7 +34,12 @@ set(PGLOVE_COMMON_SOURCES
 )
 
 if(OS_WINDOWS)
-  ADD_LOGICAL_TARGET("libcef_lib" "${CEF_LIB_DEBUG}" "${CEF_LIB_RELEASE}")
+  # CEF's helper macro forwards these paths into set_target_properties().
+  # Normalize Windows backslashes first so CMake does not parse path segments
+  # such as "\\a" as invalid escape sequences.
+  file(TO_CMAKE_PATH "${CEF_LIB_DEBUG}" CEF_LIB_DEBUG_CMAKE)
+  file(TO_CMAKE_PATH "${CEF_LIB_RELEASE}" CEF_LIB_RELEASE_CMAKE)
+  ADD_LOGICAL_TARGET("libcef_lib" "${CEF_LIB_DEBUG_CMAKE}" "${CEF_LIB_RELEASE_CMAKE}")
   if(NOT USE_SANDBOX)
     message(FATAL_ERROR "PGlove Windows builds require the CEF sandbox bootstrap. Configure with -DUSE_SANDBOX=ON.")
   endif()

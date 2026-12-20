@@ -18,8 +18,10 @@ $url = "$baseUrl/$name"
 
 Write-Host "Downloading official CEF $version for Windows x64."
 Invoke-WebRequest -Uri $url -OutFile $archive
-$sidecar = (Invoke-WebRequest -Uri "$url.sha1").Content.Trim()
-if ($sidecar -notmatch '^[A-Fa-f0-9]{40}') { throw "Official CEF SHA-1 sidecar is malformed." }
+$sidecarPath = "$archive.sha1"
+Invoke-WebRequest -Uri "$url.sha1" -OutFile $sidecarPath
+$sidecar = [System.IO.File]::ReadAllText($sidecarPath).Trim()
+if ($sidecar -notmatch '^[A-Fa-f0-9]{40}(?:\s|$)') { throw "Official CEF SHA-1 sidecar is malformed." }
 if ($sidecar.Substring(0, 40).ToLowerInvariant() -ne $expected.ToLowerInvariant()) {
     throw "Official CEF sidecar does not match the repository pin."
 }

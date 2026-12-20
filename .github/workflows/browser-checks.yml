@@ -6,10 +6,12 @@ on:
     paths:
       - "browser/**"
       - ".github/workflows/browser-checks.yml"
+      - ".github/workflows/desktop-binaries.yml"
   pull_request:
     paths:
       - "browser/**"
       - ".github/workflows/browser-checks.yml"
+      - ".github/workflows/desktop-binaries.yml"
   workflow_dispatch:
 
 permissions:
@@ -38,6 +40,8 @@ jobs:
         run: node --check browser/ui/app.js
       - name: Check Python runtime validator syntax
         run: python -m py_compile browser/tools/validate_runtime.py
+      - name: Validate desktop build workflow and CEF fetch helpers
+        run: python browser/tools/validate_desktop_ci.py
       - name: Check CEF CMake variable expansion
         run: |
           python - <<'PY'
