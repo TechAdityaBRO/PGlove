@@ -118,10 +118,13 @@ jobs:
       - name: Download and verify official CEF distribution
         shell: bash
         run: |
-          name="cef_binary_${CEF_VERSION}_linux64.tar.bz2"
+          cef_version="$(grep -m1 -E '^[0-9]+\\.' browser/engine/cef-host/CEF_VERSION.txt)"
+          name="cef_binary_${cef_version}_linux64.tar.bz2"
           curl --fail --location --retry 3 "${CEF_BASE_URL}/${name}" -o "${RUNNER_TEMP}/${name}"
           curl --fail --location "${CEF_BASE_URL}/${name}.sha1" -o "${RUNNER_TEMP}/${name}.sha1"
-          (cd "${RUNNER_TEMP}" && sha1sum -c "${name}.sha1")
+          expected_sha1="$(tr -d '[:space:]' < "${RUNNER_TEMP}/${name}.sha1")"
+          actual_sha1="$(sha1sum "${RUNNER_TEMP}/${name}" | awk '{print $1}')"
+          [[ "${actual_sha1}" == "${expected_sha1}" ]] || { echo "CEF archive SHA-1 mismatch." >&2; exit 1; }
           mkdir -p "${RUNNER_TEMP}/cef"
           tar -xjf "${RUNNER_TEMP}/${name}" -C "${RUNNER_TEMP}/cef"
           echo "CEF_ROOT=$(find "${RUNNER_TEMP}/cef" -mindepth 1 -maxdepth 1 -type d | head -n1)" >> "${GITHUB_ENV}"
@@ -150,10 +153,13 @@ jobs:
       - name: Download and verify official CEF distribution
         shell: bash
         run: |
-          name="cef_binary_${CEF_VERSION}_macosx64.tar.bz2"
+          cef_version="$(grep -m1 -E '^[0-9]+\\.' browser/engine/cef-host/CEF_VERSION.txt)"
+          name="cef_binary_${cef_version}_macosx64.tar.bz2"
           curl --fail --location --retry 3 "${CEF_BASE_URL}/${name}" -o "${RUNNER_TEMP}/${name}"
           curl --fail --location "${CEF_BASE_URL}/${name}.sha1" -o "${RUNNER_TEMP}/${name}.sha1"
-          (cd "${RUNNER_TEMP}" && sha1sum -c "${name}.sha1")
+          expected_sha1="$(tr -d '[:space:]' < "${RUNNER_TEMP}/${name}.sha1")"
+          actual_sha1="$(shasum -a 1 "${RUNNER_TEMP}/${name}" | awk '{print $1}')"
+          [[ "${actual_sha1}" == "${expected_sha1}" ]] || { echo "CEF archive SHA-1 mismatch." >&2; exit 1; }
           mkdir -p "${RUNNER_TEMP}/cef"
           tar -xjf "${RUNNER_TEMP}/${name}" -C "${RUNNER_TEMP}/cef"
           echo "CEF_ROOT=$(find "${RUNNER_TEMP}/cef" -mindepth 1 -maxdepth 1 -type d | head -n1)" >> "${GITHUB_ENV}"
