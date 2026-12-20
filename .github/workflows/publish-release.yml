@@ -62,7 +62,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.release.outputs.tag }}
           VERSION: ${{ steps.release.outputs.version }}
-        run: gh workflow run desktop-binaries.yml --repo "${GITHUB_REPOSITORY}" --ref "${TAG}" -f version="${VERSION}"
+        run: |
+          gh workflow run desktop-binaries.yml --repo "${GITHUB_REPOSITORY}" --ref "${TAG}" -f version="${VERSION}"
 
       - name: Wait for desktop build and capture run ID
         id: desktop
@@ -75,7 +76,7 @@ jobs:
           run_id=""
           for attempt in $(seq 1 180); do
             runs="$(gh run list --repo "${GITHUB_REPOSITORY}" --workflow desktop-binaries.yml --limit 20 --json databaseId,status,conclusion,headSha,headBranch,event,createdAt)"
-            run_id="$(printf '%s' "${runs}" | jq -r --arg sha "${SOURCE_SHA}" --arg tag "${TAG}" '[.[] | select(.event == "workflow_dispatch" and .headSha == $sha)] | sort_by(.createdAt) | last | .databaseId // empty')"
+            run_id="$(printf '%s' "${runs}" | jq -r --arg sha "${SOURCE_SHA}" --arg tag "${TAG}" '[.[] | select(.event == "workflow_dispatch" and .headSha == $sha and .headBranch == $tag)] | sort_by(.createdAt) | last | .databaseId // empty')"
             if [[ -n "${run_id}" ]]; then
               status="$(gh run view "${run_id}" --repo "${GITHUB_REPOSITORY}" --json status,conclusion --jq '.status + ":" + (.conclusion // "")')"
               echo "Desktop build ${run_id}: ${status}"
@@ -142,16 +143,46 @@ jobs:
         with:
           packages: "platform-tools platforms;android-35 build-tools;35.0.0"
 
-      - name: Build Android debug APK
-        run: gradle -p android :app:assembleDebug
+      - name: Validate Android release signing secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "Missing GitHub Actions secret: ANDROID_${name}" >&2
+              exit 1
+            fi
+          done
 
-      - name: Add Android APK and generate checksums
+      - name: Restore Android release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          install -d -m 700 "$RUNNER_TEMP/pglove-signing"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/pglove-signing/pglove-release.jks"
+          chmod 600 "$RUNNER_TEMP/pglove-signing/pglove-release.jks"
+          keytool -list -keystore "$RUNNER_TEMP/pglove-signing/pglove-release.jks" -storepass "$KEYSTORE_PASSWORD" >/dev/null
+
+      - name: Build signed Android release APK
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/pglove-signing/pglove-release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: gradle -p android :app:assembleRelease
+
+      - name: Verify and package Android APK
         env:
           VERSION: ${{ steps.release.outputs.version }}
         run: |
-          apk="android/app/build/outputs/apk/debug/app-debug.apk"
-          test -f "$apk"
-          cp "$apk" "release-assets/PGlove-Android-v${VERSION}-debug.apk"
+          apk="android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$apk"
+          apksigner verify --verbose "$apk"
+          cp "$apk" "release-assets/PGlove-Android-v${VERSION}.apk"
           cd release-assets
           sha256sum * > SHA256SUMS-release.txt
 
