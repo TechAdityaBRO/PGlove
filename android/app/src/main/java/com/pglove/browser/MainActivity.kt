@@ -13,7 +13,6 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
-import android.webkit.SafeBrowsingResponse
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -23,7 +22,6 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
-import android.widget.Toast
 
 class MainActivity : Activity() {
     private lateinit var browser: WebView
@@ -52,7 +50,7 @@ class MainActivity : Activity() {
             setSupportZoom(true)
             builtInZoomControls = true
             displayZoomControls = false
-            safeBrowsingEnabled = true
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) safeBrowsingEnabled = true
         }
         browser.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
@@ -68,12 +66,13 @@ class MainActivity : Activity() {
                 progress.visibility = View.GONE
                 pageTitle.text = view.title?.take(48) ?: "PGlove"
             }
-            override fun onSafeBrowsingHit(view: WebView, request: WebResourceRequest, threatType: Int, callback: SafeBrowsingResponse) {
-                callback.backToSafety(true)
-                Toast.makeText(this@MainActivity, "Unsafe page blocked", Toast.LENGTH_SHORT).show()
+        }
+        browser.webChromeClient = object : WebChromeClient() {
+            override fun onProgressChanged(view: WebView, newProgress: Int) {
+                progress.progress = newProgress
+                progress.visibility = if (newProgress >= 100) View.GONE else View.VISIBLE
             }
         }
-        browser.webChromeClient = WebChromeClient()
         if (savedInstanceState != null) browser.restoreState(savedInstanceState) else browser.loadUrl(homeUrl)
     }
 
