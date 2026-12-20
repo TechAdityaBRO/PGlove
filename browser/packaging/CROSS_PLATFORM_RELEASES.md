@@ -1,83 +1,52 @@
-# Cross-platform desktop binary release plan
+# Cross-platform desktop binary releases
 
-**Branch:** `feature/cross-platform-binary-releases`
+The workflow builds on native runners and uploads reviewable artifacts only.
+It does not create a GitHub Release, publish to stores, merge branches or deploy.
 
-This workflow is deliberately honest about the current platform support. It
-builds a real Windows x64 NSIS installer from the existing native CEF host.
-macOS and Linux jobs run on native runners but do not emit placeholder packages:
-they report a notice and stop until their native CEF entry points and packaging
-pipelines have been implemented and validated.
+## Deliverables
 
-## Requested output policy
-
-| Platform | Intended deliverable | Installation model |
+| Platform | Artifact | Delivery model |
 | --- | --- | --- |
-| Windows x64 | `PGlove-Setup-win-x64-vVERSION.exe` | Real NSIS installer, shortcuts, install directory and uninstaller |
-| macOS | `PGlove-macos-ARCH.dmg` and/or signed app ZIP | Native `.app` bundle; signing and notarization required for smooth distribution |
-| Linux x64 | `.AppImage`, `.deb`, `.rpm` | Standalone binary or native package; no source archives in user-facing release assets |
+| Windows x64 | PGlove-Setup-win-x64-vVERSION.exe | Real NSIS installer with install directory, shortcuts and uninstaller |
+| macOS x64 | PGlove-macos-x64-vVERSION.zip | Native .app bundle with CEF framework and helper app bundles |
+| Linux x64 | PGlove-linux-x64-vVERSION.tar.gz | Portable native binary plus matching CEF runtime |
 
-The workflow uploads build artifacts only. It does not create a GitHub Release,
-publish to stores, or deploy anything.
+macOS and Linux deliver binaries, not traditional installers. Windows remains
+the only platform with an interactive installation executable.
 
-## Current implementation status
+## CEF dependency integrity
 
-- **Windows:** existing CEF host and NSIS installer are built on Windows Server
-  2022. The installer contains the complete staged CEF runtime. It remains an
-  unsigned development build until code signing and clean Windows 11 install
-  tests are completed.
-- **macOS:** no native CEF entry point exists yet. A `.dmg` must not be made
-  from the Windows executable or a web prototype.
-- **Linux:** no native CEF entry point exists yet. AppImage/deb/rpm packaging
-  must wait for a real Linux CEF executable and its complete runtime tree.
+The workflow pins the exact stable CEF distribution version in
+browser/engine/cef-host/CEF_VERSION.txt. It downloads the official standard
+distribution from the CEF automated-build host and verifies the published
+SHA-1 sidecar before extraction. SHA-256 checksums are generated for the
+resulting PGlove artifacts. The CEF archive checksum is an integrity check
+against the upstream-published sidecar; it is not a detached signature.
 
-## Build and optimization principles
+Do not replace the pinned URL with an arbitrary mirror or skip checksum
+verification. Keep all CEF headers, libraries, frameworks, subprocesses,
+resource packs and locales from the same archive.
 
-1. Build on native runners: Windows, macOS and Linux respectively.
-2. Pin the exact CEF distribution per OS and architecture; verify its published
-   SHA-256 before extraction.
-3. Use Release builds, parallel compilation and only the runtime files required
-   by the matching CEF distribution.
-4. Keep CEF subprocesses, shared libraries, resource packs, locales and sandbox
-   support files together. Never ship the main executable alone.
-5. Run static checks, package validation, install/launch smoke tests and HTTPS
-   navigation tests before calling an artifact usable.
-6. Generate SHA-256 checksums and build metadata for every artifact.
-7. Upload binaries as workflow artifacts for review; do not auto-publish.
-8. Keep symbols/debug files out of end-user packages, but retain them as
-   restricted CI artifacts when needed for crash diagnosis.
+## Build and validation policy
 
-## Windows installation behavior
+1. Build each platform on its native GitHub Actions runner.
+2. Use Release configuration and parallel compilation.
+3. Keep the Chromium sandbox enabled.
+4. Verify required runtime files before packaging.
+5. Generate SHA-256 checksums and build metadata.
+6. Upload artifacts for review; do not auto-publish them.
+7. Complete clean-machine launch and HTTPS navigation smoke tests before
+   describing an artifact as tested or production-ready.
 
-The Windows deliverable is an actual NSIS setup executable, not a renamed ZIP.
-It installs the staged runtime, creates Start Menu and optional Desktop
-shortcuts, registers an uninstaller, and supports clean removal. It is not
-code-signed yet, so Windows may show an unknown-publisher warning.
+## Current implementation limits
 
-## macOS completion gates
+The native CEF entry points and platform build/package workflows now exist for
+Windows x64, Linux x64 and macOS x64. CI compilation and artifact upload still
+need to pass on all three runners. The current PGlove UI prototype is not
+connected to the native CEF host, so these artifacts are engine integration
+builds rather than the finished custom browser experience.
 
-- Implement and compile a native CEF macOS host on a macOS runner.
-- Bundle the matching CEF frameworks, helper applications and resources into
-  a valid `.app`.
-- Validate arm64 and x86_64 separately before considering a universal build.
-- Sign with Developer ID, notarize, staple and test Gatekeeper installation.
-- Create a DMG containing the signed app; verify it mounts and launches on a
-  clean supported macOS version.
-
-## Linux completion gates
-
-- Implement and compile a native CEF Linux host on Ubuntu.
-- Package the matching `libcef.so`, subprocess, resources, locales and required
-  libraries while respecting the CEF distribution's runtime requirements.
-- Produce AppImage and Debian packages first; add RPM after dependency metadata
-  is tested on a supported Fedora/RHEL environment.
-- Test on clean virtual machines/containers and at least one real desktop
-  session. Keep Chromium sandbox support enabled and document required system
-  libraries.
-
-## Important product limitation
-
-The current PGlove UI prototype is not connected to the native CEF host. A
-successful Windows build is therefore a compiled CEF host package, not yet the
-finished custom PGlove browser experience. Do not claim full browser feature
-parity, production readiness or Windows 11 verification until integration and
-the release gates above pass.
+Windows setup is unsigned and may display an unknown-publisher warning.
+macOS output is not Developer ID signed or notarized. Linux runtime dependency
+coverage must be validated on clean supported distributions. No public release
+should be made until these platform-specific gates pass.
