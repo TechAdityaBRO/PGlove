@@ -1,0 +1,49 @@
+/* PGlove — Field Notes visual refresh
+   A deliberately new direction: warm paper, ink, and signal-orange.
+   Loaded after the legacy stylesheet so the homepage gets a complete
+   visual reset without deleting its existing content or interactions. */
+:root{
+  --purple-100:#ffe3d5;--purple-200:#ffc2a5;--purple-300:#f58a5b;
+  --purple-400:#e66a3d;--purple-500:#c94c25;--purple-600:#a83a1b;
+  --blue-400:#315d83;--blue-500:#244d70;--blue-600:#173a5b;
+  --cyan-300:#78b9b0;--cyan-400:#4b9f96;
+  --bg-0:#f5f1e8;--bg-1:#eee8dc;--bg-2:#e4dccd;
+  --surface:#fffdf8;--surface-2:#f0e9dc;
+  --border:rgba(26,48,67,.13);--border-strong:rgba(26,48,67,.25);
+  --text:#172b3c;--text-dim:#40566a;--text-muted:#687b89;
+  --green:#287a60;--green-light:#d4eee2;
+  --orange:#e66a3d;--pink:#c65a76;--yellow:#d89a25;
+}
+html{background:#f5f1e8}
+body{background:#f5f1e8!important;color:#172b3c!important}
+::selection{background:#e66a3d;color:#fff}
+.bg-grid{opacity:.32;background-image:linear-gradient(rgba(23,43,60,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(23,43,60,.055) 1px,transparent 1px)!important}
+.bg-glow,.bg-glow.alt{background:radial-gradient(ellipse at 75% 12%,rgba(230,106,61,.11),transparent 48%),radial-gradient(ellipse at 15% 55%,rgba(49,93,131,.08),transparent 52%)!important}
+.bg-aurora{opacity:.12;filter:saturate(.45)}
+.nav,.nav.scrolled{background:rgba(245,241,232,.9)!important;border-bottom:1px solid rgba(23,43,60,.13)!important;box-shadow:0 8px 30px rgba(23,43,60,.07)!important;backdrop-filter:blur(18px)}
+.nav-brand,.nav-top,.nav-toggle{color:#172b3c!important}
+.nav-top:hover,.nav-top.active{color:#c94c25!important}
+.nav-dd-panel{background:#fffdf8!important;border:1px solid rgba(23,43,60,.16)!important;box-shadow:0 22px 60px rgba(23,43,60,.15)!important}
+.nav-dd-link{color:#172b3c!important}
+.nav-dd-link:hover{background:#f4e9dc!important}
+.hero-title{color:#172b3c!important}
+.hero-tagline.grad{background:linear-gradient(100deg,#e66a3d,#315d83 78%)!important;-webkit-background-clip:text!important;background-clip:text!important}
+.hero-sub,.stat-label,.credit-role,.footer-legal{color:#687b89!important}
+.hero-badge{background:#fffdf8!important;border:1px solid rgba(230,106,61,.32)!important;color:#a83a1b!important}
+.btn-primary,.nav-cta{background:#e66a3d!important;border-color:#e66a3d!important;color:#fff!important;box-shadow:0 8px 22px rgba(230,106,61,.2)}
+.btn-primary:hover,.nav-cta:hover{background:#c94c25!important}
+.btn-ghost,.btn-outline{background:#fffdf8!important;border:1px solid rgba(23,43,60,.2)!important;color:#172b3c!important}
+.card,.panel,.eco-card,.community-card,.team-card,.subscribe-card{background:#fffdf8!important;color:#172b3c!important;border:1px solid rgba(23,43,60,.13)!important;box-shadow:0 12px 35px rgba(23,43,60,.06)!important}
+.card:hover,.eco-card:hover,.community-card:hover,.team-card:hover{border-color:rgba(230,106,61,.42)!important;box-shadow:0 18px 42px rgba(23,43,60,.11)!important}
+.card p,.panel-sub,.credit-meta{color:#687b89!important}
+.card-icon,.nav-dd-ico{background:#f8e8dc!important;color:#c94c25!important}
+.stat{background:#fffdf8!important;border:1px solid rgba(23,43,60,.12)!important}
+.stat-num{color:#c94c25!important}
+.panel-tag{color:#c94c25!important}
+footer,.site-footer{background:#172b3c!important;color:#e9e4d9!important;border-color:#294255!important}
+footer a,.site-footer a{color:#ffc2a5!important}
+#loader{background:#f5f1e8!important}
+.loader-text{background:linear-gradient(120deg,#e66a3d,#315d83)!important;-webkit-background-clip:text!important;background-clip:text!important}
+.loader-bar{background:rgba(23,43,60,.12)!important}
+@media(max-width:760px){.nav{background:rgba(245,241,232,.96)!important}.nav-links{background:#fffdf8!important;border:1px solid rgba(23,43,60,.14)!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}

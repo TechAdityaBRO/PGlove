@@ -8,7 +8,9 @@ Made in India 🇮🇳 for the world.
 ![Latest release](https://img.shields.io/github/v/release/TechAdityaBRO/PGlove?sort=date&display_name=tag)
 ![License](https://img.shields.io/github/license/TechAdityaBRO/PGlove)
 ![Stars](https://img.shields.io/github/stars/TechAdityaBRO/PGlove)
-![Last commit](https://img.shields.io/github/last-commit/TechAdityaBRO/PGlove)\n![Browser checks](https://github.com/TechAdityaBRO/PGlove/actions/workflows/browser-checks.yml/badge.svg)\n![Desktop builds](https://github.com/TechAdityaBRO/PGlove/actions/workflows/desktop-binaries.yml/badge.svg)
+![Last commit](https://img.shields.io/github/last-commit/TechAdityaBRO/PGlove)
+![Browser checks](https://github.com/TechAdityaBRO/PGlove/actions/workflows/browser-checks.yml/badge.svg)
+![Desktop builds](https://github.com/TechAdityaBRO/PGlove/actions/workflows/desktop-binaries.yml/badge.svg)
 
 ---
 

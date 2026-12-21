@@ -70,6 +70,12 @@ jobs:
               else:
                   print(f"PASS {page}")
 
+          # Catch a regression where a literal backslash-n is emitted into HTML markup.
+          main_page = Path("index.html").read_text(encoding="utf-8")
+          if '</a>\\n    <a href="/releases.html"' in main_page:
+              print("FAIL index.html: literal \\n found in navigation markup")
+              failed = True
+
           if failed:
               sys.exit(1)
           print(f"Validated {len(pages)} top-level HTML pages.")
