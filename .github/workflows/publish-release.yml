@@ -1,13 +1,20 @@
 name: PGlove publish GitHub Release
-run-name: Publish PGlove ${{ inputs.tag }}
+run-name: Publish PGlove release (${{ github.event_name }})
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "browser/**"
+      - "android/**"
+      - ".github/workflows/publish-release.yml"
+      - ".github/workflows/desktop-binaries.yml"
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to create and publish"
-        required: true
-        default: "v2.0.0"
+        description: "Optional explicit version tag; leave blank to auto-increment patch"
+        required: false
+        default: ""
         type: string
 
 permissions:
@@ -15,7 +22,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: pglove-release-${{ inputs.tag }}
+  group: pglove-release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -34,26 +41,43 @@ jobs:
         id: release
         shell: bash
         env:
-          TAG: ${{ inputs.tag }}
-          GH_TOKEN: ${{ github.token }}
+          REQUESTED_TAG: \${{ inputs.tag }}
+          GH_TOKEN: \${{ github.token }}
         run: |
-          if [[ ! "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Expected a semantic version tag such as v2.0.0; got: ${TAG}" >&2
+          git fetch --force --tags origin
+          if [[ -n "\${REQUESTED_TAG}" ]]; then
+            TAG="\${REQUESTED_TAG}"
+          else
+            latest="$(git tag --list 'v[0-9]*' --sort=-version:refname | head -n 1)"
+            if [[ -z "\${latest}" ]]; then
+              TAG="v0.1.0"
+            else
+              if [[ ! "\${latest}" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+                echo "Latest tag is not semantic version: \${latest}" >&2
+                exit 1
+              fi
+              major="\${BASH_REMATCH[1]}"; minor="\${BASH_REMATCH[2]}"; patch="\${BASH_REMATCH[3]}"
+              TAG="v\${major}.\${minor}.$((patch + 1))"
+            fi
+          fi
+          if [[ ! "\${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Expected a semantic version tag such as v2.0.1; got: \${TAG}" >&2
             exit 1
           fi
-          version="${TAG#v}"
-          remote_tag="$(git ls-remote origin "refs/tags/${TAG}^{}" | awk 'NR==1 {print $1}')"
-          if [[ -z "${remote_tag}" ]]; then
-            remote_tag="$(git ls-remote origin "refs/tags/${TAG}" | awk 'NR==1 {print $1}')"
+          version="\${TAG#v}"
+          remote_tag="$(git ls-remote origin "refs/tags/\${TAG}^{}" | awk 'NR==1 {print $1}')"
+          if [[ -z "\${remote_tag}" ]]; then
+            remote_tag="$(git ls-remote origin "refs/tags/\${TAG}" | awk 'NR==1 {print $1}')"
           fi
-          if [[ -n "${remote_tag}" && "${remote_tag}" != "${GITHUB_SHA}" ]]; then
-            echo "Tag ${TAG} already points to ${remote_tag}, not this source commit ${GITHUB_SHA}. Refusing to move it." >&2
+          if [[ -n "\${remote_tag}" ]]; then
+            echo "Release tag \${TAG} already exists at \${remote_tag}; refusing to overwrite it." >&2
             exit 1
           fi
-          if [[ -z "${remote_tag}" ]]; then
-            git tag "${TAG}" "${GITHUB_SHA}"
-            git push origin "${TAG}"
-          fi
+          git tag "\${TAG}" "\${GITHUB_SHA}"
+          git push origin "\${TAG}"
+          echo "tag=\${TAG}" >> "\${GITHUB_OUTPUT}"
+          echo "version=\${version}" >> "\${GITHUB_OUTPUT}"
+
           echo "tag=${TAG}" >> "${GITHUB_OUTPUT}"
           echo "version=${version}" >> "${GITHUB_OUTPUT}"
 
