@@ -260,7 +260,7 @@ footer a:hover{text-decoration:underline}
   .section{padding:3.5rem 1.15rem}
   .hero{padding:6rem 1.15rem 2.5rem}
 }
-@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;html{scroll-behavior:auto}}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -409,7 +409,7 @@ footer a:hover{text-decoration:underline}
             <div class="dpad" role="group" aria-label="Directional pad">
               <button class="up"    data-nes="up"    aria-label="Up">▲</button>
               <button class="left"  data-nes="left"  aria-label="Left">◀</button>
-              <button class="center" aria-hidden="true"></button>
+              <button class="center" aria-hidden="true" tabindex="-1" type="button"></button>
               <button class="right" data-nes="right" aria-label="Right">▶</button>
               <button class="down"  data-nes="down"  aria-label="Down">▼</button>
             </div>
@@ -603,16 +603,19 @@ footer a:hover{text-decoration:underline}
     });
   });
 
-  /* Keyboard support for the consoles (when console section focused) */
+  /* Keyboard support is active only while focus is inside the console demo. */
+  var consoleArea = document.getElementById('consoles');
   document.addEventListener('keydown', function (e) {
+    if (!consoleArea || !consoleArea.contains(e.target)) return;
     var tag = (e.target && e.target.tagName) || '';
-    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target.isContentEditable) return;
     var map = {
       ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
       z: 'a', x: 'b', Enter: 'start', Shift: 'select'
     };
     var k = map[e.key];
     if (!k) return;
+    if (e.key.indexOf('Arrow') === 0 || e.key === 'Shift') e.preventDefault();
     if (k === 'a' || k === 'b' || k === 'start' || k === 'select') {
       beep(nesFreq[k], 0.1);
       if (nesScreen) nesScreen.textContent = 'NES · ' + k.toUpperCase() + ' PRESSED';
