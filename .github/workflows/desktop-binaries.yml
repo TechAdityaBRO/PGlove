@@ -45,7 +45,7 @@ jobs:
           else
             version="0.1.${GITHUB_RUN_NUMBER}"
           fi
-          [[ "${version}" =~ ^[0-9]+\\.[0-9]+\\.[0-9]+$ ]] || { echo "Version must be X.Y.Z (optionally prefixed with v)" >&2; exit 1; }
+          [[ "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Version must be X.Y.Z (optionally prefixed with v)" >&2; exit 1; }
           echo "value=${version}" >> "${GITHUB_OUTPUT}"
 
   windows-installer:
