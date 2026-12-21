@@ -188,7 +188,13 @@ jobs:
           } >> "$GITHUB_ENV"
 
       - name: Build Android release-variant APK (CI signing key)
-        run: gradle -p android :app:assembleRelease
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        shell: bash
+        run: |
+          IFS="." read -r major minor patch <<< "$VERSION"
+          version_code=$((major * 10000 + minor * 100 + patch))
+          gradle -p android -PpgloveVersion="$VERSION" -PpgloveVersionCode="$version_code" :app:assembleRelease
 
       - name: Verify and package Android APK
         env:

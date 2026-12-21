@@ -19,130 +19,313 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 
 class MainActivity : Activity() {
-    private lateinit var browser: WebView
+    private data class BrowserTab(val id: Int, val webView: WebView)
+
+    private val tabs = mutableListOf<BrowserTab>()
+    private var nextTabId = 1
+    private var activeTabId: Int? = null
+
     private lateinit var address: EditText
     private lateinit var progress: ProgressBar
     private lateinit var pageTitle: TextView
+    private lateinit var tabStrip: LinearLayout
+    private lateinit var browserContainer: FrameLayout
+
     private val homeUrl = "https://www.google.com"
+
+    private val activeTab: BrowserTab?
+        get() = tabs.firstOrNull { it.id == activeTabId }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.rgb(12, 18, 29)
-        window.navigationBarColor = Color.rgb(12, 18, 29)
+        window.statusBarColor = Color.rgb(9, 11, 17)
+        window.navigationBarColor = Color.rgb(9, 11, 17)
         buildInterface()
-        browser.settings.apply {
-            javaScriptEnabled = true
-            domStorageEnabled = true
-            databaseEnabled = false
-            allowFileAccess = false
-            allowContentAccess = false
-            javaScriptCanOpenWindowsAutomatically = false
-            setSupportMultipleWindows(false)
-            mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
-            mediaPlaybackRequiresUserGesture = true
-            loadsImagesAutomatically = true
-            setSupportZoom(true)
-            builtInZoomControls = true
-            displayZoomControls = false
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) safeBrowsingEnabled = true
+
+        val restoredUrls = savedInstanceState?.getStringArrayList("tab_urls")
+        if (!restoredUrls.isNullOrEmpty()) {
+            restoredUrls.forEachIndexed { index, url ->
+                createTab(url, switchTo = index == ((savedInstanceState?.getInt("active_tab", 0) ?: 0)))
+            }
+            if (activeTab == null) selectTab(tabs.first().id)
+        } else {
+            createTab(homeUrl)
         }
-        browser.webViewClient = object : WebViewClient() {
-            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                return request.url.scheme !in listOf("http", "https")
-            }
-            override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
-                address.setText(url)
-                progress.visibility = View.VISIBLE
-                pageTitle.text = "Loading…"
-            }
-            override fun onPageFinished(view: WebView, url: String) {
-                address.setText(url)
-                progress.visibility = View.GONE
-                pageTitle.text = view.title?.take(48) ?: "PGlove"
-            }
-        }
-        browser.webChromeClient = object : WebChromeClient() {
-            override fun onProgressChanged(view: WebView, newProgress: Int) {
-                progress.progress = newProgress
-                progress.visibility = if (newProgress >= 100) View.GONE else View.VISIBLE
-            }
-        }
-        if (savedInstanceState != null) browser.restoreState(savedInstanceState) else browser.loadUrl(homeUrl)
     }
 
     private fun buildInterface() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.rgb(12, 18, 29))
+            setBackgroundColor(Color.rgb(9, 11, 17))
         }
+
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(12), dp(10), dp(12), dp(8))
-            setBackgroundColor(Color.rgb(20, 29, 43))
+            setBackgroundColor(Color.rgb(17, 21, 31))
         }
+
         val brand = TextView(this).apply {
             text = "P"
             textSize = 19f
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
-            setTextColor(Color.rgb(10, 20, 34))
-            background = rounded(Color.rgb(119, 169, 255), 13)
+            setTextColor(Color.WHITE)
+            background = rounded(Color.rgb(105, 83, 205), 13)
         }
         header.addView(brand, LinearLayout.LayoutParams(dp(38), dp(38)))
+
         address = EditText(this).apply {
             hint = "Search or enter address"
             textSize = 14f
             setSingleLine(true)
             setTextColor(Color.WHITE)
-            setHintTextColor(Color.rgb(151, 165, 185))
+            setHintTextColor(Color.rgb(145, 154, 174))
             setPadding(dp(13), 0, dp(10), 0)
-            background = rounded(Color.rgb(34, 45, 62), 18)
+            background = rounded(Color.rgb(29, 35, 49), 18)
             imeOptions = EditorInfo.IME_ACTION_GO
             setSelectAllOnFocus(true)
             setOnEditorActionListener { _, action, event ->
-                if (action == EditorInfo.IME_ACTION_GO || event?.keyCode == KeyEvent.KEYCODE_ENTER) {
-                    navigate(address.text.toString()); true
+                if (action == EditorInfo.IME_ACTION_GO ||
+                    event?.keyCode == KeyEvent.KEYCODE_ENTER
+                ) {
+                    navigate(address.text.toString())
+                    true
                 } else false
             }
         }
         header.addView(address, LinearLayout.LayoutParams(0, dp(42), 1f).apply {
-            leftMargin = dp(10); rightMargin = dp(8)
+            leftMargin = dp(10)
+            rightMargin = dp(8)
         })
-        header.addView(makeButton("Go") { navigate(address.text.toString()) }, LinearLayout.LayoutParams(dp(48), dp(40)))
+        header.addView(makeButton("Go") { navigate(address.text.toString()) },
+            LinearLayout.LayoutParams(dp(48), dp(40)))
         root.addView(header)
 
-        progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { visibility = View.GONE }
+        tabStrip = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(8), dp(5), dp(8), dp(5))
+            setBackgroundColor(Color.rgb(13, 16, 24))
+        }
+        val tabScroll = HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(tabStrip)
+        }
+        root.addView(tabScroll, LinearLayout.LayoutParams(-1, dp(48)))
+
+        progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            visibility = View.GONE
+            max = 100
+        }
         root.addView(progress, LinearLayout.LayoutParams(-1, dp(2)))
+
         pageTitle = TextView(this).apply {
-            text = "PGlove"
+            text = "New tab"
             textSize = 12f
-            setTextColor(Color.rgb(166, 181, 202))
+            setTextColor(Color.rgb(166, 177, 198))
             setPadding(dp(16), dp(7), dp(16), dp(7))
             maxLines = 1
         }
         root.addView(pageTitle)
-        browser = WebView(this).apply { setBackgroundColor(Color.WHITE) }
-        root.addView(browser, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        browserContainer = FrameLayout(this)
+        root.addView(browserContainer, LinearLayout.LayoutParams(-1, 0, 1f))
 
         val controls = LinearLayout(this).apply {
             gravity = Gravity.CENTER
             orientation = LinearLayout.HORIZONTAL
-            setPadding(dp(8), dp(5), dp(8), dp(5))
-            setBackgroundColor(Color.rgb(20, 29, 43))
+            setPadding(dp(7), dp(5), dp(7), dp(5))
+            setBackgroundColor(Color.rgb(17, 21, 31))
         }
-        controls.addView(makeButton("‹") { if (browser.canGoBack()) browser.goBack() })
-        controls.addView(makeButton("›") { if (browser.canGoForward()) browser.goForward() })
-        controls.addView(makeButton("↻") { browser.reload() })
-        controls.addView(makeButton("Home") { browser.loadUrl(homeUrl) })
+        controls.addView(makeButton("‹") {
+            activeTab?.webView?.let { if (it.canGoBack()) it.goBack() }
+        })
+        controls.addView(makeButton("›") {
+            activeTab?.webView?.let { if (it.canGoForward()) it.goForward() }
+        })
+        controls.addView(makeButton("↻") { activeTab?.webView?.reload() })
+        controls.addView(makeButton("Home") { activeTab?.webView?.loadUrl(homeUrl) })
+        controls.addView(makeButton("＋ Tab") { createTab(homeUrl) })
+        controls.addView(makeButton("Close") { closeActiveTab() })
         root.addView(controls)
         setContentView(root)
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun createTab(initialUrl: String?, switchTo: Boolean = true) {
+        val webView = WebView(this).apply {
+            setBackgroundColor(Color.WHITE)
+            settings.apply {
+                javaScriptEnabled = true
+                domStorageEnabled = true
+                databaseEnabled = false
+                allowFileAccess = false
+                allowContentAccess = false
+                javaScriptCanOpenWindowsAutomatically = false
+                setSupportMultipleWindows(false)
+                mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                mediaPlaybackRequiresUserGesture = true
+                loadsImagesAutomatically = true
+                setSupportZoom(true)
+                builtInZoomControls = true
+                displayZoomControls = false
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                    safeBrowsingEnabled = true
+                }
+            }
+        }
+
+        val tab = BrowserTab(nextTabId++, webView)
+        tabs.add(tab)
+        browserContainer.addView(webView, FrameLayout.LayoutParams(-1, -1))
+
+        webView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(
+                view: WebView,
+                request: WebResourceRequest
+            ): Boolean {
+                return request.url.scheme !in listOf("http", "https", "about")
+            }
+
+            override fun onPageStarted(
+                view: WebView,
+                url: String,
+                favicon: android.graphics.Bitmap?
+            ) {
+                if (activeTabId == tab.id) {
+                    address.setText(url)
+                    progress.progress = 0
+                    progress.visibility = View.VISIBLE
+                    pageTitle.text = "Loading…"
+                }
+                refreshTabStrip()
+            }
+
+            override fun onPageFinished(view: WebView, url: String) {
+                if (activeTabId == tab.id) {
+                    address.setText(url)
+                    progress.visibility = View.GONE
+                    pageTitle.text = view.title?.take(64) ?: "PGlove"
+                }
+                refreshTabStrip()
+            }
+        }
+
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onProgressChanged(view: WebView, newProgress: Int) {
+                if (activeTabId == tab.id) {
+                    progress.progress = newProgress
+                    progress.visibility = if (newProgress >= 100) View.GONE else View.VISIBLE
+                }
+            }
+
+            override fun onReceivedTitle(view: WebView, title: String?) {
+                if (activeTabId == tab.id) pageTitle.text = title?.take(64) ?: "PGlove"
+                refreshTabStrip()
+            }
+        }
+
+        refreshTabStrip()
+        if (switchTo) selectTab(tab.id)
+        if (!initialUrl.isNullOrBlank()) webView.loadUrl(initialUrl)
+    }
+
+    private fun selectTab(id: Int) {
+        val selected = tabs.firstOrNull { it.id == id } ?: return
+        activeTabId = id
+        tabs.forEach { tab ->
+            tab.webView.visibility = if (tab.id == id) View.VISIBLE else View.GONE
+        }
+        address.setText(selected.webView.url ?: "")
+        pageTitle.text = selected.webView.title?.take(64) ?: "New tab"
+        progress.visibility = View.GONE
+        refreshTabStrip()
+    }
+
+    private fun closeActiveTab() {
+        val selected = activeTab ?: return
+        val oldIndex = tabs.indexOf(selected)
+        tabs.remove(selected)
+        browserContainer.removeView(selected.webView)
+        selected.webView.apply {
+            stopLoading()
+            webChromeClient = null
+            webViewClient = WebViewClient()
+            destroy()
+        }
+
+        if (tabs.isEmpty()) {
+            activeTabId = null
+            createTab(homeUrl)
+        } else {
+            val next = tabs[(oldIndex - 1).coerceAtLeast(0).coerceAtMost(tabs.lastIndex)]
+            selectTab(next.id)
+        }
+        refreshTabStrip()
+    }
+
+    private fun refreshTabStrip() {
+        if (!::tabStrip.isInitialized) return
+        tabStrip.removeAllViews()
+        tabs.forEachIndexed { index, tab ->
+            val label = tab.webView.title?.take(14)?.ifBlank { null } ?: "Tab ${index + 1}"
+            val item = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                background = rounded(
+                    if (tab.id == activeTabId) Color.rgb(43, 39, 70) else Color.rgb(25, 29, 41),
+                    12
+                )
+            }
+            val select = TextView(this).apply {
+                text = label
+                textSize = 12f
+                maxWidth = dp(132)
+                maxLines = 1
+                setTextColor(if (tab.id == activeTabId) Color.WHITE else Color.rgb(183, 191, 207))
+                setPadding(dp(12), dp(9), dp(5), dp(9))
+                setOnClickListener { selectTab(tab.id) }
+            }
+            val close = TextView(this).apply {
+                text = "×"
+                textSize = 17f
+                gravity = Gravity.CENTER
+                setTextColor(Color.rgb(190, 194, 210))
+                setPadding(dp(7), dp(5), dp(10), dp(5))
+                contentDescription = "Close ${label}"
+                setOnClickListener {
+                    if (tab.id == activeTabId) closeActiveTab() else {
+                        tabs.remove(tab)
+                        browserContainer.removeView(tab.webView)
+                        tab.webView.apply {
+                            stopLoading()
+                            webChromeClient = null
+                            webViewClient = WebViewClient()
+                            destroy()
+                        }
+                        refreshTabStrip()
+                    }
+                }
+            }
+            item.addView(select)
+            item.addView(close)
+            tabStrip.addView(item, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, dp(36)
+            ).apply { rightMargin = dp(7) })
+        }
+
+        tabStrip.addView(makeButton("＋") { createTab(homeUrl) },
+            LinearLayout.LayoutParams(dp(42), dp(36)))
     }
 
     private fun navigate(raw: String) {
@@ -150,44 +333,58 @@ class MainActivity : Activity() {
         if (input.isEmpty()) return
         val destination = when {
             input.startsWith("https://", true) || input.startsWith("http://", true) -> input
-            input.contains(' ') || !input.contains('.') -> "https://www.google.com/search?q=" + Uri.encode(input)
+            input.contains(' ') || !input.contains('.') ->
+                "https://www.google.com/search?q=" + Uri.encode(input)
             else -> "https://$input"
         }
         address.setText(destination)
         val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         imm.hideSoftInputFromWindow(address.windowToken, 0)
-        browser.loadUrl(destination)
+        activeTab?.webView?.loadUrl(destination)
     }
 
     private fun makeButton(label: String, action: () -> Unit) = Button(this).apply {
         text = label
-        textSize = 13f
+        textSize = 12f
         isAllCaps = false
-        setTextColor(Color.rgb(235, 242, 252))
-        background = rounded(Color.rgb(42, 56, 77), 12)
-        setPadding(dp(8), 0, dp(8), 0)
+        setTextColor(Color.rgb(235, 239, 249))
+        background = rounded(Color.rgb(34, 39, 54), 12)
+        setPadding(dp(7), 0, dp(7), 0)
         setOnClickListener { action() }
     }
+
     private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
-        setColor(color); cornerRadius = dp(radius).toFloat()
+        setColor(color)
+        cornerRadius = dp(radius).toFloat()
     }
+
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     override fun onSaveInstanceState(outState: Bundle) {
-        browser.saveState(outState)
+        outState.putStringArrayList(
+            "tab_urls",
+            ArrayList(tabs.map { it.webView.url ?: homeUrl })
+        )
+        outState.putInt("active_tab", tabs.indexOfFirst { it.id == activeTabId }.coerceAtLeast(0))
         super.onSaveInstanceState(outState)
     }
+
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (::browser.isInitialized && browser.canGoBack()) browser.goBack() else super.onBackPressed()
+        val view = activeTab?.webView
+        if (view != null && view.canGoBack()) view.goBack() else super.onBackPressed()
     }
+
     override fun onDestroy() {
-        if (::browser.isInitialized) {
-            browser.stopLoading()
-            browser.webChromeClient = null
-            browser.webViewClient = WebViewClient()
-            browser.destroy()
+        tabs.toList().forEach { tab ->
+            tab.webView.apply {
+                stopLoading()
+                webChromeClient = null
+                webViewClient = WebViewClient()
+                destroy()
+            }
         }
+        tabs.clear()
         super.onDestroy()
     }
 }
