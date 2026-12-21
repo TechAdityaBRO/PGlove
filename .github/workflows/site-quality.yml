@@ -17,7 +17,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Validate top-level HTML documents
+      - name: Validate HTML documents across the site
         run: |
           python - <<'PY'
           from html.parser import HTMLParser
@@ -39,9 +39,12 @@ jobs:
                   elif tag == "body": self.body += 1
                   elif tag == "title": self.title += 1
 
-          pages = sorted(Path(".").glob("*.html"))
+          pages = sorted(
+              path for path in Path(".").rglob("*.html")
+              if not any(part in {".git", "node_modules", "vendor"} for part in path.parts)
+          )
           if not pages:
-              print("No top-level HTML pages found.")
+              print("No HTML pages found.")
               sys.exit(1)
 
           failed = False
@@ -78,5 +81,5 @@ jobs:
 
           if failed:
               sys.exit(1)
-          print(f"Validated {len(pages)} top-level HTML pages.")
+          print(f"Validated {len(pages)} HTML pages across the repository.")
           PY
