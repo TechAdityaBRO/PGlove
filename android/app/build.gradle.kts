@@ -19,8 +19,8 @@ android {
         applicationId = "com.pglove.browser"
         minSdk = 23
         targetSdk = 35
-        versionCode = 20300
-        versionName = "2.0.3"
+        versionCode = providers.gradleProperty("pgloveVersionCode").orElse("20003").get().toInt()
+        versionName = providers.gradleProperty("pgloveVersion").orElse("2.0.3").get()
     }
 
     signingConfigs {
