@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Development build version (for example 0.1.0)"
+        description: "Release version without the v prefix (for example 2.0.1)"
         required: true
-        default: "0.1.0"
+        default: "2.0.1"
         type: string
   push:
     branches: [main, "feature/**"]
@@ -41,11 +41,11 @@ jobs:
           if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
             version="${GITHUB_REF_NAME#v}"
           elif [[ -n "${VERSION_INPUT}" ]]; then
-            version="${VERSION_INPUT}"
+            version="${VERSION_INPUT#v}"
           else
             version="0.1.${GITHUB_RUN_NUMBER}"
           fi
-          [[ "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Version must be X.Y.Z" >&2; exit 1; }
+          [[ "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Version must be X.Y.Z (optionally prefixed with v)" >&2; exit 1; }
           echo "value=${version}" >> "${GITHUB_OUTPUT}"
 
   windows-installer:
@@ -82,7 +82,7 @@ jobs:
         shell: pwsh
         run: |
           choco install nsis --no-progress -y
-          $nsis = "C:\Program Files (x86)\NSIS\makensis.exe"
+          $nsis = "C:\\Program Files (x86)\\NSIS\\makensis.exe"
           if (-not (Test-Path $nsis)) { throw "NSIS compiler missing." }
           New-Item -ItemType Directory -Force artifacts | Out-Null
           $source = (Resolve-Path artifacts/stage/PGlove).Path
@@ -154,3 +154,69 @@ jobs:
           path: artifacts/*
           if-no-files-found: error
           retention-days: 30
+
+  publish-release:
+    name: Create tag and publish GitHub Release
+    needs: [resolve-version, windows-installer, linux-binary, macos-binary]
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download Windows build
+        uses: actions/download-artifact@v4
+        with:
+          name: PGlove-Windows-x64-${{ needs.resolve-version.outputs.version }}
+          path: artifacts/windows
+      - name: Download Linux build
+        uses: actions/download-artifact@v4
+        with:
+          name: PGlove-Linux-x64-${{ needs.resolve-version.outputs.version }}
+          path: artifacts/linux
+      - name: Download macOS build
+        uses: actions/download-artifact@v4
+        with:
+          name: PGlove-macOS-x64-${{ needs.resolve-version.outputs.version }}
+          path: artifacts/macos
+      - name: Create version tag for manual releases
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/github-script@v7
+        env:
+          RELEASE_TAG: v${{ needs.resolve-version.outputs.version }}
+        with:
+          script: |
+            const tag = process.env.RELEASE_TAG;
+            try {
+              const existing = await github.rest.git.getRef({ owner: context.repo.owner, repo: context.repo.repo, ref: `tags/${tag}` });
+              if (existing.data.object.sha !== context.sha) {
+                core.setFailed(`Tag ${tag} already exists on a different commit; refusing to overwrite it.`);
+              }
+              return;
+            } catch (error) {
+              if (error.status !== 404) throw error;
+            }
+            await github.rest.git.createRef({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              ref: `refs/tags/${tag}`,
+              sha: context.sha
+            });
+      - name: Publish release and attach desktop packages
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.resolve-version.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: PGlove v${{ needs.resolve-version.outputs.version }}
+          body: |
+            PGlove v${{ needs.resolve-version.outputs.version }} desktop build.
+
+            **Release scope:** this package is the current native CEF desktop engine milestone. The product toolbar/UI and complete browser workflows are still being integrated; see each package's BUILD-INFO where provided. This release should not be interpreted as feature-complete browser parity.
+          generate_release_notes: true
+          prerelease: true
+          files: |
+            artifacts/windows/*
+            artifacts/linux/*
+            artifacts/macos/*
