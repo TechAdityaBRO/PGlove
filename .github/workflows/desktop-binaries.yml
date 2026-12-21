@@ -190,8 +190,10 @@ jobs:
           script: |
             const tag = process.env.RELEASE_TAG;
             try {
-              await github.rest.git.getRef({ owner: context.repo.owner, repo: context.repo.repo, ref: `tags/${tag}` });
-              core.setFailed(`Tag ${tag} already exists; refusing to overwrite it.`);
+              const existing = await github.rest.git.getRef({ owner: context.repo.owner, repo: context.repo.repo, ref: `tags/${tag}` });
+              if (existing.data.object.sha !== context.sha) {
+                core.setFailed(`Tag ${tag} already exists on a different commit; refusing to overwrite it.`);
+              }
               return;
             } catch (error) {
               if (error.status !== 404) throw error;
