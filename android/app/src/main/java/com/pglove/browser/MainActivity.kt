@@ -53,7 +53,7 @@ class MainActivity : Activity() {
         val restoredUrls = savedInstanceState?.getStringArrayList("tab_urls")
         if (!restoredUrls.isNullOrEmpty()) {
             restoredUrls.forEachIndexed { index, url ->
-                createTab(url, switchTo = index == (savedInstanceState.getInt("active_tab", 0)))
+                createTab(url, switchTo = index == ((savedInstanceState?.getInt("active_tab", 0) ?: 0)))
             }
             if (activeTab == null) selectTab(tabs.first().id)
         } else {
