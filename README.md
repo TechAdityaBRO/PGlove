@@ -3,12 +3,12 @@
 **A browser with a new generation.**  
 Made in India 🇮🇳 for the world.
 
-[Website](https://pglove.jo3.org/) · [Downloads](https://github.com/TechAdityaBRO/PGlove/releases) · [Issues](https://github.com/TechAdityaBRO/PGlove/issues) · [Codeberg mirror](https://codeberg.org/TechAditya/PGlove/)
+[Website](https://pglove.jo3.org/) · [Release centre](https://pglove.jo3.org/releases.html) · [Downloads](https://github.com/TechAdityaBRO/PGlove/releases) · [Issues](https://github.com/TechAdityaBRO/PGlove/issues) · [Codeberg mirror](https://codeberg.org/TechAditya/PGlove/)
 
 ![Latest release](https://img.shields.io/github/v/release/TechAdityaBRO/PGlove?sort=date&display_name=tag)
 ![License](https://img.shields.io/github/license/TechAdityaBRO/PGlove)
 ![Stars](https://img.shields.io/github/stars/TechAdityaBRO/PGlove)
-![Last commit](https://img.shields.io/github/last-commit/TechAdityaBRO/PGlove)
+![Last commit](https://img.shields.io/github/last-commit/TechAdityaBRO/PGlove)\n![Browser checks](https://github.com/TechAdityaBRO/PGlove/actions/workflows/browser-checks.yml/badge.svg)\n![Desktop builds](https://github.com/TechAdityaBRO/PGlove/actions/workflows/desktop-binaries.yml/badge.svg)
 
 ---
 
