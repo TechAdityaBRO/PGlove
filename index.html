@@ -985,6 +985,7 @@ body{
 
 </style>
   <link rel="stylesheet" href="/assets/site-refresh.css?v=20261222-redesign">
+  <link rel="stylesheet" href="/assets/site-experience.css?v=20261222-editorial">
 </head>
 <body>
 
@@ -1005,150 +1006,60 @@ body{
 <div class="bg-glow" aria-hidden="true"></div>
 <div class="spot" id="spot" aria-hidden="true"></div>
 
-<nav class="nav">
-  <a href="/" class="nav-brand">
-    <img src="/logo.gif" alt="" width="34" height="34" class="brand-mark" onerror="this.src='/logo.png'">
-    <span>PGlove</span>
-  </a>
+<nav class="nav pg-nav" aria-label="Main navigation">
+  <a href="/" class="nav-brand"><img src="/logo.gif" alt="" width="36" height="36" class="brand-mark" onerror="this.src='/logo.png'"><span>PGlove<span class="pg-brand-dot">.</span></span></a>
   <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false"><i class="fas fa-bars"></i></button>
   <div class="nav-links" id="navLinks">
-    <a href="#home" class="nav-top active"><span class="tr">Home<span class="hi">होम</span></span></a>
-    <a href="#download" class="nav-top"><span class="tr">Download<span class="hi">डाउनलोड</span></span></a>
-    <a href="/releases.html" class="nav-top"><span class="tr">All Releases<span class="hi">सभी रिलीज़</span></span></a>
-    <a href="/performance.html" class="nav-top"><span class="tr">Performance<span class="hi">प्रदर्शन</span></span></a>
-
-    <a href="#code-work" class="nav-top"><span class="tr">Code work<span class="hi">कोड कार्य</span></span></a>
-    <div class="nav-dd" data-dd>
-      <button type="button" class="nav-top" aria-expanded="false" aria-controls="ddExplore">
-        <span class="tr">Explore<span class="hi">खोजें</span></span><i class="nav-chev fas fa-chevron-down" aria-hidden="true"></i>
-      </button>
-      <div class="nav-dd-panel" id="ddExplore">
-        <a href="#extensions" class="nav-dd-link">
-          <span class="nav-dd-ico" aria-hidden="true"><i class="fas fa-palette"></i></span>
-          <span class="nav-dd-txt"><b><span class="tr">Extensions<span class="hi">एक्सटेंशन</span></span></b><span><span class="tr">Pokemon, Minecraft, GTA 6, Vice City<span class="hi">पोकेमॉन, Minecraft, GTA 6, Vice City</span></span></span></span>
-        </a>
-        <a href="#features" class="nav-dd-link">
-          <span class="nav-dd-ico" aria-hidden="true"><i class="fas fa-bolt"></i></span>
-          <span class="nav-dd-txt"><b><span class="tr">Features<span class="hi">विशेषताएँ</span></span></b><span><span class="tr">What makes PGlove different<span class="hi">पीग्लव अलग कैसे है</span></span></span></span>
-        </a>
-        <a href="#nexa" class="nav-dd-link">
-          <span class="nav-dd-ico" aria-hidden="true"><i class="fas fa-magnifying-glass"></i></span>
-          <span class="nav-dd-txt"><b><span class="tr">Nexa Search<span class="hi">नेक्सा सर्च</span></span></b><span><span class="tr">Search the web. Find the signal.<span class="hi">वेब खोजें। संकेत खोजें।</span></span></span></span>
-        </a>
-        <a href="#roadmap" class="nav-dd-link">
-          <span class="nav-dd-ico" aria-hidden="true"><i class="fas fa-road"></i></span>
-          <span class="nav-dd-txt"><b><span class="tr">Roadmap<span class="hi">रोडमैप</span></span></b><span><span class="tr">Every release, and what happened to it<span class="hi">हर रिलीज़, और उसका क्या हुआ</span></span></span></span>
-        </a>
-        <a href="#credits" class="nav-dd-link">
-          <span class="nav-dd-ico" aria-hidden="true"><i class="fas fa-star"></i></span>
-          <span class="nav-dd-txt"><b><span class="tr">Credits<span class="hi">श्रेय</span></span></b><span><span class="tr">The people behind PGlove<span class="hi">पीग्लव के पीछे के लोग</span></span></span></span>
-        </a>
-        <a href="/support.html" class="nav-dd-link">
-          <span class="nav-dd-ico" aria-hidden="true"><i class="fas fa-circle-question"></i></span>
-          <span class="nav-dd-txt"><b><span class="tr">Support<span class="hi">सहायता</span></span></b><span><span class="tr">FAQ, system requirements, bug reports<span class="hi">FAQ, सिस्टम आवश्यकताएँ, बग रिपोर्ट</span></span></span></span>
-        </a>
-        <a href="#donate" class="nav-dd-link">
-          <span class="nav-dd-ico" aria-hidden="true"><i class="fas fa-heart"></i></span>
-          <span class="nav-dd-txt"><b><span class="tr">Fund a release<span class="hi">रिलीज़ फंड करें</span></span></b><span><span class="tr">What your donation would unlock<span class="hi">आपका दान क्या खोलेगा</span></span></span></span>
-        </a>
-      </div>
-    </div>
-
-    <div class="nav-dd wide" data-dd>
-      <button type="button" class="nav-top" aria-expanded="false" aria-controls="ddEco">
-        <span class="tr">Ecosystem<span class="hi">पारिस्थितिकी तंत्र</span></span><i class="nav-chev fas fa-chevron-down" aria-hidden="true"></i>
-      </button>
-      <div class="nav-dd-panel" id="ddEco">
-        <a href="#ecosystem" class="nav-dd-link">
-          <span class="nav-dd-ico" aria-hidden="true"><i class="fas fa-layer-group"></i></span>
-          <span class="nav-dd-txt"><b><span class="tr">Overview<span class="hi">अवलोकन</span></span></b><span><span class="tr">BRO GANG and D1M Studios<span class="hi">ब्रो गैंग और D1M स्टूडियोज़</span></span></span></span>
-        </a>
-        <a href="https://brogang.techaditya.workers.dev" target="_blank" rel="noopener" class="nav-dd-link">
-          <span class="nav-dd-ico" aria-hidden="true"><i class="fas fa-bolt"></i></span>
-          <span class="nav-dd-txt"><b>BRO GANG AI</b><span>Cloudflare Workers AI assistant</span></span>
-        </a>
-        <a href="https://brogang.techaditya.workers.dev" target="_blank" rel="noopener" class="nav-dd-link">
-          <span class="nav-dd-ico" aria-hidden="true"><i class="fas fa-users"></i></span>
-          <span class="nav-dd-txt"><b>BRO GANG</b><span>Community founded in 2022</span></span>
-        </a>
-        <a href="https://brogangaicli.pages.dev/" target="_blank" rel="noopener" class="nav-dd-link">
-          <span class="nav-dd-ico" aria-hidden="true"><i class="fas fa-terminal"></i></span>
-          <span class="nav-dd-txt"><b>Bro Gang AI CLI</b><span>Open source AI coding agent</span></span>
-        </a>
-        <a href="https://progroupai.created.app/" target="_blank" rel="noopener" class="nav-dd-link">
-          <span class="nav-dd-ico" aria-hidden="true"><i class="fas fa-wand-magic-sparkles"></i></span>
-          <span class="nav-dd-txt"><b>Pro AI</b><span>AI assistant for everyone</span></span>
-        </a>
-        <a href="https://nexasearch.pages.dev/" target="_blank" rel="noopener" class="nav-dd-link">
-          <span class="nav-dd-ico" aria-hidden="true"><i class="fas fa-magnifying-glass"></i></span>
-          <span class="nav-dd-txt"><b>Nexa Search</b><span>Search the web, find the signal</span></span>
-        </a>
-        <a href="/v1.0.4/" class="nav-dd-link">
-          <span class="nav-dd-ico" aria-hidden="true"><i class="fas fa-box-archive"></i></span>
-          <span class="nav-dd-txt"><b><span class="tr">PGlove Extensions<span class="hi">पीग्लव एक्सटेंशन</span></span></b><span><span class="tr">Theme archive<span class="hi">थीम आर्काइव</span></span></span></span>
-        </a>
-      </div>
-    </div>
-
-    <div class="nav-dd" data-dd>
-      <button type="button" class="nav-top" aria-expanded="false" aria-controls="ddCommunity">
-        <span class="tr">Community<span class="hi">समुदाय</span></span><i class="nav-chev fas fa-chevron-down" aria-hidden="true"></i>
-      </button>
-      <div class="nav-dd-panel" id="ddCommunity">
-        <a href="#community" class="nav-dd-link">
-          <span class="nav-dd-ico" aria-hidden="true"><i class="fas fa-comments"></i></span>
-          <span class="nav-dd-txt"><b><span class="tr">Join Room<span class="hi">कमरा जोड़ें</span></span></b><span><span class="tr">Pick your room<span class="hi">अपना कमरा चुनें</span></span></span></span>
-        </a>
-        <a href="https://proton.me" target="_blank" rel="noopener" class="nav-dd-link">
-          <span class="nav-dd-ico" aria-hidden="true"><i class="fas fa-video"></i></span>
-          <span class="nav-dd-txt"><b>Proton Meet</b><span>Encrypted live dev sessions</span></span>
-        </a>
-        <a href="https://join.slack.com/t/pglovebrowser/shared_invite/zt-4b78o71fo-LvyQ3u8uNQJjGd7M0Hoqqw" target="_blank" rel="noopener" class="nav-dd-link">
-          <span class="nav-dd-ico" aria-hidden="true"><i class="fab fa-slack"></i></span>
-          <span class="nav-dd-txt"><b>Slack</b><span>Async bugs and feature requests</span></span>
-        </a>
-        <a href="https://matrix.to/#/#pglove:matrix.org" target="_blank" rel="noopener" class="nav-dd-link">
-          <span class="nav-dd-ico" aria-hidden="true"><i class="fas fa-hashtag"></i></span>
-          <span class="nav-dd-txt"><b>Matrix</b><span>Decentralised encrypted chat</span></span>
-        </a>
-        <a href="https://progroupco.itch.io/pglove" target="_blank" rel="noopener" class="nav-dd-link">
-          <span class="nav-dd-ico" aria-hidden="true"><i class="fas fa-gamepad"></i></span>
-          <span class="nav-dd-txt"><b>itch.io</b><span>ProGroupco developer page</span></span>
-        </a>
-      </div>
-    </div>
-
-    <a href="https://github.com/TechAdityaBRO/PGlove" class="nav-cta" target="_blank" rel="noopener"><i class="fab fa-github"></i> <span class="tr">GitHub<span class="hi">गिटहब</span></span></a>
+    <a href="#experience" class="nav-top">The project</a>
+    <a href="#features" class="nav-top">Features</a>
+    <a href="#code-work" class="nav-top">Code work</a>
+    <a href="/releases.html" class="nav-top">Releases</a>
+    <a href="/performance.html" class="nav-top">Performance</a>
+    <a href="#download" class="nav-cta"><i class="fas fa-arrow-down"></i> Get PGlove</a>
   </div>
 </nav>
 
 <!-- ============ 1. HERO ============ -->
-<section class="panel tall" id="home">
-  <div class="panel-inner center">
-    <div class="hero-badge"><span class="dot"></span> <span class="tr">PGlove 2.0 · Desktop + Android · Made in India 🇮🇳<span class="hi">स्थिर v1.0.3 · भारत में निर्मित 🇮🇳</span></span></div>
-    <h1 class="hero-title">PGlove<br><span class="tr">A Browser With A New Generation<span class="hi">एक नई पीढ़ी का ब्राउज़र</span></span></h1>
-    <p class="hero-tagline grad"><span class="tr">Search the web. Find the signal.<span class="hi">वेब खोजें। संकेत खोजें।</span></span></p>
-    <p class="hero-sub">
-      <span class="tr">
-        The experimental browser by <strong>Aditya Kumar Sethi &amp; Team</strong>
-        (BRO GANG &amp; D1M Studios). Built for developers, gamers, and the fearless —
-        on hardware nobody expected.
-      <span class="hi hi-long">
-        आदित्य कुमार सेठी और टीम (ब्रो गैंग और D1M स्टूडियोज़) द्वारा बनाया गया प्रयोगात्मक ब्राउज़र।
-        डेवलपरों, गेमर्स और बहादुरों के लिए — उस हार्डवेयर पर जिसकी किसी ने उम्मीद नहीं की थी।
-      </span></span>
-    </p>
-    <div class="hero-cta">
-      <a href="#download" class="btn btn-primary"><i class="fas fa-download"></i> <span class="tr">Get PGlove<span class="hi">पीग्लव प्राप्त करें</span></span></a>
-      <a href="https://github.com/TechAdityaBRO/PGlove" class="btn btn-outline" target="_blank" rel="noopener"><i class="fab fa-github"></i> <span class="tr">View on GitHub<span class="hi">GitHub पर देखें</span></span></a>
-      <a href="https://codeberg.org/TechAditya/PGlove/" class="btn btn-outline" target="_blank" rel="noopener"><i class="fas fa-code-branch"></i> <span class="tr">View on Codeberg<span class="hi">Codeberg पर देखें</span></span></a>
+<section class="panel tall pg-hero" id="home">
+  <div class="pg-hero-noise" aria-hidden="true"></div>
+  <div class="panel-inner pg-hero-layout">
+    <div class="pg-hero-copy">
+      <div class="pg-eyebrow"><span class="pg-live-dot"></span> OPEN-SOURCE BROWSER PROJECT <span class="pg-eyebrow-sep">/</span> MADE IN INDIA</div>
+      <h1 class="pg-display">The web,<br><em>reimagined.</em></h1>
+      <p class="pg-hero-lede">Meet PGlove — an independent browser project built by Aditya Kumar Sethi &amp; team. A new chapter is taking shape across desktop and Android.</p>
+      <div class="hero-cta pg-hero-actions">
+        <a href="#download" class="btn btn-primary"><i class="fas fa-download"></i> Explore downloads</a>
+        <a href="https://github.com/TechAdityaBRO/PGlove" class="btn btn-outline" target="_blank" rel="noopener"><i class="fab fa-github"></i> Explore the source</a>
+      </div>
+      <div class="pg-hero-meta"><span>DESKTOP + ANDROID</span><span>OPEN SOURCE</span><span>BUILT IN PUBLIC</span></div>
     </div>
-    <div class="hero-stats">
-      <div class="stat"><div class="stat-num">v1.0.3</div><div class="stat-label"><span class="tr">Stable<span class="hi">स्थिर</span></span></div></div>
-      <div class="stat"><div class="stat-num">8</div><div class="stat-label"><span class="tr">Extensions<span class="hi">एक्सटेंशन</span></span></div></div>
-      <div class="stat"><div class="stat-num">4 GB</div><div class="stat-label"><span class="tr">RAM to build<span class="hi">बनाने के लिए रैम</span></span></div></div>
-      <div class="stat"><div class="stat-num">0 ₹</div><div class="stat-label"><span class="tr">Forever<span class="hi">हमेशा</span></span></div></div>
+    <div class="pg-hero-art" aria-label="Illustrative PGlove browser interface concept">
+      <div class="pg-orbit pg-orbit-a"></div><div class="pg-orbit pg-orbit-b"></div>
+      <div class="pg-browser-window">
+        <div class="pg-window-top"><span class="pg-window-lights"><i></i><i></i><i></i></span><span class="pg-window-label">PGLOVE / EXPLORER</span><span class="pg-window-menu">•••</span></div>
+        <div class="pg-window-tabs"><span class="pg-tab-active"><b>◈</b> New tab</span><span>Project notes</span><span class="pg-tab-plus">+</span></div>
+        <div class="pg-address"><i class="fas fa-shield-halved"></i><span>Search or enter an address</span><span>⌘ K</span></div>
+        <div class="pg-window-content"><div class="pg-window-kicker">A NEW WAY FORWARD</div><div class="pg-window-title">Find your<br><strong>next signal.</strong></div><div class="pg-window-lines"><i></i><i></i></div><div class="pg-window-pills"><span>Explore</span><span>Build</span><span>Discover</span></div></div>
+        <div class="pg-window-foot"><span>PG / PROJECT PREVIEW</span><span>INTERFACE CONCEPT</span></div>
+      </div>
+      <div class="pg-float-chip pg-chip-top"><span>01</span> DESKTOP TRACK</div>
+      <div class="pg-float-chip pg-chip-bottom"><span>02</span> ANDROID TRACK</div>
+      <div class="pg-art-caption">A project in motion <span>↗</span></div>
     </div>
+  </div>
+  <div class="pg-hero-bottom"><span>SCROLL TO EXPLORE</span><span class="pg-scroll-line"></span><span>01 — 06</span></div>
+</section>
+
+<!-- ============ PROJECT SHOWCASE ============ -->
+<section class="panel pg-experience" id="experience">
+  <div class="panel-inner">
+    <div class="pg-section-intro"><span class="pg-index">01 / THE PROJECT</span><h2>Not just another<br><em>browser idea.</em></h2><p>PGlove is being built in the open: experiments, architecture, releases and the work still ahead. Explore the project as it is — not as a list of promises.</p></div>
+    <div class="pg-experience-grid">
+      <a class="pg-experience-card pg-exp-main" href="#code-work"><span class="pg-exp-number">A / ENGINEERING</span><div class="pg-exp-symbol">⌘</div><h3>Built in the open.</h3><p>Follow architecture decisions, development notes and merged work — with a clear line between plans and shipped functionality.</p><span class="pg-exp-link">See the work <b>↗</b></span></a>
+      <a class="pg-experience-card pg-exp-release" href="/releases.html"><span class="pg-exp-number">B / RELEASES</span><div class="pg-exp-symbol">↗</div><h3>Every build has a story.</h3><p>Explore release channels, platform packages and the current stability track.</p><span class="pg-exp-link">Explore releases <b>↗</b></span></a>
+      <a class="pg-experience-card pg-exp-lab" href="/performance.html"><span class="pg-exp-number">C / PERFORMANCE</span><div class="pg-exp-symbol">◌</div><h3>Measure. Then improve.</h3><p>See the benchmark methodology and planned optimization work. Scores will appear when repeatable measurements exist.</p><span class="pg-exp-link">Visit Performance Lab <b>↗</b></span></a>
+    </div>
+    <p class="pg-preview-note"><i class="fas fa-circle-info"></i> The browser window above is an illustrative design concept, not a screenshot of a completed PGlove desktop interface.</p>
   </div>
 </section>
 
