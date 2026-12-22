@@ -1017,6 +1017,7 @@ body{
     <a href="/releases.html" class="nav-top"><span class="tr">All Releases<span class="hi">सभी रिलीज़</span></span></a>
     <a href="/performance.html" class="nav-top"><span class="tr">Performance<span class="hi">प्रदर्शन</span></span></a>
 
+    <a href="#code-work" class="nav-top"><span class="tr">Code work<span class="hi">कोड कार्य</span></span></a>
     <div class="nav-dd" data-dd>
       <button type="button" class="nav-top" aria-expanded="false" aria-controls="ddExplore">
         <span class="tr">Explore<span class="hi">खोजें</span></span><i class="nav-chev fas fa-chevron-down" aria-hidden="true"></i>
@@ -1409,6 +1410,41 @@ body{
       <div class="card reveal"><span class="card-icon">🪟</span><h3>Windows 11 focus</h3><p><span class="tr">Release-mode x64 builds and standard Chromium GPU/sandbox defaults. Windows 11 compatibility and Edge-comparable performance still require real-device testing and repeatable benchmarks.<span class="hi hi-long">Release-mode x64 build और Chromium GPU/sandbox defaults। Windows 11 compatibility और Edge जैसी performance के लिए वास्तविक डिवाइस टेस्ट और benchmark अभी बाकी हैं।</span></span></p></div>
       <div class="card reveal"><span class="card-icon">📦</span><h3>Installer pipeline</h3><p><span class="tr">The release workflow is designed to publish a Windows installer, Linux archive, macOS app bundle, Android APK and SHA-256 checksums. Check GitHub Releases for the actual published assets; a CI run or tag alone is not a download.<span class="hi hi-long">Workflow portable ZIP, NSIS setup executable और SHA-256 checksum को CI artifact के रूप में बनाएगा। यह अपने आप public release प्रकाशित नहीं करता।</span></span></p></div>
       <div class="card reveal"><span class="card-icon">🎨</span><h3>Custom UI integration</h3><p><span class="tr">The custom desktop toolbar and tab UI still need to be connected to the CEF host, and browser workflows need end-to-end validation before the desktop app can be described as complete.<span class="hi hi-long">पूरा browser बनने से पहले PGlove toolbar, tabs और validated native bridge को जोड़ना बाकी है।</span></span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CODE WORK & RELEASE TRACKER ============ -->
+<section class="panel code-work-section" id="code-work">
+  <div class="panel-inner">
+    <div class="panel-head">
+      <span class="panel-tag"><i class="fas fa-code-branch"></i> BUILT IN THE OPEN</span>
+      <h2 class="panel-title">The work behind the browser.</h2>
+      <p class="panel-sub">A live-facing snapshot of recent engineering work, architecture decisions and release direction. Merged documentation is not the same as shipped browser functionality.</p>
+    </div>
+    <div class="work-grid">
+      <article class="work-card work-featured">
+        <div class="work-card-top"><span class="work-kicker">01 / PERFORMANCE</span><span class="work-status shipped">MERGED · PAGE</span></div>
+        <h3>Performance Lab</h3>
+        <p>A dedicated place for Speedometer 3.1, JetStream and MotionMark testing, with methodology and an optimization roadmap. PGlove scores remain unmeasured until repeatable runs are recorded.</p>
+        <div class="work-links"><a href="/performance.html">Open Performance Lab <i class="fas fa-arrow-up-right-from-square"></i></a><a href="https://github.com/TechAdityaBRO/PGlove/pull/41" target="_blank" rel="noopener">PR #41</a></div>
+      </article>
+      <article class="work-card">
+        <div class="work-card-top"><span class="work-kicker">02 / ENGINE + PRIVACY</span><span class="work-status planned">MERGED · PLAN</span></div>
+        <h3>Thorium + Brave-inspired + Tor</h3>
+        <p>Architecture for a compatible Chromium performance path, PGlove-owned privacy protections and a dedicated Tor-only mode. No engine swap or Tor routing is claimed as implemented.</p>
+        <div class="work-links"><a href="https://github.com/TechAdityaBRO/PGlove/blob/main/browser/UNIFIED_ENGINE_PRIVACY_TOR_PLAN.md" target="_blank" rel="noopener">Read architecture <i class="fas fa-arrow-up-right-from-square"></i></a><a href="https://github.com/TechAdityaBRO/PGlove/pull/42" target="_blank" rel="noopener">PR #42</a></div>
+      </article>
+      <article class="work-card">
+        <div class="work-card-top"><span class="work-kicker">03 / RELEASE QUALITY</span><span class="work-status planned">MERGED · CHECKLIST</span></div>
+        <h3>First 2.x stable release</h3>
+        <p>Release gates for desktop UI, Android validation, privacy and Tor security, performance evidence, clean-machine installs and package integrity. v2.1.0 is a target, not a published stable release.</p>
+        <div class="work-links"><a href="https://github.com/TechAdityaBRO/PGlove/blob/main/browser/RELEASE_V2.1.0_STABILITY_GATES.md" target="_blank" rel="noopener">View release gates <i class="fas fa-arrow-up-right-from-square"></i></a><a href="https://github.com/TechAdityaBRO/PGlove/pull/43" target="_blank" rel="noopener">PR #43</a></div>
+      </article>
+    </div>
+    <div class="release-strip">
+      <div><span class="work-kicker">RELEASE STATUS</span><h3>Stable means tested. Not just tagged.</h3><p>v1.0.3 is the last stable release. v2.0.3 is published as a prerelease. The first stable 2.x release is planned for v2.1.0 after its acceptance gates pass.</p></div>
+      <div class="release-actions"><a class="btn btn-primary" href="/releases.html"><i class="fas fa-box-open"></i> Release centre</a><a class="btn btn-outline" href="https://github.com/TechAdityaBRO/PGlove/releases" target="_blank" rel="noopener">GitHub releases <i class="fas fa-arrow-up-right-from-square"></i></a></div>
     </div>
   </div>
 </section>
