@@ -17,6 +17,14 @@
     <priority>1.0</priority>
   </url>
 
+  <!-- PERFORMANCE LAB -->
+  <url>
+    <loc>https://pglove.jo3.org/performance.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
   <!-- FEATURES -->
   <url>
     <loc>https://pglove.jo3.org/features.html</loc>
