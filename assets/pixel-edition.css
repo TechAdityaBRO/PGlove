@@ -1,0 +1,131 @@
+/* PGlove Pixel Edition — original PGlove identity, retro pixel-art treatment. */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
+:root{
+  --pixel-ink:#080b18;
+  --pixel-panel:#10182a;
+  --pixel-panel-2:#17233a;
+  --pixel-line:#344766;
+  --pixel-lime:#b6f36b;
+  --pixel-violet:#a98cff;
+  --pixel-cyan:#70e6ed;
+  --r-surface:0px;
+  --r-inset:0px;
+}
+html{scroll-behavior:smooth}
+body{
+  background-color:var(--pixel-ink);
+  background-image:
+    linear-gradient(rgba(112,230,237,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(112,230,237,.045) 1px,transparent 1px),
+    linear-gradient(180deg,rgba(17,26,46,.45),rgba(8,11,24,.94));
+  background-size:16px 16px,16px 16px,100% 100%;
+  image-rendering:pixelated;
+}
+.bg-grid,.bg-glow{opacity:.28}
+.nav,.nav.scrolled{
+  border:2px solid var(--pixel-line);
+  border-left:0;border-right:0;
+  border-radius:0;
+  box-shadow:0 5px 0 rgba(0,0,0,.35);
+}
+.nav-brand,.nav-brand span,.pg-brand-dot{
+  font-family:'Press Start 2P',monospace!important;
+  font-size:clamp(.68rem,1.3vw,.9rem)!important;
+  letter-spacing:-.06em;
+  -webkit-text-fill-color:initial;
+  color:var(--pixel-lime);
+  background:none;
+}
+.brand-mark{border-radius:0;image-rendering:pixelated;filter:drop-shadow(3px 3px 0 #000)}
+.nav-top,.nav-links>a{border-radius:0!important;font-family:'VT323',monospace;font-size:1.35rem;letter-spacing:.03em}
+.nav-top:hover,.nav-links>a:hover{background:var(--pixel-panel-2);color:var(--pixel-lime)}
+.nav-cta,.btn,.hero-cta a,.subscribe-go{
+  border-radius:0!important;
+  border:2px solid var(--pixel-lime)!important;
+  background:var(--pixel-lime)!important;
+  color:#101522!important;
+  box-shadow:4px 4px 0 #526d32!important;
+  font-family:'VT323',monospace!important;
+  font-size:1.35rem!important;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  transition:transform .12s steps(2),box-shadow .12s steps(2),filter .12s steps(2)!important;
+}
+.nav-cta:hover,.btn:hover,.hero-cta a:hover,.subscribe-go:hover{
+  transform:translate(3px,3px)!important;
+  box-shadow:1px 1px 0 #526d32!important;
+  filter:brightness(1.06);
+}
+.panel-tag,.panel-title,.hero-title,h1,h2,h3{
+  text-shadow:3px 3px 0 rgba(0,0,0,.55);
+}
+.panel-tag{
+  border:2px solid var(--pixel-violet);
+  border-radius:0;
+  background:#211a3c;
+  color:var(--pixel-cyan);
+  font-family:'VT323',monospace;
+  font-size:1.2rem;
+  letter-spacing:.08em;
+}
+.panel-title,.hero-title{
+  font-family:'Press Start 2P',monospace!important;
+  font-size:clamp(1.15rem,3.2vw,2.35rem)!important;
+  line-height:1.65!important;
+  letter-spacing:-.055em;
+}
+.hero-title{max-width:17ch}
+.panel-sub,.hero-sub,.card p,.card li{
+  font-family:'VT323',monospace;
+  font-size:1.35rem;
+  line-height:1.28;
+}
+.card,.feature-card,.download-card,.nav-dd-panel,.stat-card,.showcase-card{
+  border:2px solid var(--pixel-line)!important;
+  border-radius:0!important;
+  background:linear-gradient(135deg,var(--pixel-panel-2),var(--pixel-panel))!important;
+  box-shadow:5px 5px 0 rgba(0,0,0,.45)!important;
+}
+.card:hover,.feature-card:hover,.download-card:hover,.showcase-card:hover{
+  border-color:var(--pixel-lime)!important;
+  box-shadow:5px 5px 0 rgba(182,243,107,.22)!important;
+}
+.nav-dd-panel{backdrop-filter:none!important}
+.nav-dd-link,.nav-dd-ico{border-radius:0!important}
+.nav-dd-ico{border:2px solid var(--pixel-violet);background:#211a3c}
+.panel-inner,.hero-inner{position:relative}
+.panel-inner:before{
+  content:'PGLV // WORLD BUILD';
+  display:block;
+  width:max-content;
+  max-width:100%;
+  margin:0 0 1.2rem;
+  padding:.25rem .5rem;
+  color:var(--pixel-lime);
+  background:#17233a;
+  border-left:4px solid var(--pixel-lime);
+  font:1rem 'VT323',monospace;
+  letter-spacing:.12em;
+}
+.panel-inner:has(.panel-head):before{display:none}
+.commit-badge,.panel-tag,.nav-dd-panel,.pglove-slider-controls button{
+  border-radius:0!important;
+}
+.pglove-slider-controls button{
+  border:2px solid var(--pixel-cyan)!important;
+  background:var(--pixel-panel)!important;
+  color:var(--pixel-cyan)!important;
+  box-shadow:3px 3px 0 #000;
+}
+a:focus-visible,button:focus-visible{outline:3px dashed var(--pixel-lime)!important;outline-offset:4px!important}
+::selection{background:var(--pixel-lime);color:#101522}
+@media(max-width:900px){
+  .nav,.nav.scrolled{padding:.75rem 1rem}
+  .nav-links{border:2px solid var(--pixel-line);border-radius:0;background:var(--pixel-ink)}
+  .nav-links>a,.nav-top{font-size:1.35rem}
+  .panel-title,.hero-title{font-size:clamp(1rem,6vw,1.55rem)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
