@@ -16,6 +16,14 @@ on:
         required: false
         default: ""
         type: string
+    channel:
+      description: "Release channel (stable is blocked until every v2.1.0 gate passes)"
+      required: true
+      default: prerelease
+      type: choice
+      options:
+        - prerelease
+        - stable
 
 permissions:
   actions: write
@@ -42,6 +50,7 @@ jobs:
         shell: bash
         env:
           REQUESTED_TAG: ${{ inputs.tag }}
+          RELEASE_CHANNEL: ${{ inputs.channel || 'prerelease' }}
           GH_TOKEN: ${{ github.token }}
         run: |
           git fetch --force --tags origin
@@ -73,10 +82,29 @@ jobs:
             echo "Release tag ${TAG} already exists at ${remote_tag}; refusing to overwrite it." >&2
             exit 1
           fi
+          if [[ "${RELEASE_CHANNEL}" == "stable" ]]; then
+            if [[ "${TAG}" != "v2.1.0" ]]; then
+              echo "The first stable 2.x release is gated to v2.1.0; got ${TAG}." >&2
+              exit 1
+            fi
+            checklist="browser/RELEASE_V2.1.0_STABILITY_GATES.md"
+            if grep -Eq '^- \\[ \\]' "${checklist}"; then
+              echo "Stable release blocked: unchecked acceptance gates remain in ${checklist}." >&2
+              exit 1
+            fi
+            if grep -Fq 'Release owner sign-off:** pending' "${checklist}"; then
+              echo "Stable release blocked: release owner sign-off is pending." >&2
+              exit 1
+            fi
+          elif [[ "${RELEASE_CHANNEL}" != "prerelease" ]]; then
+            echo "Unknown release channel: ${RELEASE_CHANNEL}" >&2
+            exit 1
+          fi
           git tag "${TAG}" "${GITHUB_SHA}"
           git push origin "${TAG}"
           echo "tag=${TAG}" >> "${GITHUB_OUTPUT}"
           echo "version=${version}" >> "${GITHUB_OUTPUT}"
+          echo "channel=${RELEASE_CHANNEL}" >> "${GITHUB_OUTPUT}"
 
       - name: Dispatch desktop builds for the release tag
         env:
@@ -211,14 +239,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.release.outputs.tag }}
+          RELEASE_CHANNEL: ${{ steps.release.outputs.channel }}
         shell: bash
         run: |
           if gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
             gh release upload "${TAG}" release-assets/* --repo "${GITHUB_REPOSITORY}" --clobber
           else
+            release_args=()
+            if [[ "${RELEASE_CHANNEL}" == "prerelease" ]]; then
+              release_args+=(--prerelease)
+            fi
             gh release create "${TAG}" release-assets/* \
               --repo "${GITHUB_REPOSITORY}" \
               --verify-tag \
               --title "PGlove ${TAG}" \
-              --generate-notes
+              --generate-notes \
+              "${release_args[@]}"
           fi
