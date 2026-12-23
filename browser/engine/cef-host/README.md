@@ -53,14 +53,17 @@ distribution. Do not apply setuid permissions to arbitrary files.
 - macOS uses a native Cocoa application entry point plus CEF helper app bundles.
 - All desktop targets share the same PGlove application and client handlers.
 - Chromium sandboxing remains enabled; do not switch it off to make a build pass.
+- The browser window uses CEF Alloy runtime style and native CEF Views controls.
+  Back, forward, reload, home, address entry and Go are handled by the native
+  browser process; page rendering remains in the embedded Chromium view.
 
 ## Current product limitations
 
-This is an engine integration milestone, not the finished PGlove browser UI.
-The existing browser UI prototype is not yet integrated into the native CEF
-host. Durable tabs, bookmarks, history, downloads, permissions UI, content
-filtering, automatic updates, code signing and release-grade install testing
-remain separate work.
+The native browser chrome is an initial desktop integration step, not a finished
+browser. The standalone HTML/CSS UI prototype is not yet connected to the CEF
+host. Tabs, bookmarks, history, downloads, permissions UI, content filtering,
+automatic updates, code signing and release-grade install testing remain
+separate work. The address field currently submits through its Go control.
 
 A successful CI compile proves that a native CEF binary was built; it does not
 prove full browser feature parity or production readiness. Every platform still
