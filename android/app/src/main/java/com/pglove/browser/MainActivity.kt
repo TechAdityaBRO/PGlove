@@ -26,7 +26,11 @@ import android.widget.ProgressBar
 import android.widget.TextView
 
 class MainActivity : Activity() {
-    private data class BrowserTab(val id: Int, val webView: WebView)
+    private data class BrowserTab(
+        val id: Int,
+        val webView: WebView,
+        var pendingUrl: String?
+    )
 
     private val tabs = mutableListOf<BrowserTab>()
     private var nextTabId = 1
@@ -185,7 +189,7 @@ class MainActivity : Activity() {
             }
         }
 
-        val tab = BrowserTab(nextTabId++, webView)
+        val tab = BrowserTab(nextTabId++, webView, initialUrl)
         tabs.add(tab)
         browserContainer.addView(webView, FrameLayout.LayoutParams(-1, -1))
 
@@ -237,7 +241,6 @@ class MainActivity : Activity() {
 
         refreshTabStrip()
         if (switchTo) selectTab(tab.id)
-        if (!initialUrl.isNullOrBlank()) webView.loadUrl(initialUrl)
     }
 
     private fun selectTab(id: Int) {
@@ -246,10 +249,17 @@ class MainActivity : Activity() {
         tabs.forEach { tab ->
             tab.webView.visibility = if (tab.id == id) View.VISIBLE else View.GONE
         }
-        address.setText(selected.webView.url ?: "")
+        address.setText(selected.webView.url ?: selected.pendingUrl ?: "")
         pageTitle.text = selected.webView.title?.take(64) ?: "New tab"
         progress.visibility = View.GONE
         refreshTabStrip()
+
+        // Restored background tabs stay idle until the user opens them. This
+        // avoids starting several page loads at once during app startup.
+        selected.pendingUrl?.let { url ->
+            selected.pendingUrl = null
+            selected.webView.loadUrl(url)
+        }
     }
 
     private fun closeActiveTab() {
@@ -363,7 +373,7 @@ class MainActivity : Activity() {
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putStringArrayList(
             "tab_urls",
-            ArrayList(tabs.map { it.webView.url ?: homeUrl })
+            ArrayList(tabs.map { it.webView.url ?: it.pendingUrl ?: homeUrl })
         )
         outState.putInt("active_tab", tabs.indexOfFirst { it.id == activeTabId }.coerceAtLeast(0))
         super.onSaveInstanceState(outState)
