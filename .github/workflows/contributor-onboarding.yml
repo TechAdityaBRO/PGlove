@@ -1,0 +1,104 @@
+name: PGlove contributor onboarding
+
+on:
+  pull_request_target:
+    types: [opened, reopened]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+jobs:
+  welcome:
+    if: github.event_name == 'pull_request_target'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Welcome contributor and request rule acceptance
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const body = [
+              `👋 Welcome @${pr.user.login} — thanks for contributing to **PGlove**!`,
+              '',
+              'Before review, please read:',
+              '- [Contribution guidelines](https://github.com/TechAdityaBRO/PGlove/blob/main/CONTRIBUTING.md)',
+              '- [PGlove Terms & Conditions](https://pglove.jo3.org/terms/)',
+              '- [Project licence](https://github.com/TechAdityaBRO/PGlove/blob/main/LICENSE)',
+              '',
+              'When you agree to follow these rules, reply to this PR with:',
+              '',
+              '`/accept-rules`',
+              '',
+              'The command must be sent by the PR author. The bot will add the **contributor:rules-accepted** label. This records acknowledgement only; it does not approve, merge, or guarantee acceptance of the PR.',
+              '',
+              'Track open contributions: https://pglove.jo3.org/contributors.html'
+            ].join('\n');
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: pr.number,
+              body
+            });
+
+  accept-rules:
+    if: github.event_name == 'issue_comment' && github.event.issue.pull_request
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify author command and record acknowledgement
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const issue = context.payload.issue;
+            const comment = context.payload.comment;
+            const command = comment.body.trim();
+            if (command.toLowerCase() !== '/accept-rules') {
+              core.info('Not the contributor acknowledgement command.');
+              return;
+            }
+
+            const { data: pr } = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: issue.number
+            });
+
+            if (comment.user.login !== pr.user.login) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body: 'Only the pull request author can acknowledge the contribution rules for this PR.'
+              });
+              return;
+            }
+
+            const label = 'contributor:rules-accepted';
+            try {
+              await github.rest.issues.createLabel({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                name: label,
+                color: '2ea44f',
+                description: 'PR author acknowledged PGlove contribution rules'
+              });
+            } catch (error) {
+              if (error.status !== 422) throw error;
+            }
+
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              labels: [label]
+            });
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              body: '✅ Rules acknowledged. Thanks! This is an acknowledgement only; maintainers still review the changes and decide whether to merge.'
+            });
