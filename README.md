@@ -41,7 +41,7 @@ The `v2.0.0` tag has been created and its release workflow is being run. The pub
 - End-to-end acceptance testing, accessibility checks and repeatable performance benchmarks.
 - Publisher signing and notarization for desktop installers. Unsigned packages can trigger operating-system warnings.
 
-**Performance note:** Windows 11 and low-resource hardware are design targets, not benchmark results. No claim of being faster than Chrome, Edge or Safari is made without repeatable tests.
+**Performance note:** Windows 11 and low-resource hardware are design targets, not benchmark results. No claim of being faster than Chrome, Edge or Safari is made without repeatable tests. PGlove's Speedometer 3.1 target and measurement procedure are documented in [browser/performance/SPEEDOMETER-3.1.md](browser/performance/SPEEDOMETER-3.1.md). The initial target is a median score of 42; it has not yet been measured or achieved.
 
 ## Download
 
