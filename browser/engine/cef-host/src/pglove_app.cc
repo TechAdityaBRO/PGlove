@@ -9,6 +9,8 @@
 #include "include/views/cef_box_layout.h"
 #include "include/views/cef_browser_view.h"
 #include "include/views/cef_button.h"
+#include "include/views/cef_button_delegate.h"
+#include "include/views/cef_label_button.h"
 #include "include/views/cef_panel.h"
 #include "include/views/cef_textfield.h"
 #include "include/views/cef_window.h"
@@ -57,7 +59,7 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
   explicit PGloveWindowDelegate(CefRefPtr<CefBrowserView> browser_view)
       : browser_view_(browser_view) {
     toolbar_ = CefPanel::CreatePanel(nullptr);
-    back_ = CefButton::CreateLabelButton(this, "Back");
+    back_ = CefLabelButton::CreateLabelButton(this, "Back");
     forward_ = CefButton::CreateLabelButton(this, "Forward");
     reload_ = CefButton::CreateLabelButton(this, "Reload");
     home_ = CefButton::CreateLabelButton(this, "Home");
@@ -75,7 +77,7 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
     toolbar_settings.horizontal = true;
     toolbar_settings.inside_border_insets = CefInsets(8, 10, 8, 10);
     toolbar_settings.between_child_spacing = 8;
-    toolbar_settings.cross_axis_alignment = CEF_CROSS_AXIS_ALIGNMENT_CENTER;
+    toolbar_settings.cross_axis_alignment = CEF_AXIS_ALIGNMENT_CENTER;
     auto toolbar_layout = toolbar_->SetToBoxLayout(toolbar_settings);
     toolbar_layout->SetFlexForView(address_, 1);
   }
@@ -89,7 +91,7 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
     CefBoxLayoutSettings root_settings;
     root_settings.horizontal = false;
     root_settings.between_child_spacing = 0;
-    root_settings.cross_axis_alignment = CEF_CROSS_AXIS_ALIGNMENT_STRETCH;
+    root_settings.cross_axis_alignment = CEF_AXIS_ALIGNMENT_STRETCH;
     auto root_layout = window->SetToBoxLayout(root_settings);
     root_layout->SetFlexForView(browser_view_, 1);
     window->Show();
