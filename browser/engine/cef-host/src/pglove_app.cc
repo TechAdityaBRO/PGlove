@@ -112,7 +112,7 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
 
     CefBoxLayoutSettings content_settings;
     content_settings.horizontal = false;
-    content_->SetToBoxLayout(content_settings);
+    content_layout_ = content_->SetToBoxLayout(content_settings);
   }
 
   void OnWindowCreated(CefRefPtr<CefWindow> window) override {
@@ -122,8 +122,7 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
     window->AddChildView(toolbar_);
     window->AddChildView(content_);
     content_->AddChildView(active_view_);
-    auto content_layout = content_->GetLayout();
-    if (content_layout) content_layout->SetFlexForView(active_view_, 1);
+    if (content_layout_) content_layout_->SetFlexForView(active_view_, 1);
 
     CefBoxLayoutSettings root_settings;
     root_settings.horizontal = false;
@@ -216,8 +215,7 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
     if (active_view_) content_->RemoveChildView(active_view_);
     active_view_ = tabs_[index].view;
     content_->AddChildView(active_view_);
-    auto layout = content_->GetLayout();
-    if (layout) layout->SetFlexForView(active_view_, 1);
+    if (content_layout_) content_layout_->SetFlexForView(active_view_, 1);
   }
 
   CefRefPtr<CefWindow> window_;
@@ -228,6 +226,7 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
   CefRefPtr<CefPanel> tab_strip_;
   CefRefPtr<CefPanel> toolbar_;
   CefRefPtr<CefPanel> content_;
+  CefRefPtr<CefBoxLayout> content_layout_;
   CefRefPtr<CefButton> new_tab_;
   CefRefPtr<CefButton> back_;
   CefRefPtr<CefButton> forward_;
