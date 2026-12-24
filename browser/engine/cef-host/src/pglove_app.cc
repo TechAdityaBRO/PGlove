@@ -1,7 +1,9 @@
 #include "pglove_app.h"
 #include "pglove_client.h"
 
+#include <cstddef>
 #include <string>
+#include <vector>
 
 #include "include/cef_browser.h"
 #include "include/cef_command_line.h"
@@ -34,7 +36,6 @@ std::string DestinationFromInput(const CefString& input) {
       value.find('.') != std::string::npos) {
     return "https://" + value;
   }
-  // Search terms are sent to the configured search provider as a URL query.
   std::string encoded;
   for (unsigned char c : value) {
     if (c == ' ') {
@@ -53,18 +54,44 @@ std::string DestinationFromInput(const CefString& input) {
   return "https://www.google.com/search?q=" + encoded;
 }
 
+class PGloveBrowserViewDelegate final : public CefBrowserViewDelegate {
+ public:
+  cef_runtime_style_t GetBrowserRuntimeStyle() override {
+    return CEF_RUNTIME_STYLE_ALLOY;
+  }
+ private:
+  IMPLEMENT_REFCOUNTING(PGloveBrowserViewDelegate);
+};
+
 class PGloveWindowDelegate final : public CefWindowDelegate,
                                    public CefButtonDelegate {
  public:
-  explicit PGloveWindowDelegate(CefRefPtr<CefBrowserView> browser_view)
-      : browser_view_(browser_view) {
+  PGloveWindowDelegate(CefRefPtr<CefBrowserView> browser_view,
+                       CefRefPtr<PGloveClient> client,
+                       const CefBrowserSettings& browser_settings,
+                       CefRefPtr<CefBrowserViewDelegate> view_delegate,
+                       const std::string& initial_url)
+      : active_view_(browser_view),
+        client_(client),
+        browser_settings_(browser_settings),
+        view_delegate_(view_delegate),
+        initial_url_(initial_url) {
+    tab_strip_ = CefPanel::CreatePanel(nullptr);
     toolbar_ = CefPanel::CreatePanel(nullptr);
-    back_ = CefLabelButton::CreateLabelButton(this, "Back");
-    forward_ = CefButton::CreateLabelButton(this, "Forward");
-    reload_ = CefButton::CreateLabelButton(this, "Reload");
-    home_ = CefButton::CreateLabelButton(this, "Home");
+    content_ = CefPanel::CreatePanel(nullptr);
+
+    tabs_.push_back({browser_view, CefLabelButton::CreateLabelButton(this, "Tab 1")});
+    tabs_.front().button->SetBackgroundColor(0xFFB8F36B);
+    tab_strip_->AddChildView(tabs_.front().button);
+    new_tab_ = CefLabelButton::CreateLabelButton(this, "+");
+    tab_strip_->AddChildView(new_tab_);
+
+    back_ = CefLabelButton::CreateLabelButton(this, "‹");
+    forward_ = CefLabelButton::CreateLabelButton(this, "›");
+    reload_ = CefLabelButton::CreateLabelButton(this, "↻");
+    home_ = CefLabelButton::CreateLabelButton(this, "Home");
     address_ = CefTextfield::CreateTextfield(nullptr);
-    go_ = CefButton::CreateLabelButton(this, "Go");
+    go_ = CefLabelButton::CreateLabelButton(this, "Go");
 
     toolbar_->AddChildView(back_);
     toolbar_->AddChildView(forward_);
@@ -73,39 +100,66 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
     toolbar_->AddChildView(address_);
     toolbar_->AddChildView(go_);
 
+    CefBoxLayoutSettings tab_settings;
+    tab_settings.horizontal = true;
+    tab_settings.inside_border_insets = CefInsets(7, 10, 4, 10);
+    tab_settings.between_child_spacing = 6;
+    tab_strip_->SetToBoxLayout(tab_settings);
+
     CefBoxLayoutSettings toolbar_settings;
     toolbar_settings.horizontal = true;
-    toolbar_settings.inside_border_insets = CefInsets(8, 10, 8, 10);
-    toolbar_settings.between_child_spacing = 8;
+    toolbar_settings.inside_border_insets = CefInsets(7, 10, 8, 10);
+    toolbar_settings.between_child_spacing = 7;
     toolbar_settings.cross_axis_alignment = CEF_AXIS_ALIGNMENT_CENTER;
     auto toolbar_layout = toolbar_->SetToBoxLayout(toolbar_settings);
     toolbar_layout->SetFlexForView(address_, 1);
+
+    CefBoxLayoutSettings content_settings;
+    content_settings.horizontal = false;
+    content_layout_ = content_->SetToBoxLayout(content_settings);
+
+    tab_strip_->SetBackgroundColor(0xFF0B111A);
+    toolbar_->SetBackgroundColor(0xFF111B27);
+    content_->SetBackgroundColor(0xFF0B111A);
+    address_->SetBackgroundColor(0xFF1B2736);
+    back_->SetBackgroundColor(0xFF202D3E);
+    forward_->SetBackgroundColor(0xFF202D3E);
+    reload_->SetBackgroundColor(0xFF202D3E);
+    home_->SetBackgroundColor(0xFF202D3E);
+    go_->SetBackgroundColor(0xFFB8F36B);
+    new_tab_->SetBackgroundColor(0xFFB8F36B);
   }
 
   void OnWindowCreated(CefRefPtr<CefWindow> window) override {
     window_ = window;
     window->SetTitle("PGlove");
+    window->AddChildView(tab_strip_);
     window->AddChildView(toolbar_);
-    window->AddChildView(browser_view_);
+    window->AddChildView(content_);
+    content_->AddChildView(active_view_);
+    if (content_layout_) content_layout_->SetFlexForView(active_view_, 1);
 
     CefBoxLayoutSettings root_settings;
     root_settings.horizontal = false;
     root_settings.between_child_spacing = 0;
     root_settings.cross_axis_alignment = CEF_AXIS_ALIGNMENT_STRETCH;
     auto root_layout = window->SetToBoxLayout(root_settings);
-    root_layout->SetFlexForView(browser_view_, 1);
+    root_layout->SetFlexForView(content_, 1);
+    address_->SetText(initial_url_);
     window->Show();
-    address_->SetText(kDefaultUrl);
   }
 
   void OnWindowDestroyed(CefRefPtr<CefWindow> window) override {
     window_ = nullptr;
-    browser_view_ = nullptr;
+    active_view_ = nullptr;
+    content_ = nullptr;
     toolbar_ = nullptr;
+    tab_strip_ = nullptr;
+    tabs_.clear();
   }
 
   bool CanClose(CefRefPtr<CefWindow> window) override {
-    const auto browser = browser_view_ ? browser_view_->GetBrowser() : nullptr;
+    const auto browser = active_view_ ? active_view_->GetBrowser() : nullptr;
     return !browser || browser->GetHost()->TryCloseBrowser();
   }
 
@@ -119,9 +173,19 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
 
   void OnButtonPressed(CefRefPtr<CefButton> button) override {
     CEF_REQUIRE_UI_THREAD();
-    const auto browser = browser_view_ ? browser_view_->GetBrowser() : nullptr;
-    if (!browser) return;
+    if (button == new_tab_) {
+      CreateTab(kHomeUrl);
+      return;
+    }
+    for (std::size_t i = 0; i < tabs_.size(); ++i) {
+      if (button == tabs_[i].button) {
+        SwitchToTab(i);
+        return;
+      }
+    }
 
+    const auto browser = active_view_ ? active_view_->GetBrowser() : nullptr;
+    if (!browser) return;
     if (button == back_) {
       if (browser->CanGoBack()) browser->GoBack();
     } else if (button == forward_) {
@@ -141,26 +205,58 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
   }
 
  private:
+  struct Tab {
+    CefRefPtr<CefBrowserView> view;
+    CefRefPtr<CefButton> button;
+  };
+
+  void CreateTab(const std::string& url) {
+    CefRefPtr<CefBrowserView> view = CefBrowserView::CreateBrowserView(
+        client_, url, browser_settings_, nullptr, nullptr, view_delegate_);
+    if (!view) {
+      LOG(ERROR) << "Failed to create a PGlove tab.";
+      return;
+    }
+    const std::string label = "Tab " + std::to_string(tabs_.size() + 1);
+    CefRefPtr<CefButton> tab_button =
+        CefLabelButton::CreateLabelButton(this, label);
+    tabs_.push_back({view, tab_button});
+    tab_strip_->AddChildView(tab_button);
+    SwitchToTab(tabs_.size() - 1);
+  }
+
+  void SwitchToTab(std::size_t index) {
+    if (index >= tabs_.size() || tabs_[index].view == active_view_) return;
+    if (active_view_) content_->RemoveChildView(active_view_);
+    active_view_ = tabs_[index].view;
+    for (size_t i = 0; i < tabs_.size(); ++i) {
+      tabs_[i].button->SetBackgroundColor(
+          i == index ? 0xFFB8F36B : 0xFF202D3E);
+    }
+    content_->AddChildView(active_view_);
+    if (content_layout_) content_layout_->SetFlexForView(active_view_, 1);
+  }
+
   CefRefPtr<CefWindow> window_;
-  CefRefPtr<CefBrowserView> browser_view_;
+  CefRefPtr<CefBrowserView> active_view_;
+  CefRefPtr<PGloveClient> client_;
+  CefBrowserSettings browser_settings_;
+  CefRefPtr<CefBrowserViewDelegate> view_delegate_;
+  std::string initial_url_;
+  CefRefPtr<CefPanel> tab_strip_;
   CefRefPtr<CefPanel> toolbar_;
+  CefRefPtr<CefPanel> content_;
+  CefRefPtr<CefBoxLayout> content_layout_;
+  CefRefPtr<CefButton> new_tab_;
   CefRefPtr<CefButton> back_;
   CefRefPtr<CefButton> forward_;
   CefRefPtr<CefButton> reload_;
   CefRefPtr<CefButton> home_;
   CefRefPtr<CefTextfield> address_;
   CefRefPtr<CefButton> go_;
+  std::vector<Tab> tabs_;
 
   IMPLEMENT_REFCOUNTING(PGloveWindowDelegate);
-};
-
-class PGloveBrowserViewDelegate final : public CefBrowserViewDelegate {
- public:
-  cef_runtime_style_t GetBrowserRuntimeStyle() override {
-    return CEF_RUNTIME_STYLE_ALLOY;
-  }
- private:
-  IMPLEMENT_REFCOUNTING(PGloveBrowserViewDelegate);
 };
 }  // namespace
 
@@ -174,7 +270,6 @@ void PGloveApp::OnContextInitialized() {
   CefRefPtr<PGloveClient> client(new PGloveClient());
   CefRefPtr<CefBrowserViewDelegate> view_delegate(
       new PGloveBrowserViewDelegate());
-
   CefRefPtr<CefBrowserView> browser_view = CefBrowserView::CreateBrowserView(
       client, url, browser_settings, nullptr, nullptr, view_delegate);
   if (!browser_view) {
@@ -182,7 +277,9 @@ void PGloveApp::OnContextInitialized() {
     CefQuitMessageLoop();
     return;
   }
-  CefWindow::CreateTopLevelWindow(new PGloveWindowDelegate(browser_view));
+  CefWindow::CreateTopLevelWindow(
+      new PGloveWindowDelegate(browser_view, client, browser_settings,
+                               view_delegate, url));
 }
 
 CefRefPtr<CefClient> PGloveApp::GetDefaultClient() {

@@ -54,16 +54,19 @@ distribution. Do not apply setuid permissions to arbitrary files.
 - All desktop targets share the same PGlove application and client handlers.
 - Chromium sandboxing remains enabled; do not switch it off to make a build pass.
 - The browser window uses CEF Alloy runtime style and native CEF Views controls.
-  Back, forward, reload, home, address entry and Go are handled by the native
+- The native tab strip creates independent CEF BrowserViews, switches the active
+  view, and opens a fresh blank tab from the + control.
+- Back, forward, reload, home, address entry and Go are handled by the native
   browser process; page rendering remains in the embedded Chromium view.
 
 ## Current product limitations
 
-The native browser chrome is an initial desktop integration step, not a finished
-browser. The standalone HTML/CSS UI prototype is not yet connected to the CEF
-host. Tabs, bookmarks, history, downloads, permissions UI, content filtering,
-automatic updates, code signing and release-grade install testing remain
-separate work. The address field currently submits through its Go control.
+This is the first native multi-tab slice, not a finished browser. Tabs are
+currently session-only and cannot yet be closed or restored. The standalone
+HTML/CSS/JavaScript start-page prototype is not connected to the CEF host.
+Persistent bookmarks/history, downloads, permission prompts, content filtering,
+the native UI bridge, automatic updates, code signing and release-grade install
+testing remain separate work.
 
 A successful CI compile proves that a native CEF binary was built; it does not
 prove full browser feature parity or production readiness. Every platform still
