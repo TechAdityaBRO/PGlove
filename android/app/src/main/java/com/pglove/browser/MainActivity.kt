@@ -15,6 +15,8 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.SslErrorHandler
+import android.webkit.PermissionRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
@@ -39,6 +41,7 @@ class MainActivity : Activity() {
     private lateinit var address: EditText
     private lateinit var progress: ProgressBar
     private lateinit var pageTitle: TextView
+    private lateinit var securityStatus: TextView
     private lateinit var tabStrip: LinearLayout
     private lateinit var browserContainer: FrameLayout
 
@@ -133,14 +136,28 @@ class MainActivity : Activity() {
         }
         root.addView(progress, LinearLayout.LayoutParams(-1, dp(2)))
 
+        val statusRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(6), dp(16), dp(6))
+            setBackgroundColor(Color.rgb(12, 15, 22))
+        }
         pageTitle = TextView(this).apply {
             text = "New tab"
             textSize = 12f
             setTextColor(Color.rgb(166, 177, 198))
-            setPadding(dp(16), dp(7), dp(16), dp(7))
             maxLines = 1
         }
-        root.addView(pageTitle)
+        statusRow.addView(pageTitle, LinearLayout.LayoutParams(0, -2, 1f))
+        securityStatus = TextView(this).apply {
+            text = "—"
+            textSize = 10f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.rgb(166, 177, 198))
+            contentDescription = "Connection security status"
+        }
+        statusRow.addView(securityStatus)
+        root.addView(statusRow)
 
         browserContainer = FrameLayout(this)
         root.addView(browserContainer, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -194,6 +211,24 @@ class MainActivity : Activity() {
         browserContainer.addView(webView, FrameLayout.LayoutParams(-1, -1))
 
         webView.webViewClient = object : WebViewClient() {
+            override fun onReceivedSslError(
+                view: WebView,
+                handler: SslErrorHandler,
+                error: android.net.http.SslError
+            ) {
+                // Never let a page bypass certificate validation.
+                handler.cancel()
+            }
+
+            override fun onSafeBrowsingHit(
+                view: WebView,
+                request: WebResourceRequest,
+                threatType: Int,
+                callback: android.webkit.SafeBrowsingResponse
+            ) {
+                callback.backToSafety(true)
+            }
+
             override fun shouldOverrideUrlLoading(
                 view: WebView,
                 request: WebResourceRequest
@@ -211,6 +246,7 @@ class MainActivity : Activity() {
                     progress.progress = 0
                     progress.visibility = View.VISIBLE
                     pageTitle.text = "Loading…"
+                    updateSecurityStatus(url)
                 }
                 refreshTabStrip()
             }
@@ -220,12 +256,25 @@ class MainActivity : Activity() {
                     address.setText(url)
                     progress.visibility = View.GONE
                     pageTitle.text = view.title?.take(64) ?: "PGlove"
+                    updateSecurityStatus(url)
                 }
                 refreshTabStrip()
             }
         }
 
         webView.webChromeClient = object : WebChromeClient() {
+            override fun onPermissionRequest(request: PermissionRequest) {
+                // Camera, microphone and other web permissions are denied by default.
+                request.deny()
+            }
+
+            override fun onGeolocationPermissionsShowPrompt(
+                origin: String,
+                callback: android.webkit.GeolocationPermissions.Callback
+            ) {
+                callback.invoke(origin, false, false)
+            }
+
             override fun onProgressChanged(view: WebView, newProgress: Int) {
                 if (activeTabId == tab.id) {
                     progress.progress = newProgress
@@ -251,6 +300,7 @@ class MainActivity : Activity() {
         }
         address.setText(selected.webView.url ?: selected.pendingUrl ?: "")
         pageTitle.text = selected.webView.title?.take(64) ?: "New tab"
+        updateSecurityStatus(selected.webView.url ?: selected.pendingUrl)
         progress.visibility = View.GONE
         refreshTabStrip()
 
@@ -336,6 +386,27 @@ class MainActivity : Activity() {
 
         tabStrip.addView(makeButton("＋") { createTab(homeUrl) },
             LinearLayout.LayoutParams(dp(42), dp(36)))
+    }
+
+    private fun updateSecurityStatus(url: String?) {
+        val scheme = runCatching { Uri.parse(url ?: "").scheme?.lowercase() }.getOrNull()
+        when (scheme) {
+            "https" -> {
+                securityStatus.text = "HTTPS"
+                securityStatus.setTextColor(Color.rgb(184, 243, 107))
+                securityStatus.contentDescription = "HTTPS connection; certificate errors are blocked"
+            }
+            "http" -> {
+                securityStatus.text = "NOT SECURE"
+                securityStatus.setTextColor(Color.rgb(255, 178, 91))
+                securityStatus.contentDescription = "Unencrypted HTTP connection"
+            }
+            else -> {
+                securityStatus.text = "LOCAL"
+                securityStatus.setTextColor(Color.rgb(166, 177, 198))
+                securityStatus.contentDescription = "Local or internal page"
+            }
+        }
     }
 
     private fun navigate(raw: String) {
