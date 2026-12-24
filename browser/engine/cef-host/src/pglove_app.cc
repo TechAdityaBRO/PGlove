@@ -113,6 +113,17 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
     CefBoxLayoutSettings content_settings;
     content_settings.horizontal = false;
     content_layout_ = content_->SetToBoxLayout(content_settings);
+
+    tab_strip_->SetBackgroundColor(0xFF0B111A);
+    toolbar_->SetBackgroundColor(0xFF111B27);
+    content_->SetBackgroundColor(0xFF0B111A);
+    address_->SetBackgroundColor(0xFF1B2736);
+    back_->SetBackgroundColor(0xFF202D3E);
+    forward_->SetBackgroundColor(0xFF202D3E);
+    reload_->SetBackgroundColor(0xFF202D3E);
+    home_->SetBackgroundColor(0xFF202D3E);
+    go_->SetBackgroundColor(0xFFB8F36B);
+    new_tab_->SetBackgroundColor(0xFFB8F36B);
   }
 
   void OnWindowCreated(CefRefPtr<CefWindow> window) override {
