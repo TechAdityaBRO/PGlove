@@ -79,6 +79,8 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
 
     tabs_.push_back({browser_view, CefLabelButton::CreateLabelButton(this, "Tab 1")});
     tab_strip_->AddChildView(tabs_.front().button);
+    tabs_.front().button->SetBackgroundColor(0xFFB8F36B);
+    tab_strip_->AddChildView(tabs_.front().button);
     new_tab_ = CefLabelButton::CreateLabelButton(this, "+");
     tab_strip_->AddChildView(new_tab_);
 
@@ -225,6 +227,10 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
     if (index >= tabs_.size() || tabs_[index].view == active_view_) return;
     if (active_view_) content_->RemoveChildView(active_view_);
     active_view_ = tabs_[index].view;
+    for (size_t i = 0; i < tabs_.size(); ++i) {
+      tabs_[i].button->SetBackgroundColor(
+          i == index ? 0xFFB8F36B : 0xFF202D3E);
+    }
     content_->AddChildView(active_view_);
     if (content_layout_) content_layout_->SetFlexForView(active_view_, 1);
   }
