@@ -78,7 +78,6 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
     content_ = CefPanel::CreatePanel(nullptr);
 
     tabs_.push_back({browser_view, CefLabelButton::CreateLabelButton(this, "Tab 1")});
-    tab_strip_->AddChildView(tabs_.front().button);
     tabs_.front().button->SetBackgroundColor(0xFFB8F36B);
     tab_strip_->AddChildView(tabs_.front().button);
     new_tab_ = CefLabelButton::CreateLabelButton(this, "+");
