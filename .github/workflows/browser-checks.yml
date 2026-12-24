@@ -26,6 +26,14 @@ jobs:
       - name: Compile and test Rust runtime checker
         run: cargo test --manifest-path browser/engine/cef-runtime-checker/Cargo.toml
 
+  privacy-filter-engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test PGlove's Brave adblock-rust integration layer
+        run: cargo test --manifest-path browser/privacy/adblock-engine/Cargo.toml
+
   ui-and-python:
     runs-on: ubuntu-latest
     steps:
