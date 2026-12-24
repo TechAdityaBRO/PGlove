@@ -5,30 +5,37 @@ This directory contains the in-repository browser application work for
 
 ## Implementation status
 
-**Native CEF host and cross-platform Release packaging are in CI.** A successful compile/package is not yet a full browser acceptance test; the custom UI is not connected to the CEF host.
+**The desktop CEF host now has native navigation controls and an initial
+multi-tab implementation.** Cross-platform CI builds are required before this
+change is considered validated. The custom HTML/CSS start page is still a
+separate prototype and is not connected to the native CEF host.
 
 Current source:
 
-- `engine/cef-host/`: native Windows C++ host using the Chromium Embedded Framework (CEF) API, CEF Chrome runtime style, browser-process startup, subprocess dispatch and sandbox bootstrap.
+- `engine/cef-host/`: native C++ CEF host, native tab strip, browser-process startup, subprocess dispatch and sandbox bootstrap.
 - `engine/cef-host/CEF_VERSION.txt`: CEF/Chromium version baseline for the integration.
 - `engine/cef-runtime-checker/`: Rust command-line validator for staged CEF runtime files.
-- `ui/`: responsive HTML/CSS/JavaScript browser start-page prototype. It is not yet connected to the native CEF host.
+- `ui/`: responsive HTML/CSS/JavaScript browser start-page prototype; native bridge integration remains future work.
 - `platform/windows/`: .NET 8 C# runtime diagnostic helper.
 - `tools/validate_runtime.py`: Python runtime inventory and SHA-256 manifest generator.
 - `scripts/`: PowerShell and CMD development helpers.
 
 ## Real Chromium engine
 
-The native host uses an official CEF binary distribution. CI builds Windows x64, Linux x64 and macOS x64 Release packages. CEF embeds Chromium and runs browser, renderer and GPU processes.
-The build keeps CEF's Windows sandbox enabled and uses its bootstrap executable.
+The native host uses an official CEF binary distribution. CI builds Windows x64,
+Linux x64 and macOS x64 Release packages. CEF embeds Chromium and runs browser,
+renderer and GPU processes. The Windows build keeps CEF sandboxing enabled and
+uses its bootstrap executable.
 
-This is not WebView2. It is also not the complete PGlove browser yet: the custom
-PGlove toolbar, app UI bridge, tab/bookmark/history/download services, protection
-filtering, Android adapter, Linux/macOS hosts and installers remain unfinished.
+This is not WebView2. The native tab strip creates separate CEF BrowserViews,
+allows tab selection and creates new blank tabs. Tab closing/restoration,
+persistent bookmarks/history, downloads, permissions, content protection and
+the custom start-page bridge are not implemented yet. Android remains a
+separate System WebView application.
 
-The selected CEF version baseline is recorded in `engine/cef-host/CEF_VERSION.txt`.
-Use one complete CEF distribution for headers, wrapper source, libraries and
-runtime assets; never mix versions.
+The selected CEF version baseline is recorded in
+`engine/cef-host/CEF_VERSION.txt`. Use one complete CEF distribution for
+headers, wrapper source, libraries and runtime assets; never mix versions.
 
 ## Build the native Windows host
 
@@ -65,20 +72,21 @@ browser launch, engine compatibility or sandbox correctness.
 
 ## Next engineering gates
 
-1. Build the Windows CEF host against the pinned distribution and smoke-test HTTPS navigation.
-2. Connect PGlove's own UI to CEF through a narrow, validated IPC bridge.
-3. Implement real tab lifecycle, downloads, permissions, bookmarks and history.
-4. Add request filtering and per-site protection controls.
-5. Complete Android browser features and validate the system-WebView adapter on supported devices.
-6. Run repeatable security, performance and release tests before publishing installers.
+1. Get clean Windows, Linux and macOS CEF builds for the native tabs change.
+2. Add tab close, active-tab state, and session restore.
+3. Connect PGlove's own start page through a narrow, validated native bridge.
+4. Implement downloads, permission prompts, persistent bookmarks and history.
+5. Add request filtering and per-site protection controls.
+6. Complete Android browser features and validate the system-WebView adapter.
+7. Run repeatable security, performance and release tests before publishing installers.
 
 Do not call this a finished browser or publish installer files until those gates
 pass. Keep all development on the dedicated feature branch until reviewed.
-
 
 ## Android APK
 
 An initial Android app lives in `android/`. It uses the device's Android
 System WebView provider (Chromium-based), not desktop CEF. See
-[`android/README.md`](android/README.md) for build instructions. The release workflow produces a signed APK when the four Android signing
-secrets are configured in GitHub Actions.
+[`android/README.md`](../android/README.md) for build instructions. The release
+workflow produces a signed APK when the four Android signing secrets are
+configured in GitHub Actions.
