@@ -1,6 +1,7 @@
 #include "pglove_app.h"
 #include "pglove_client.h"
 
+#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -68,11 +69,13 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
   PGloveWindowDelegate(CefRefPtr<CefBrowserView> browser_view,
                        CefRefPtr<PGloveClient> client,
                        const CefBrowserSettings& browser_settings,
-                       CefRefPtr<CefBrowserViewDelegate> view_delegate)
+                       CefRefPtr<CefBrowserViewDelegate> view_delegate,
+                       const std::string& initial_url)
       : active_view_(browser_view),
         client_(client),
         browser_settings_(browser_settings),
-        view_delegate_(view_delegate) {
+        view_delegate_(view_delegate),
+        initial_url_(initial_url) {
     tab_strip_ = CefPanel::CreatePanel(nullptr);
     toolbar_ = CefPanel::CreatePanel(nullptr);
     content_ = CefPanel::CreatePanel(nullptr);
@@ -142,7 +145,7 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
     root_settings.cross_axis_alignment = CEF_AXIS_ALIGNMENT_STRETCH;
     auto root_layout = window->SetToBoxLayout(root_settings);
     root_layout->SetFlexForView(content_, 1);
-    address_->SetText(kDefaultUrl);
+    address_->SetText(initial_url_);
     window->Show();
   }
 
@@ -174,7 +177,7 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
       CreateTab(kHomeUrl);
       return;
     }
-    for (size_t i = 0; i < tabs_.size(); ++i) {
+    for (std::size_t i = 0; i < tabs_.size(); ++i) {
       if (button == tabs_[i].button) {
         SwitchToTab(i);
         return;
@@ -222,7 +225,7 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
     SwitchToTab(tabs_.size() - 1);
   }
 
-  void SwitchToTab(size_t index) {
+  void SwitchToTab(std::size_t index) {
     if (index >= tabs_.size() || tabs_[index].view == active_view_) return;
     if (active_view_) content_->RemoveChildView(active_view_);
     active_view_ = tabs_[index].view;
@@ -239,6 +242,7 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
   CefRefPtr<PGloveClient> client_;
   CefBrowserSettings browser_settings_;
   CefRefPtr<CefBrowserViewDelegate> view_delegate_;
+  std::string initial_url_;
   CefRefPtr<CefPanel> tab_strip_;
   CefRefPtr<CefPanel> toolbar_;
   CefRefPtr<CefPanel> content_;
@@ -275,7 +279,7 @@ void PGloveApp::OnContextInitialized() {
   }
   CefWindow::CreateTopLevelWindow(
       new PGloveWindowDelegate(browser_view, client, browser_settings,
-                               view_delegate));
+                               view_delegate, url));
 }
 
 CefRefPtr<CefClient> PGloveApp::GetDefaultClient() {
