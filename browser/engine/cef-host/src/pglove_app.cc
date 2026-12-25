@@ -80,9 +80,15 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
     toolbar_ = CefPanel::CreatePanel(nullptr);
     content_ = CefPanel::CreatePanel(nullptr);
 
-    tabs_.push_back({browser_view, CefLabelButton::CreateLabelButton(this, "Tab 1")});
-    tabs_.front().button->SetBackgroundColor(0xFFB8F36B);
+    Tab first_tab;
+    first_tab.view = browser_view;
+    first_tab.button = CefLabelButton::CreateLabelButton(this, "Tab 1");
+    first_tab.close_button = CefLabelButton::CreateLabelButton(this, "×");
+    first_tab.button->SetBackgroundColor(0xFFB8F36B);
+    first_tab.close_button->SetBackgroundColor(0xFF202D3E);
+    tabs_.push_back(first_tab);
     tab_strip_->AddChildView(tabs_.front().button);
+    tab_strip_->AddChildView(tabs_.front().close_button);
     new_tab_ = CefLabelButton::CreateLabelButton(this, "+");
     tab_strip_->AddChildView(new_tab_);
 
@@ -159,8 +165,17 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
   }
 
   bool CanClose(CefRefPtr<CefWindow> window) override {
-    const auto browser = active_view_ ? active_view_->GetBrowser() : nullptr;
-    return !browser || browser->GetHost()->TryCloseBrowser();
+    CEF_REQUIRE_UI_THREAD();
+    bool all_browsers_can_close = true;
+    // Ask every tab to close. Checking only the active tab can leave hidden
+    // renderers alive after the native window disappears.
+    for (const auto& tab : tabs_) {
+      const auto browser = tab.view ? tab.view->GetBrowser() : nullptr;
+      if (browser && !browser->GetHost()->TryCloseBrowser()) {
+        all_browsers_can_close = false;
+      }
+    }
+    return all_browsers_can_close;
   }
 
   CefSize GetPreferredSize(CefRefPtr<CefView> view) override {
@@ -178,6 +193,10 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
       return;
     }
     for (std::size_t i = 0; i < tabs_.size(); ++i) {
+      if (button == tabs_[i].close_button) {
+        CloseTab(i);
+        return;
+      }
       if (button == tabs_[i].button) {
         SwitchToTab(i);
         return;
@@ -208,6 +227,7 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
   struct Tab {
     CefRefPtr<CefBrowserView> view;
     CefRefPtr<CefButton> button;
+    CefRefPtr<CefButton> close_button;
   };
 
   void CreateTab(const std::string& url) {
@@ -217,22 +237,70 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
       LOG(ERROR) << "Failed to create a PGlove tab.";
       return;
     }
-    const std::string label = "Tab " + std::to_string(tabs_.size() + 1);
-    CefRefPtr<CefButton> tab_button =
-        CefLabelButton::CreateLabelButton(this, label);
-    tabs_.push_back({view, tab_button});
-    tab_strip_->AddChildView(tab_button);
+    const std::string label = "Tab " + std::to_string(next_tab_id_++);
+    Tab tab;
+    tab.view = view;
+    tab.button = CefLabelButton::CreateLabelButton(this, label);
+    tab.close_button = CefLabelButton::CreateLabelButton(this, "×");
+    tab.button->SetBackgroundColor(0xFF202D3E);
+    tab.close_button->SetBackgroundColor(0xFF202D3E);
+    tabs_.push_back(tab);
+    tab_strip_->AddChildView(tab.button);
+    tab_strip_->AddChildView(tab.close_button);
     SwitchToTab(tabs_.size() - 1);
+  }
+
+  void CloseTab(std::size_t index) {
+    if (index >= tabs_.size()) return;
+
+    // Keep one usable tab in the window. Create its replacement before
+    // removing the final tab so the browser window never becomes empty.
+    if (tabs_.size() == 1) {
+      CreateTab(kHomeUrl);
+    }
+
+    if (index >= tabs_.size()) return;
+    Tab closing_tab = tabs_[index];
+    const bool was_active = closing_tab.view == active_view_;
+
+    if (was_active && content_) {
+      content_->RemoveChildView(closing_tab.view);
+      active_view_ = nullptr;
+    }
+
+    if (tab_strip_) {
+      tab_strip_->RemoveChildView(closing_tab.button);
+      tab_strip_->RemoveChildView(closing_tab.close_button);
+    }
+
+    tabs_.erase(tabs_.begin() + static_cast<std::ptrdiff_t>(index));
+
+    // Close the underlying CEF browser, not just its Views wrapper.
+    const auto browser = closing_tab.view ? closing_tab.view->GetBrowser() : nullptr;
+    if (browser) {
+      browser->GetHost()->CloseBrowser(true);
+    }
+
+    if (was_active && !tabs_.empty()) {
+      const std::size_t next_index = index < tabs_.size() ? index : tabs_.size() - 1;
+      SwitchToTab(next_index);
+    }
+    UpdateTabStyles();
+  }
+
+  void UpdateTabStyles() {
+    for (std::size_t i = 0; i < tabs_.size(); ++i) {
+      const bool selected = tabs_[i].view == active_view_;
+      tabs_[i].button->SetBackgroundColor(
+          selected ? 0xFFB8F36B : 0xFF202D3E);
+    }
   }
 
   void SwitchToTab(std::size_t index) {
     if (index >= tabs_.size() || tabs_[index].view == active_view_) return;
     if (active_view_) content_->RemoveChildView(active_view_);
     active_view_ = tabs_[index].view;
-    for (size_t i = 0; i < tabs_.size(); ++i) {
-      tabs_[i].button->SetBackgroundColor(
-          i == index ? 0xFFB8F36B : 0xFF202D3E);
-    }
+    UpdateTabStyles();
     content_->AddChildView(active_view_);
     if (content_layout_) content_layout_->SetFlexForView(active_view_, 1);
   }
@@ -255,6 +323,7 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
   CefRefPtr<CefTextfield> address_;
   CefRefPtr<CefButton> go_;
   std::vector<Tab> tabs_;
+  std::size_t next_tab_id_ = 2;
 
   IMPLEMENT_REFCOUNTING(PGloveWindowDelegate);
 };
