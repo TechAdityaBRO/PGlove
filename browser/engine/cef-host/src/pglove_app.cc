@@ -329,6 +329,22 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
 };
 }  // namespace
 
+void PGloveApp::OnBeforeCommandLineProcessing(
+    const CefString& process_type,
+    CefRefPtr<CefCommandLine> command_line) {
+  (void)process_type;
+#if defined(__linux__)
+  // Prefer the native Wayland backend in Hyprland/GNOME/KDE sessions when the
+  // pinned CEF build provides it; Chromium can fall back to X11/XWayland.
+  if (!command_line->HasSwitch("ozone-platform") &&
+      !command_line->HasSwitch("ozone-platform-hint")) {
+    command_line->AppendSwitchWithValue("ozone-platform-hint", "auto");
+  }
+#else
+  (void)command_line;
+#endif
+}
+
 void PGloveApp::OnContextInitialized() {
   CEF_REQUIRE_UI_THREAD();
   const auto command_line = CefCommandLine::GetGlobalCommandLine();
