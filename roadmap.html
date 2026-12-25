@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PGlove Roadmap - v1.x history and v2.0 development | PGlove</title>
-<meta name="description" content="PGlove roadmap: v1.0.3 is the last stable release in the legacy Tauri/Rust line; v2.0 is a separate Chromium/CEF desktop and Android WebView development track.">
+<title>PGlove Roadmap — v2.1 development targets | PGlove</title>
+<meta name="description" content="PGlove roadmap for the active Chromium/CEF desktop and Android WebView development tracks, with measurable performance, compatibility, privacy and product-completeness targets.">
 <meta name="keywords" content="PGlove roadmap, PGlove v1.0.3, PGlove v1.0.4, PGlove v1.0.5, PGlove release history, browser funding">
 <meta name="author" content="Aditya Kumar Sethi (TechAdityaBRO)">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
@@ -15,7 +15,7 @@
 {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "WebPage", "@id": "https://pglove.jo3.org/roadmap.html#webpage", "url": "https://pglove.jo3.org/roadmap.html", "name": "PGlove Roadmap - v1.0.3 Live, v1.0.4 Archived, v1.0.5-7 Paused | PGlove", "description": "PGlove browser roadmap with honest status. v1.0.3 is the stable release, v1.0.4 Pokemon theme is archived, and v1.0.5, v1.0.6 and v1.0.7 are paused pending funding.", "inLanguage": "en", "isPartOf": { "@id": "https://pglove.jo3.org/#website" }, "about": { "@id": "https://pglove.jo3.org/#app" } },
+    { "@type": "WebPage", "@id": "https://pglove.jo3.org/roadmap.html#webpage", "url": "https://pglove.jo3.org/roadmap.html", "name": "PGlove Roadmap — v2.1 development targets | PGlove", "description": "PGlove v2.1 development roadmap with honest feature status, measurable targets and legacy v1.x release history.", "inLanguage": "en", "isPartOf": { "@id": "https://pglove.jo3.org/#website" }, "about": { "@id": "https://pglove.jo3.org/#app" } },
     { "@type": "BreadcrumbList", "itemListElement": [
       { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://pglove.jo3.org/" },
       { "@type": "ListItem", "position": 2, "name": "Roadmap", "item": "https://pglove.jo3.org/roadmap.html" }
@@ -27,8 +27,8 @@
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PGlove">
-<meta property="og:title" content="PGlove Roadmap - v1.0.3 Live, v1.0.4 Archived, v1.0.5-7 Paused | PGlove">
-<meta property="og:description" content="PGlove browser roadmap with honest status. v1.0.3 is the stable release, v1.0.4 Pokemon theme is archived, and v1.0.5, v1.0.6 and v1.0.7 are paused pending funding.">
+<meta property="og:title" content="PGlove Roadmap — v2.1 development targets | PGlove">
+<meta property="og:description" content="PGlove v2.1 development roadmap with honest feature status, measurable targets and legacy v1.x release history.">
 <meta property="og:url" content="https://pglove.jo3.org/roadmap.html">
 <meta property="og:image" content="https://pglove.jo3.org/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -36,8 +36,8 @@
 <meta property="og:locale" content="en_US">
 
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PGlove Roadmap - v1.0.3 Live, v1.0.4 Archived, v1.0.5-7 Paused | PGlove">
-<meta name="twitter:description" content="PGlove browser roadmap with honest status. v1.0.3 is the stable release, v1.0.4 Pokemon theme is archived, and v1.0.5, v1.0.6 and v1.0.7 are paused pending funding.">
+<meta name="twitter:title" content="PGlove Roadmap — v2.1 development targets | PGlove">
+<meta name="twitter:description" content="PGlove v2.1 development roadmap with honest feature status, measurable targets and legacy v1.x release history.">
 <meta name="twitter:image" content="https://pglove.jo3.org/og-image.png">
 
 <link rel="icon" type="image/png" href="/favicon.png">
@@ -213,27 +213,31 @@ footer a:hover{text-decoration:underline}
   <h1 class="page-title"><span class="tr">Where PGlove is going<span class="hi">पीग्लव कहाँ जा रहा है</span></span></h1>
   <p class="page-sub"><span class="tr">Honest status. No fake dates, no vapourware. If a version is paused, it says paused.<span class="hi hi-long">ईमानदार स्थिति। कोई नकली तारीख नहीं, कोई वेपरवेयर नहीं। यदि कोई संस्करण रुका हुआ है, तो यहाँ रुका हुआ लिखा है।</span></span></p>
 
-  <h2 class="block-title"><span class="tr">PGlove 2.0 — current development<span class="hi">PGlove 2.0 — वर्तमान विकास</span></span></h2>
-  <p class="block-sub"><span class="tr">A separate cross-platform browser track. The v2.0.0 tag has been created; its public release is pending successful build, verification and publication of the release assets.<span class="hi hi-long">एक अलग cross-platform browser प्रोजेक्ट। v2.0.0 tag बनाया गया है; public release build, verification और release assets के सफल प्रकाशन के बाद उपलब्ध होगी।</span></span></p>
-  <div class="grid">
-    <div class="card c-dev">
-      <span class="badge b-purple">Desktop · CEF</span>
-      <h3>Windows, Linux and macOS</h3>
-      <p>Native Chromium Embedded Framework host and platform packaging workflows are in place. The custom PGlove toolbar and tab UI still need native integration, and complete browser workflows require end-to-end testing.</p>
-    </div>
-    <div class="card c-dev">
-      <span class="badge b-purple">Android · WebView</span>
-      <h3>Android System WebView</h3>
-      <p>The Android app uses the device-provided Chromium-based WebView. The current app is an early browser shell; feature parity with desktop is not claimed.</p>
-    </div>
-    <div class="card c-dev">
-      <span class="badge b-purple">Release engineering</span>
-      <h3>Build, verify, publish</h3>
-      <p>The release workflow is intended to publish desktop packages, an Android APK and SHA-256 checksums. Only assets visible on GitHub Releases count as public downloads.</p>
-      <div class="card-actions"><a href="https://github.com/TechAdityaBRO/PGlove/actions/workflows/publish-release.yml" class="btn btn-primary btn-sm" target="_blank" rel="noopener">Release workflow</a><a href="https://github.com/TechAdityaBRO/PGlove/releases" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">GitHub Releases</a></div>
-    </div>
-  </div>
 
+  <h2 class="block-title">PGlove 2.1 — next-generation browser</h2>
+  <p class="block-sub">The active product track is the native Chromium Embedded Framework desktop browser, plus a separate Android System WebView app. The 2.1 line is still in development: merged source code is not the same as a tested, published release.</p>
+  <div class="grid">
+    <div class="card c-dev"><span class="badge b-purple">Desktop · CEF</span><h3>Native browser foundation</h3><p>Windows, Linux and macOS use a native CEF host. The PGlove-owned toolbar, navigation, tab creation and tab switching are connected; per-tab close controls and multi-tab shutdown handling are implemented in source. Platform runtime validation remains a release gate.</p></div>
+    <div class="card c-dev"><span class="badge b-purple">Privacy · Filtering</span><h3>Native request blocking</h3><p>The desktop request pipeline integrates the Rust adblock engine with a small bundled starter list. This is an initial foundation—not full Brave Shields parity. Remote list updates, cosmetic filtering, per-site controls and Android integration remain future work.</p></div>
+    <div class="card c-dev"><span class="badge b-purple">Android · WebView</span><h3>Separate Android track</h3><p>The Android app uses Android System WebView and is not yet feature-equivalent to the desktop CEF browser. Desktop ad blocking and native tab lifecycle changes should not be assumed to apply to Android.</p></div>
+  </div>
+  <h2 class="block-title">Engineering targets</h2>
+  <p class="block-sub">Targets are acceptance criteria, not claims of current performance or feature parity. Progress is published only when the relevant tests and evidence exist.</p>
+  <div class="grid">
+    <div class="card c-live"><span class="badge b-cyan">Performance</span><h3>Speedometer 3.1 median ≥ 42</h3><p>Run at least five valid tests on the actual PGlove CEF build, on one documented machine and configuration. Publish every score and the median. Current verified PGlove score: not published.</p><div class="card-actions"><a href="/performance.html" class="btn btn-primary btn-sm">Performance lab</a></div></div>
+    <div class="card c-dev"><span class="badge b-purple">Compatibility</span><h3>Cross-platform release gate</h3><p>Require clean native builds and repeatable browser smoke tests on Windows, Linux and macOS before calling the desktop track release-ready. Android APK validation is tracked separately.</p></div>
+    <div class="card c-dev"><span class="badge b-purple">Privacy &amp; security</span><h3>Fail safely, prove isolation</h3><p>Test TLS error handling, permission defaults, request filtering, tab closure and shutdown behaviour. Any future anonymity mode must pass DNS, IPv6, WebRTC and proxy-failure leak tests before it can be advertised.</p></div>
+    <div class="card c-dev"><span class="badge b-purple">Product completeness</span><h3>Core browser workflows</h3><p>Deliver session restore, downloads, bookmarks, history and clear-data controls with privacy-aware defaults. Private sessions must never be restored into normal browsing history.</p></div>
+  </div>
+  <h2 class="block-title">What we measure against</h2>
+  <p class="block-sub">These products are reference points for individual capabilities—not claims that PGlove currently matches them.</p>
+  <div class="grid narrow">
+    <div class="card c-default"><h3>Brave</h3><p>Reference for built-in content blocking, visible protection status and per-site controls. PGlove currently has only an initial native request-filtering foundation.</p></div>
+    <div class="card c-default"><h3>Tor Browser</h3><p>Reference for privacy architecture and anti-leak testing. PGlove does not currently provide Tor routing or an anonymity mode.</p></div>
+    <div class="card c-default"><h3>Microsoft Edge</h3><p>Reference for responsiveness, compatibility and efficient multi-tab behaviour. Compare only on the same hardware and benchmark version.</p></div>
+    <div class="card c-default"><h3>MetaMask</h3><p>Reference for a future secure wallet/extension ecosystem. PGlove does not currently include a built-in crypto wallet.</p></div>
+    <div class="card c-default"><h3>Corion</h3><p>Reference for lightweight-browser architecture and performance investigation. No performance equivalence is claimed; benchmark results must come from PGlove itself.</p></div>
+  </div>
   <h2 class="block-title"><span class="tr">Legacy v1.x release history<span class="hi">पुराना v1.x रिलीज़ इतिहास</span></span></h2>
   <p class="block-sub"><span class="tr">Every version, what it did, and what happened to it. Nothing here is aspirational.<span class="hi">हर संस्करण, उसने क्या किया, और उसका क्या हुआ। यहाँ कुछ भी कल्पना नहीं है।</span></span></p>
   <div class="road">

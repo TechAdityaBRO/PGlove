@@ -52,16 +52,29 @@
       <div class="status-top">
         <div>
           <div class="section-kicker">CURRENT STATUS</div>
-          <h2 id="status-title">Baseline testing is next.</h2>
+          <h2 id="status-title">The target is set. Verified runs are pending.</h2>
         </div>
         <span class="status-pill"><span class="status-dot"></span> Awaiting verified runs</span>
       </div>
-      <p class="status-copy">We have not published a controlled PGlove benchmark set yet. The result slots below will stay empty until the browser build, test device and run conditions are recorded. That's better than presenting numbers that cannot be reproduced.</p>
+      <p class="status-copy">PGlove's first Speedometer 3.1 target is a median score of at least 42. That is an engineering target, not a measured result. No controlled PGlove scorecard is published yet; result slots stay empty until the exact build, device and run conditions are recorded.</p>
       <div class="status-grid">
         <div><strong>03</strong><span>benchmark categories</span></div>
         <div><strong>00</strong><span>verified PGlove scorecards</span></div>
         <div><strong>01</strong><span>shared test protocol</span></div>
       </div>
+    </section>
+
+    <section class="wrap section" id="targets">
+      <div class="section-heading">
+        <div><div class="section-kicker">PGlove ENGINEERING TARGETS</div><h2>What “better” means</h2></div>
+        <p>Targets guide development. They become achievements only after reproducible tests pass on the real PGlove build.</p>
+      </div>
+      <div class="benchmark-grid">
+        <article class="benchmark-card"><div class="card-label">01 / RESPONSIVENESS</div><h3>Speedometer 3.1 ≥ 42</h3><p>At least five valid runs in one documented environment. Publish every run and the median; do not substitute Chrome, Edge or standalone Chromium.</p><div class="card-meta"><span>Target, not result</span><span>Median score</span></div><a href="https://github.com/TechAdityaBRO/PGlove/blob/main/browser/performance/SPEEDOMETER-3.1.md">Read the acceptance protocol <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></article>
+        <article class="benchmark-card"><div class="card-label">02 / PLATFORM QUALITY</div><h3>Three desktop platforms</h3><p>Clean Windows, Linux and macOS builds plus smoke tests for navigation, multiple tabs, tab close, final-tab replacement and orderly shutdown.</p><div class="card-meta"><span>Release gate</span><span>Not yet verified</span></div></article>
+        <article class="benchmark-card"><div class="card-label">03 / PRIVACY</div><h3>Testable protection</h3><p>Measure request-filter coverage and validate TLS handling, permission defaults and privacy boundaries. No claim of Tor-level anonymity or full Brave-level blocking.</p><div class="card-meta"><span>Engineering goal</span><span>In progress</span></div></article>
+      </div>
+      <div class="benchmark-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Reference browsers: Edge for compatibility and responsiveness, Brave for content blocking, Tor Browser for anonymity architecture, Corion for lightweight design and MetaMask for a future wallet ecosystem. These are capability references, not verified PGlove comparisons.</span></div>
     </section>
 
     <section class="wrap section" id="results">
