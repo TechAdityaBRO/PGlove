@@ -1,32 +1,51 @@
-PGlove adblock engine
-====================
+# PGlove adblock engine
 
-This crate reuses Brave's adblock-rust library (adblock 0.14.0, MPL-2.0) as the network-rule matching engine. It is not a fork of Brave Browser and does not copy Brave's browser UI or private services.
+PGlove reuses Brave's upstream `adblock-rust` crate (`adblock = 0.14.0`,
+MPL-2.0) as its network-rule matching engine. The Rust library is exposed as
+both an `rlib` for tests and a native static library for the desktop CEF host.
 
-PGlove-specific hardening
--------------------------
-- Caps each filter-list input at 4 MiB before parsing.
-- Caps request and source URLs at 16 KiB.
-- Accepts only HTTP(S) request contexts.
-- Validates resource types before passing them to the upstream engine.
-- Compiles a complete filter set into an immutable engine; replace the engine atomically when a validated list update is ready.
-- Does not fetch remote filter lists, execute redirects/scriptlets, or make network requests from the filtering library.
+## Desktop integration
 
-Current scope
--------------
-This is a tested engine foundation only. It is NOT yet connected to CEF's resource request handler or Android WebView's request interception. Therefore it does not currently block ads in the shipped PGlove browser.
+The CEF host's `CefRequestHandler::GetResourceRequestHandler` returns a
+resource handler that evaluates requests in CEF's IO thread callback. The
+handler maps CEF resource types to the filter engine's request types and passes
+the request URL plus initiator context through a narrow C ABI.
 
-The next integration step is a C ABI or carefully scoped native adapter, with per-tab source context, exception handling, request-type mapping, and end-to-end browser tests. A failed or missing filter engine must never disable Chromium's sandbox or silently alter Tor routing.
+The engine is linked into the CEF host by CMake. It uses a thread-local compiled
+engine to avoid taking a global lock for every request. A positive match cancels
+the request; unsupported or malformed contexts fail open to preserve browser
+compatibility.
 
-Build and test
---------------
-Run: cargo test --manifest-path browser/privacy/adblock-engine/Cargo.toml
+## Default rules and limitations
 
-Upstream and licensing
-----------------------
+`default-filter-list.txt` is a small PGlove-maintained bootstrap list of
+advertising domains. It is enabled for desktop CEF requests, but it is **not**
+a comprehensive filter subscription and does not provide Brave Shields parity.
+Remote list downloads, integrity-checked updates, cosmetic filtering, scriptlets,
+redirect resources, per-site exceptions, visible block counts, and Android
+WebView integration are not implemented.
+
+Do not advertise comprehensive ad blocking until maintained lists and
+end-to-end tests have been added. A request that cannot be classified is
+allowed rather than being blocked speculatively.
+
+## Build and test
+
+Run:
+
+```sh
+cargo test --manifest-path browser/privacy/adblock-engine/Cargo.toml
+```
+
+Desktop CMake builds also require a stable Rust toolchain and Cargo in PATH.
+
+## Upstream and licensing
+
 - Upstream: https://github.com/brave/adblock-rust
 - Crate: https://crates.io/crates/adblock
 - License: Mozilla Public License 2.0 (MPL-2.0)
 - License text: https://github.com/brave/adblock-rust/blob/master/LICENSE
 
-The dependency remains a separate crate rather than being copied into PGlove. Keep its license and notices with distributed builds. Review the exact upstream version and transitive dependency notices whenever the pinned version changes.
+The PGlove wrapper and adapter are independently written. Keep the upstream
+MPL-2.0 license and notices with distributed builds, and review transitive
+notices whenever the pinned upstream version changes.

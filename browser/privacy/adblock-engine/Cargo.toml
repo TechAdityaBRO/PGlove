@@ -1,13 +1,14 @@
 [package]
 name = "pglove-adblock-engine"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 license = "MIT"
-description = "PGlove's hardened integration layer for Brave's adblock-rust engine"
+description = "PGlove's native integration layer for Brave's adblock-rust engine"
 
 [lib]
 name = "pglove_adblock_engine"
 path = "src/lib.rs"
+crate-type = ["rlib", "staticlib"]
 
 [dependencies]
 adblock = "=0.14.0"

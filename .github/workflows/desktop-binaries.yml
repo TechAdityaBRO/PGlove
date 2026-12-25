@@ -55,6 +55,7 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
       - name: Download and verify pinned official CEF
         shell: pwsh
         run: ./browser/scripts/fetch-cef-windows.ps1
@@ -73,10 +74,13 @@ jobs:
           New-Item -ItemType Directory -Force artifacts/stage/PGlove | Out-Null
           Copy-Item "$out/*" artifacts/stage/PGlove -Recurse -Force
           Copy-Item (Join-Path $env:CEF_ROOT "LICENSE.txt") artifacts/stage/PGlove/CEF-LICENSE.txt -ErrorAction Stop
+          Copy-Item browser/privacy/THIRD_PARTY_NOTICES.md artifacts/stage/PGlove/THIRD-PARTY-NOTICES.txt -ErrorAction Stop
+          Copy-Item browser/privacy/licenses/MPL-2.0.txt artifacts/stage/PGlove/MPL-2.0.txt -ErrorAction Stop
           @"
           PGlove ${{ needs.resolve-version.outputs.version }} Windows x64
           CEF: $cefVersion
-          This is the native CEF engine milestone; the product toolbar/UI is not yet integrated.
+          Native PGlove toolbar/tabs and request-level ad blocking are included.
+          The bundled ad rules are a small starter set, not comprehensive Shields parity.
           "@ | Set-Content artifacts/stage/PGlove/BUILD-INFO.txt -Encoding utf8
       - name: Build real Windows installer
         shell: pwsh
@@ -106,6 +110,7 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
       - name: Install native build dependencies
         run: sudo apt-get update && sudo apt-get install -y build-essential cmake ninja-build bzip2 libx11-dev libx11-xcb-dev libxcb1-dev libxcomposite-dev libxdamage-dev libxext-dev libxfixes-dev libxrandr-dev libxrender-dev libxtst-dev libglib2.0-dev libgtk-3-dev libnss3-dev libatk1.0-dev libatk-bridge2.0-dev libdrm-dev libgbm-dev libasound2-dev libpulse-dev
       - name: Download and verify pinned official CEF
@@ -135,6 +140,7 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
       - name: Download and verify pinned official CEF
         shell: bash
         run: |
@@ -213,7 +219,7 @@ jobs:
           body: |
             PGlove v${{ needs.resolve-version.outputs.version }} desktop build.
 
-            **Release scope:** this package is the current native CEF desktop engine milestone. The product toolbar/UI and complete browser workflows are still being integrated; see each package's BUILD-INFO where provided. This release should not be interpreted as feature-complete browser parity.
+            **Release scope:** native CEF host, PGlove-owned toolbar/tabs, and a small bundled ad-block starter list. This is not comprehensive Brave Shields parity, does not provide Tor routing, and is not feature-complete browser parity.
           generate_release_notes: true
           prerelease: true
           files: |

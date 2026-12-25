@@ -2,7 +2,6 @@ cmake_minimum_required(VERSION 3.21)
 project(PGloveCefHost LANGUAGES C CXX)
 
 # CEF helper macros pass Windows paths through nested macro/string calls.
-# CMP0219 NEW preserves backslashes instead of interpreting them as escapes.
 if(POLICY CMP0219)
   cmake_policy(SET CMP0219 NEW)
 endif()
@@ -15,10 +14,34 @@ if(NOT EXISTS "${CEF_ROOT}/include/cef_app.h" OR
   message(FATAL_ERROR "CEF_ROOT must point to a complete official CEF binary distribution.")
 endif()
 
+find_program(CARGO_EXECUTABLE cargo REQUIRED)
+set(PGLOVE_ADBLOCK_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../privacy/adblock-engine")
+set(PGLOVE_ADBLOCK_TARGET_DIR "${CMAKE_CURRENT_BINARY_DIR}/rust-adblock")
+if(WIN32)
+  set(PGLOVE_ADBLOCK_LIBRARY "${PGLOVE_ADBLOCK_TARGET_DIR}/release/pglove_adblock_engine.lib")
+else()
+  set(PGLOVE_ADBLOCK_LIBRARY "${PGLOVE_ADBLOCK_TARGET_DIR}/release/libpglove_adblock_engine.a")
+endif()
+add_custom_command(
+  OUTPUT "${PGLOVE_ADBLOCK_LIBRARY}"
+  COMMAND "${CARGO_EXECUTABLE}" build --release
+          --manifest-path "${PGLOVE_ADBLOCK_ROOT}/Cargo.toml"
+          --target-dir "${PGLOVE_ADBLOCK_TARGET_DIR}"
+  DEPENDS
+    "${PGLOVE_ADBLOCK_ROOT}/Cargo.toml"
+    "${PGLOVE_ADBLOCK_ROOT}/src/lib.rs"
+    "${PGLOVE_ADBLOCK_ROOT}/default-filter-list.txt"
+  WORKING_DIRECTORY "${PGLOVE_ADBLOCK_ROOT}"
+  COMMENT "Building PGlove's Rust ad-blocking engine"
+  VERBATIM
+)
+add_custom_target(pglove_adblock_build DEPENDS "${PGLOVE_ADBLOCK_LIBRARY}")
+add_library(PGloveAdblock STATIC IMPORTED GLOBAL)
+set_target_properties(PGloveAdblock PROPERTIES IMPORTED_LOCATION "${PGLOVE_ADBLOCK_LIBRARY}")
+
 list(APPEND CMAKE_MODULE_PATH "${CEF_ROOT}/cmake")
 find_package(CEF REQUIRED)
 
-# Keep CEF paths in CMake-native form before passing them to CEF macros.
 file(TO_CMAKE_PATH "${CEF_BINARY_DIR}" CEF_BINARY_DIR)
 file(TO_CMAKE_PATH "${CEF_RESOURCE_DIR}" CEF_RESOURCE_DIR)
 add_subdirectory("${CEF_LIBCEF_DLL_WRAPPER_PATH}" "${CMAKE_BINARY_DIR}/libcef_dll_wrapper")
@@ -34,9 +57,6 @@ set(PGLOVE_COMMON_SOURCES
 )
 
 if(OS_WINDOWS)
-  # CEF's helper macro forwards these paths into set_target_properties().
-  # Normalize Windows backslashes first so CMake does not parse path segments
-  # such as "\\a" as invalid escape sequences.
   file(TO_CMAKE_PATH "${CEF_LIB_DEBUG}" CEF_LIB_DEBUG_CMAKE)
   file(TO_CMAKE_PATH "${CEF_LIB_RELEASE}" CEF_LIB_RELEASE_CMAKE)
   ADD_LOGICAL_TARGET("libcef_lib" "${CEF_LIB_DEBUG_CMAKE}" "${CEF_LIB_RELEASE_CMAKE}")
@@ -53,7 +73,8 @@ if(OS_WINDOWS)
     "${CEF_BINARY_DIR}/bootstrap.exe"
     "${CEF_TARGET_OUT_DIR}/${CEF_TARGET}.exe")
   target_compile_definitions(${CEF_TARGET} PRIVATE CEF_USE_BOOTSTRAP UNICODE _UNICODE)
-  target_link_libraries(${CEF_TARGET} PRIVATE libcef_lib libcef_dll_wrapper ${CEF_STANDARD_LIBS})
+  target_link_libraries(${CEF_TARGET} PRIVATE PGloveAdblock libcef_lib libcef_dll_wrapper ${CEF_STANDARD_LIBS} bcrypt userenv ws2_32 advapi32 ntdll)
+  add_dependencies(${CEF_TARGET} pglove_adblock_build)
   COPY_FILES("${CEF_TARGET}" "${CEF_BINARY_FILES}" "${CEF_BINARY_DIR}" "${CEF_TARGET_OUT_DIR}")
   COPY_FILES("${CEF_TARGET}" "${CEF_RESOURCE_FILES}" "${CEF_RESOURCE_DIR}" "${CEF_TARGET_OUT_DIR}")
   SET_LPAC_ACLS("${CEF_TARGET}")
@@ -66,7 +87,8 @@ elseif(OS_LINUX)
     src/main_linux.cc
   )
   SET_EXECUTABLE_TARGET_PROPERTIES(${CEF_TARGET})
-  target_link_libraries(${CEF_TARGET} PRIVATE libcef_lib libcef_dll_wrapper ${CEF_STANDARD_LIBS} X11::X11)
+  target_link_libraries(${CEF_TARGET} PRIVATE PGloveAdblock libcef_lib libcef_dll_wrapper ${CEF_STANDARD_LIBS} X11::X11 ${CMAKE_DL_LIBS} pthread m rt)
+  add_dependencies(${CEF_TARGET} pglove_adblock_build)
   set_target_properties(${CEF_TARGET} PROPERTIES
     INSTALL_RPATH "$ORIGIN"
     BUILD_WITH_INSTALL_RPATH TRUE
@@ -89,7 +111,8 @@ elseif(OS_MACOSX OR OS_MAC)
   SET_EXECUTABLE_TARGET_PROPERTIES(${CEF_TARGET})
   target_compile_features(${CEF_TARGET} PRIVATE cxx_std_20)
   target_compile_definitions(${CEF_TARGET} PRIVATE CEF_USE_SANDBOX)
-  target_link_libraries(${CEF_TARGET} PRIVATE libcef_dll_wrapper ${CEF_STANDARD_LIBS})
+  target_link_libraries(${CEF_TARGET} PRIVATE PGloveAdblock libcef_dll_wrapper ${CEF_STANDARD_LIBS})
+  add_dependencies(${CEF_TARGET} pglove_adblock_build)
   set_target_properties(${CEF_TARGET} PROPERTIES
     MACOSX_BUNDLE_INFO_PLIST "${PGLOVE_INFO_PLIST}"
     MACOSX_BUNDLE_BUNDLE_NAME "PGlove"
@@ -98,8 +121,6 @@ elseif(OS_MACOSX OR OS_MAC)
   COPY_MAC_FRAMEWORK("${CEF_TARGET}" "${CEF_BINARY_DIR}"
     "${CEF_TARGET_OUT_DIR}/${PGLOVE_APP}")
 
-  # CEF on macOS launches renderer/GPU processes from dedicated helper app
-  # bundles. Generate each helper variant expected by this CEF distribution.
   foreach(_suffix_list ${CEF_HELPER_APP_SUFFIXES})
     string(REPLACE ":" ";" _suffix_list "${_suffix_list}")
     list(GET _suffix_list 0 _name_suffix)

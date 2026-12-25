@@ -7,9 +7,9 @@ It is not WebView2 and does not delegate page rendering to an installed browser.
 
 | Platform | Toolchain | Output |
 | --- | --- | --- |
-| Windows x64 | Windows 10/11, Visual Studio 2022 C++ workload, CMake 3.21+, Python 3 | Sandboxed host and staged runtime; packaged as a real NSIS setup executable |
-| Linux x64 | Ubuntu 22.04+ class environment, GCC 10+, CMake 3.21+, Ninja, X11/GTK development libraries | Portable .tar.gz binary archive |
-| macOS x64 | macOS 13+, Xcode toolchain supported by the pinned CEF release, CMake 3.21+ | Native .app bundle in a ZIP archive |
+| Windows x64 | Windows 10/11, Visual Studio 2022 C++ workload, CMake 3.21+, Python 3, stable Rust | Sandboxed host and staged runtime; packaged as a real NSIS setup executable |
+| Linux x64 | Ubuntu 22.04+ class environment, GCC 10+, CMake 3.21+, Ninja, X11/GTK development libraries, stable Rust | Portable .tar.gz binary archive |
+| macOS x64 | macOS 13+, Xcode toolchain supported by the pinned CEF release, CMake 3.21+, stable Rust | Native .app bundle in a ZIP archive |
 
 Use a complete official CEF standard binary distribution for the exact version
 in CEF_VERSION.txt. The matching libcef_dll_wrapper, headers, runtime libraries,
@@ -58,15 +58,19 @@ distribution. Do not apply setuid permissions to arbitrary files.
   view, and opens a fresh blank tab from the + control.
 - Back, forward, reload, home, address entry and Go are handled by the native
   browser process; page rendering remains in the embedded Chromium view.
+- Desktop requests pass through a CEF resource-request handler backed by
+  PGlove's Rust wrapper around Brave's adblock-rust library.
 
 ## Current product limitations
 
-This is the first native multi-tab slice, not a finished browser. Tabs are
-currently session-only and cannot yet be closed or restored. The standalone
-HTML/CSS/JavaScript start-page prototype is not connected to the CEF host.
-Persistent bookmarks/history, downloads, permission prompts, content filtering,
+The bundled ad rules are a small bootstrap list, not a maintained full
+subscription. There is no cosmetic filtering, redirect/scriptlet engine,
+per-site exception UI, or live block counter yet. Android WebView is not
+connected to this Rust engine. Tabs are session-only and cannot yet be closed
+or restored. Persistent bookmarks/history, downloads, permission prompts,
 the native UI bridge, automatic updates, code signing and release-grade install
-testing remain separate work.
+testing remain separate work. Tor routing and anonymity protections are not
+implemented.
 
 A successful CI compile proves that a native CEF binary was built; it does not
 prove full browser feature parity or production readiness. Every platform still

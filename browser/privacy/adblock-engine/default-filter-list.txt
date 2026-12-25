@@ -1,0 +1,10 @@
+! PGlove bootstrap advertising-domain rules.
+! Maintained by PGlove; this is intentionally a small starter list, not a
+! comprehensive EasyList/EasyPrivacy subscription.
+||doubleclick.net^
+||googlesyndication.com^
+||googleadservices.com^
+||adservice.google.com^
+||ads.yahoo.com^
+||adnxs.com^
+||amazon-adsystem.com^

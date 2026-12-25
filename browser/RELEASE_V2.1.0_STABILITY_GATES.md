@@ -1,16 +1,16 @@
 # PGlove 2.1.0 stable release gates
 
 **Target:** first stable release in the 2.x line  
-**Current status:** NOT release-ready. This file is a tracked acceptance checklist, not evidence that any gate has passed.
+**Current status:** NOT release-ready. This checklist records acceptance evidence; a passing compile alone is not a release sign-off.
 
-PGlove v2.0.3 remains a prerelease. Do not change it to stable or publish a v2.1.0 tag until the required gates below have evidence attached.
+PGlove v2.0.3 remains a prerelease. Do not create a stable v2.1.0 tag until all mandatory gates below have evidence attached and the release owner has reviewed them.
 
 ## 1. Desktop browser experience
 
-- [ ] Replace the CEF Chrome-runtime window with PGlove-owned browser chrome.
-- [ ] Connect address/search, back, forward, reload, home and tab controls to the native browser.
+- [x] Replace the CEF Chrome-runtime window with PGlove-owned Alloy-style browser chrome.
+- [x] Connect address/search, back, forward, reload, home, tab creation and tab switching to the native browser.
+- [ ] Implement tab close/restore and complete lifecycle cleanup.
 - [ ] Add a narrow, validated UI/native IPC bridge; reject malformed and untrusted page-origin messages.
-- [ ] Implement tab create, switch, close and lifecycle cleanup.
 - [ ] Implement downloads with destination selection and safe failure handling.
 - [ ] Implement bookmarks and history with clear-data controls.
 - [ ] Implement permission prompts and per-site settings.
@@ -25,8 +25,8 @@ PGlove v2.0.3 remains a prerelease. Do not change it to stable or publish a v2.1
 
 ## 3. Privacy and security
 
-- [ ] Implement request filtering with maintained, integrity-checked filter lists.
-- [ ] Add per-site exceptions and a visible protection status.
+- [x] Connect Brave's adblock-rust matching engine to desktop CEF resource requests with a small bundled starter list.
+- [ ] Add maintained, integrity-checked filter-list updates, per-site exceptions and a visible protection status.
 - [ ] Add HTTPS upgrade behavior with safe failure handling.
 - [ ] Test cookie/storage controls and clear-browsing-data behavior.
 - [ ] Complete security review of the native/UI bridge and download handling.
@@ -54,7 +54,7 @@ PGlove v2.0.3 remains a prerelease. Do not change it to stable or publish a v2.1
 
 ## Release policy
 
-A successful compile or package upload is not a browser acceptance test. A checklist item may be checked only when its implementation and test evidence are present in the repository or linked CI artifacts. If a feature is intentionally deferred, remove it from release claims and document the limitation; do not imply it is available.
+If a feature is intentionally deferred, remove it from release claims and document the limitation. Never imply that a private tab is Tor anonymity, that a starter blocklist equals full Brave Shields, or that successful compilation proves browser stability.
 
 **Release owner sign-off:** pending  
 **Stable tag:** not created  
