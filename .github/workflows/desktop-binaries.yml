@@ -79,7 +79,7 @@ jobs:
           CEF: $cefVersion
           Native PGlove toolbar/tabs and request-level ad blocking are included.
           The bundled ad rules are a small starter set, not comprehensive Shields parity.
-          " @ | Set-Content artifacts/stage/PGlove/BUILD-INFO.txt -Encoding utf8
+          "@ | Set-Content artifacts/stage/PGlove/BUILD-INFO.txt -Encoding utf8
       - name: Build real Windows installer
         shell: pwsh
         run: |
