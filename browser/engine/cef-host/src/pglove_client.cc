@@ -1,6 +1,7 @@
 #include "pglove_client.h"
 
 #include <string>
+#include <utility>
 
 #include "include/cef_app.h"
 #include "include/cef_browser.h"
@@ -16,8 +17,6 @@ extern "C" int pglove_adblock_should_block(
     const char* method);
 
 namespace {
-// CEF calls these lifecycle callbacks on the UI thread. Keep a process-wide
-// count because popup windows may use a separate PGloveClient instance.
 int g_open_browser_count = 0;
 
 std::string ResourceTypeName(CefRequest::ResourceType type) {
@@ -55,6 +54,8 @@ class PGloveAdblockRequestHandler final : public CefResourceRequestHandler {
       CefRefPtr<CefRequest> request,
       CefRefPtr<CefCallback> callback) override {
     CEF_REQUIRE_IO_THREAD();
+    (void)browser;
+    (void)callback;
     if (!request) return RV_CONTINUE;
 
     const std::string url = request->GetURL().ToString();
@@ -72,8 +73,7 @@ class PGloveAdblockRequestHandler final : public CefResourceRequestHandler {
     const int decision = pglove_adblock_should_block(
         url.c_str(), source_url.c_str(), resource_type.c_str(), method.c_str());
 
-    // Invalid/unsupported contexts fail open to preserve site compatibility.
-    // The Rust engine only returns 1 for a positively matched blocking rule.
+    // Unsupported or malformed contexts fail open for site compatibility.
     return decision == 1 ? RV_CANCEL : RV_CONTINUE;
   }
 
@@ -97,13 +97,12 @@ CefRefPtr<CefResourceRequestHandler> PGloveClient::GetResourceRequestHandler(
   (void)request;
   (void)is_navigation;
   (void)is_download;
-  (void)disable_default_handling;
+  disable_default_handling = false;
   return new PGloveAdblockRequestHandler(request_initiator.ToString());
 }
 
 void PGloveClient::OnTitleChange(CefRefPtr<CefBrowser> browser,
                                  const CefString& title) {
-  // The native PGlove window owns its toolbar and tab chrome.
   (void)browser;
   (void)title;
 }
