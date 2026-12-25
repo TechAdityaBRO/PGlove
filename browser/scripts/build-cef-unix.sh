@@ -21,6 +21,8 @@ if [[ "${OSTYPE:-}" == darwin* ]]; then
   [[ -f "${CEF_ROOT}/LICENSE.txt" ]] || { echo "CEF LICENSE.txt is missing from the pinned distribution." >&2; exit 1; }
   mkdir -p "${APP}/Contents/Resources"
   cp "${CEF_ROOT}/LICENSE.txt" "${APP}/Contents/Resources/CEF-LICENSE.txt"
+  cp "${ROOT}/browser/privacy/THIRD_PARTY_NOTICES.md" "${APP}/Contents/Resources/THIRD-PARTY-NOTICES.txt"
+  cp "${ROOT}/browser/privacy/licenses/MPL-2.0.txt" "${APP}/Contents/Resources/MPL-2.0.txt"
   printf 'PGlove native CEF host\nCEF: %s\nPlatform: macOS x64\n' "$(sed -n '2p' "${HOST_DIR}/CEF_VERSION.txt")" > "${APP}/Contents/Resources/BUILD-INFO.txt"
   ditto -c -k --sequesterRsrc --keepParent "${APP}" "${ROOT}/build/PGlove-macos.zip"
 else
@@ -33,6 +35,8 @@ else
   done
   [[ -f "${CEF_ROOT}/LICENSE.txt" ]] || { echo "CEF LICENSE.txt is missing from the pinned distribution." >&2; exit 1; }
   cp "${CEF_ROOT}/LICENSE.txt" "${OUT}/CEF-LICENSE.txt"
+  cp "${ROOT}/browser/privacy/THIRD_PARTY_NOTICES.md" "${OUT}/THIRD-PARTY-NOTICES.txt"
+  cp "${ROOT}/browser/privacy/licenses/MPL-2.0.txt" "${OUT}/MPL-2.0.txt"
   printf 'PGlove native CEF host\nCEF: %s\nPlatform: Linux x64\n' "$(sed -n '2p' "${HOST_DIR}/CEF_VERSION.txt")" > "${OUT}/BUILD-INFO.txt"
   chmod 4755 "${OUT}/chrome-sandbox"
   tar -C "${OUT}" -czf "${ROOT}/build/PGlove-linux-x64.tar.gz" .
