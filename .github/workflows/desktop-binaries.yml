@@ -74,6 +74,8 @@ jobs:
           New-Item -ItemType Directory -Force artifacts/stage/PGlove | Out-Null
           Copy-Item "$out/*" artifacts/stage/PGlove -Recurse -Force
           Copy-Item (Join-Path $env:CEF_ROOT "LICENSE.txt") artifacts/stage/PGlove/CEF-LICENSE.txt -ErrorAction Stop
+          Copy-Item browser/privacy/THIRD_PARTY_NOTICES.md artifacts/stage/PGlove/THIRD-PARTY-NOTICES.txt -ErrorAction Stop
+          Copy-Item browser/privacy/licenses/MPL-2.0.txt artifacts/stage/PGlove/MPL-2.0.txt -ErrorAction Stop
           @"
           PGlove ${{ needs.resolve-version.outputs.version }} Windows x64
           CEF: $cefVersion
