@@ -8,7 +8,7 @@ It is not WebView2 and does not delegate page rendering to an installed browser.
 | Platform | Toolchain | Output |
 | --- | --- | --- |
 | Windows x64 | Windows 10/11, Visual Studio 2022 C++ workload, CMake 3.21+, Python 3, stable Rust | Sandboxed host and staged runtime; packaged as a real NSIS setup executable |
-| Linux x64 | Ubuntu 22.04+ class environment, GCC 10+, CMake 3.21+, Ninja, X11/GTK development libraries, stable Rust | Portable .tar.gz binary archive |
+| Linux x64 | Ubuntu 22.04+ class environment, GCC 10+, CMake 3.21+, Ninja, GTK/X11 development libraries, stable Rust | Portable .tar.gz archive; Arch `.pkg.tar.zst` built in CI |
 | macOS x64 | macOS 13+, Xcode toolchain supported by the pinned CEF release, CMake 3.21+, stable Rust | Native .app bundle in a ZIP archive |
 
 Use a complete official CEF standard binary distribution for the exact version
@@ -46,7 +46,7 @@ PGlove directory, run:
 Do this only for the matching chrome-sandbox binary from the verified CEF
 distribution. Do not apply setuid permissions to arbitrary files.
 
-## Native process architecture
+## Arch Linux / Hyprland\n\nPGlove provides an Arch `PKGBUILD` in `browser/packaging/arch`. It installs the\nverified runtime under `/opt/pglove`, adds a launcher and desktop entry, and\ndeclares the shared libraries required by the bundled CEF runtime. The Linux\nhost requests Chromium Ozone auto-selection so Wayland sessions can use the\nnative backend when it is included in the pinned CEF build, with XWayland as\nthe compatibility path. This does not replace a real Hyprland launch test.\n\n## Native process architecture
 
 - Windows uses CEF's sandbox bootstrap executable and client DLL.
 - Linux uses one executable for browser and Chromium subprocess dispatch.
