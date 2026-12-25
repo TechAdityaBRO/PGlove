@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PGlove Features - Legacy v1.x and Chromium v2.0 | PGlove</title>
-<meta name="description" content="PGlove browser project features across two tracks: legacy Tauri 2/Rust v1.x and next-generation Chromium/CEF desktop plus Android System WebView development.">
+<title>PGlove Features — legacy v1.x and Chromium v2.1 development | PGlove</title>
+<meta name="description" content="PGlove browser features across the legacy v1.x line and the active Chromium/CEF desktop and Android System WebView development tracks.">
 <meta name="keywords" content="PGlove features, Tauri 2 browser, Rust browser, WebView2 per-tab isolation, privacy browser, no telemetry, open source browser, Made in India">
 <meta name="author" content="Aditya Kumar Sethi (TechAdityaBRO)">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
@@ -238,9 +238,18 @@ footer a:hover{text-decoration:underline}
 
   <div class="note info">
     <b>PGlove has two browser tracks.</b>
-    The Tauri 2 / Rust / WebView2 features below describe the legacy v1.x line (v1.0.3 is its last stable release). PGlove 2.0 is a separate project using Chromium Embedded Framework on desktop and Android System WebView on Android. Its UI and browser workflows are still being integrated and tested.
+    The Tauri 2 / Rust / WebView2 features below describe the legacy v1.x line (v1.0.3 is its last stable release). The active v2.1 development track is a separate Chromium Embedded Framework desktop browser plus an Android System WebView app. Native desktop tabs and an initial ad-block request pipeline are in source; platform validation and core workflows remain release gates.
     <div class="card-actions"><a href="/roadmap.html" class="btn btn-ghost btn-sm">See the current roadmap</a><a href="https://github.com/TechAdityaBRO/PGlove/releases" class="btn btn-primary btn-sm" target="_blank" rel="noopener">Check downloads</a></div>
   </div>
+
+  <h2 class="block-title">Current v2.1 development track</h2>
+  <p class="block-sub">These are the capabilities being built in the next-generation browser. The status labels distinguish source implementation from release-verified behaviour.</p>
+  <div class="grid">
+    <div class="card c-dev"><span class="card-ico">&#128421;</span><h3>Native CEF desktop shell</h3><p>Windows, Linux and macOS use a native CEF host with PGlove-owned navigation and tab controls. Clean platform builds and interactive lifecycle tests remain required.</p><div class="code-block">Chromium Embedded Framework · C++</div></div>
+    <div class="card c-dev"><span class="card-ico">&#128257;</span><h3>Tab lifecycle</h3><p>Per-tab close controls, active-tab switching, a replacement blank tab after closing the last tab, and shutdown requests for all tabs are implemented in source. Runtime validation is still pending.</p></div>
+    <div class="card c-dev"><span class="card-ico">&#128737;</span><h3>Initial request filtering</h3><p>The desktop CEF request pipeline uses the Rust adblock engine and a small bundled starter list. It is not full Brave Shields parity and does not yet include cosmetic filtering or remote list updates.</p></div>
+  </div>
+  <div class="note info"><b>Not available yet:</b> Session restore, persistent bookmarks/history, downloads, per-site protection controls, Tor routing/anonymity mode, built-in crypto wallet and Android parity. Follow the <a href="/roadmap.html">roadmap</a> and <a href="/performance.html">performance targets</a> for acceptance criteria.</div>
 
   <h2 class="block-title"><span class="tr">Under the hood<span class="hi">अंदर से</span></span></h2>
   <p class="block-sub"><span class="tr">The parts that make PGlove behave differently from the browsers it replaces.<span class="hi">वे हिस्से जो पीग्लव को उन ब्राउज़रों से अलग बनाते हैं जिनकी यह जगह लेता है।</span></span></p>
@@ -293,7 +302,7 @@ footer a:hover{text-decoration:underline}
     <b><span class="tr">Experimental by design.<span class="hi">डिज़ाइन से ही प्रयोगात्मक।</span></span></b>
     <span class="tr">PGlove calls itself experimental because it is. Nighty builds are unstable and may lose data. Keep backups of anything you cannot afford to lose.<span class="hi hi-long">पीग्लव खुद को प्रयोगात्मक कहता है क्योंकि यह सच है। नाइटी बिल्ड अस्थिर हैं और डेटा खो सकते हैं। जो कुछ भी आप नहीं खोना चाहेंगे, उसका बैकअप रखें।</span></span>
     <div class="card-actions">
-      <a href="/#download" class="btn btn-primary btn-sm"><i class="fas fa-download"></i> <span class="tr">Get stable v1.0.3<span class="hi">स्थिर v1.0.3 लें</span></span></a>
+      <a href="/#download" class="btn btn-primary btn-sm"><i class="fas fa-download"></i> <span class="tr">Legacy stable v1.0.3<span class="hi">स्थिर v1.0.3 लें</span></span></a>
       <a href="/terms/" class="btn btn-ghost btn-sm"><i class="fas fa-file-contract"></i> <span class="tr">Terms<span class="hi">नियम</span></span></a>
     </div>
   </div>
