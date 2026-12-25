@@ -118,11 +118,19 @@ jobs:
         run: |
           chmod +x browser/scripts/fetch-cef-unix.sh
           CEF_PLATFORM=linux64 ./browser/scripts/fetch-cef-unix.sh
-      - name: Build and package Linux binary
+      - name: Build, package and verify Linux binary
         shell: bash
         run: |
           chmod +x browser/scripts/build-cef-unix.sh
           ./browser/scripts/build-cef-unix.sh
+          out="build/cef-host/Release"
+          for runtime in "$out/PGlove" "$out/libcef.so"; do
+            ldd "$runtime" | tee -a build/linux-runtime-dependencies.txt
+            if ldd "$runtime" | grep -q "not found"; then
+              echo "Unresolved Linux runtime dependency: $runtime" >&2
+              exit 1
+            fi
+          done
           mkdir -p artifacts
           mv build/PGlove-linux-x64.tar.gz "artifacts/PGlove-linux-x64-v${{ needs.resolve-version.outputs.version }}.tar.gz"
           sha256sum artifacts/*.tar.gz > artifacts/SHA256SUMS.txt
@@ -130,6 +138,46 @@ jobs:
         with:
           name: PGlove-Linux-x64-${{ needs.resolve-version.outputs.version }}
           path: artifacts/*
+          if-no-files-found: error
+          retention-days: 30
+
+  arch-package:
+    name: Arch Linux package (.pkg.tar.zst)
+    needs: [resolve-version, linux-binary]
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: PGlove-Linux-x64-${{ needs.resolve-version.outputs.version }}
+          path: artifacts/linux
+      - name: Build and validate Arch package
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          pacman -Syu --noconfirm
+          pacman -S --needed --noconfirm base-devel sudo
+          archive="PGlove-linux-x64-v${{ needs.resolve-version.outputs.version }}.tar.gz"
+          install -m 0644 "artifacts/linux/$archive" "browser/packaging/arch/$archive"
+          digest="$(sha256sum "browser/packaging/arch/$archive" | awk '{print $1}')"
+          useradd --create-home builder
+          printf 'builder ALL=(ALL) NOPASSWD: /usr/bin/pacman\n' > /etc/sudoers.d/pglove-builder
+          chmod 0440 /etc/sudoers.d/pglove-builder
+          chown -R builder:builder "$GITHUB_WORKSPACE"
+          runuser -u builder -- env \
+            PGLOVE_VERSION="${{ needs.resolve-version.outputs.version }}" \
+            PGLOVE_ARCHIVE_SHA256="$digest" \
+            bash -lc 'cd "$GITHUB_WORKSPACE/browser/packaging/arch" && makepkg --cleanbuild --syncdeps --noconfirm'
+          mkdir -p artifacts/arch
+          cp browser/packaging/arch/*.pkg.tar.zst artifacts/arch/
+          pacman -Qp artifacts/arch/*.pkg.tar.zst
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PGlove-Arch-x86_64-${{ needs.resolve-version.outputs.version }}
+          path: artifacts/arch/*.pkg.tar.zst
           if-no-files-found: error
           retention-days: 30
 
@@ -163,7 +211,7 @@ jobs:
 
   publish-release:
     name: Create tag and publish GitHub Release
-    needs: [resolve-version, windows-installer, linux-binary, macos-binary]
+    needs: [resolve-version, windows-installer, linux-binary, arch-package, macos-binary]
     if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
@@ -187,6 +235,11 @@ jobs:
         with:
           name: PGlove-macOS-x64-${{ needs.resolve-version.outputs.version }}
           path: artifacts/macos
+      - name: Download Arch Linux package
+        uses: actions/download-artifact@v4
+        with:
+          name: PGlove-Arch-x86_64-${{ needs.resolve-version.outputs.version }}
+          path: artifacts/arch
       - name: Create version tag for manual releases
         if: github.event_name == 'workflow_dispatch'
         uses: actions/github-script@v7
@@ -226,3 +279,4 @@ jobs:
             artifacts/windows/*
             artifacts/linux/*
             artifacts/macos/*
+            artifacts/arch/*
