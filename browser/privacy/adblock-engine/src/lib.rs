@@ -1,12 +1,15 @@
-//! PGlove's small, defensive wrapper around Brave's adblock-rust engine.
+//! PGlove's defensive wrapper around Brave's adblock-rust engine.
 //!
-//! This crate deliberately accepts filter-list text from the caller. It does not
-//! download remote lists, execute filter resources, or change browser traffic.
-//! A native CEF/Android adapter must be added and tested before blocking is active.
+//! The default list is a small PGlove-maintained bootstrap list. It is not a
+//! replacement for EasyList/EasyPrivacy or Brave Shields' maintained lists.
+//! Filter-list updates are deliberately not fetched by this library.
 
 use adblock::lists::ParseOptions;
 use adblock::request::Request;
 use adblock::{Engine, FilterSet};
+use std::cell::RefCell;
+use std::ffi::CStr;
+use std::os::raw::c_char;
 
 const MAX_FILTER_LIST_BYTES: usize = 4 * 1024 * 1024;
 const MAX_URL_BYTES: usize = 16 * 1024;
@@ -16,6 +19,14 @@ const REQUEST_TYPES: &[&str] = &[
     "other", "ping", "popup", "script", "stylesheet", "subdocument", "websocket",
     "xmlhttprequest",
 ];
+
+const DEFAULT_FILTER_LIST: &str = include_str!("../default-filter-list.txt");
+
+thread_local! {
+    // CEF invokes resource callbacks on IO threads. A thread-local immutable
+    // engine avoids a global lock on every request and keeps Engine thread-local.
+    static DEFAULT_ENGINE: RefCell<Option<FilterEngine>> = const { RefCell::new(None) };
+}
 
 /// Errors returned for invalid or oversized browser inputs.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -34,9 +45,6 @@ pub struct FilterEngine {
 
 impl FilterEngine {
     /// Compile caller-supplied filter lists into an immutable matching engine.
-    ///
-    /// Filter lists are treated as untrusted input and size-limited before parsing.
-    /// The caller is responsible for authenticating and updating list contents.
     pub fn from_filter_lists(lists: &[&str]) -> Result<Self, FilterError> {
         let mut set = FilterSet::new(false);
 
@@ -53,10 +61,6 @@ impl FilterEngine {
     }
 
     /// Return whether a request should be blocked by the loaded network rules.
-    ///
-    /// Only HTTP(S) requests are considered. Invalid inputs return an error so
-    /// the browser adapter can make an explicit, documented decision rather
-    /// than silently treating malformed input as a successful match.
     pub fn should_block(
         &self,
         url: &str,
@@ -90,9 +94,49 @@ impl FilterEngine {
     }
 }
 
+/// Check a request using PGlove's bundled bootstrap rules.
+///
+/// # Safety
+/// Every pointer must be non-null and point to a valid NUL-terminated UTF-8
+/// string for the duration of this call. CEF's std::string::c_str() satisfies
+/// this contract.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pglove_adblock_should_block(
+    url: *const c_char,
+    source_url: *const c_char,
+    request_type: *const c_char,
+    method: *const c_char,
+) -> i32 {
+    if url.is_null() || source_url.is_null() || request_type.is_null() || method.is_null() {
+        return -1;
+    }
+
+    let (url, source_url, request_type, method) = unsafe {
+        let Ok(url) = CStr::from_ptr(url).to_str() else { return -1 };
+        let Ok(source_url) = CStr::from_ptr(source_url).to_str() else { return -1 };
+        let Ok(request_type) = CStr::from_ptr(request_type).to_str() else { return -1 };
+        let Ok(method) = CStr::from_ptr(method).to_str() else { return -1 };
+        (url, source_url, request_type, method)
+    };
+
+    DEFAULT_ENGINE.with(|slot| {
+        let mut slot = slot.borrow_mut();
+        if slot.is_none() {
+            *slot = FilterEngine::from_filter_lists(&[DEFAULT_FILTER_LIST]).ok();
+        }
+        let Some(engine) = slot.as_ref() else { return -1 };
+        match engine.should_block(url, source_url, request_type, method) {
+            Ok(true) => 1,
+            Ok(false) => 0,
+            Err(_) => -1,
+        }
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::ffi::CString;
 
     const TEST_FILTERS: &str = "||ads.example^\n@@||ads.example/allowed.js$script";
 
@@ -152,5 +196,22 @@ mod tests {
             FilterEngine::from_filter_lists(&[&too_large]).err(),
             Some(FilterError::FilterListTooLarge)
         );
+    }
+
+    #[test]
+    fn ffi_uses_bundled_default_rules() {
+        let url = CString::new("https://doubleclick.net/ad.js").unwrap();
+        let source = CString::new("https://publisher.example/").unwrap();
+        let kind = CString::new("script").unwrap();
+        let method = CString::new("GET").unwrap();
+        let result = unsafe {
+            pglove_adblock_should_block(
+                url.as_ptr(),
+                source.as_ptr(),
+                kind.as_ptr(),
+                method.as_ptr(),
+            )
+        };
+        assert_eq!(result, 1);
     }
 }
