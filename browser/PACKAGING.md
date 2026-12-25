@@ -1,6 +1,6 @@
 # PGlove packaging plan
 
-**Status:** Packaging design only. No installable application exists yet.
+**Status:** Native desktop build pipeline with an Arch Linux package target. The Arch package is CI-built from the verified Linux x64 CEF archive; a clean-machine install and launch test is still required before calling it production-ready.
 
 This repository currently contains the website/distribution project and the
 initial browser workspace. Do not publish placeholder or empty files with
@@ -13,7 +13,7 @@ launchable application and its required runtime components.
 | --- | --- | --- |
 | Windows x64 | NSIS setup `.exe` | Windows GitHub Actions runner |
 | Android | `.apk` | Linux or macOS runner with Android SDK/NDK |
-| Debian/Ubuntu x64 | `.deb` | Ubuntu Linux runner |
+| Arch Linux x64 | `.pkg.tar.zst` | Arch Linux container using makepkg |\n| Debian/Ubuntu x64 | `.deb` | Ubuntu Linux runner |
 | Fedora/RHEL x64 | `.rpm` | Linux runner with RPM tooling |
 | macOS | `.dmg` | macOS runner |
 
@@ -51,11 +51,11 @@ Build on native runners where possible:
 Suggested GitHub Actions matrix:
 
 - `windows-latest`: NSIS `.exe`
-- `ubuntu-latest`: `.deb` and `.rpm`
+- Arch Linux container: `.pkg.tar.zst` from the verified Linux CEF archive\n- `ubuntu-latest`: `.deb` and `.rpm`
 - `macos-latest`: `.dmg`
 - Android SDK-enabled runner: debug/test APK first, then signed release APK
 
-## Release signing
+## Arch Linux package\n\nThe `browser/packaging/arch` directory contains a `PKGBUILD`, launcher and\ndesktop entry. CI builds the package from the Linux binary artifact and passes\nits computed SHA-256 digest to makepkg. The package installs under\n`/opt/pglove`, registers `/usr/bin/pglove`, and preserves CEF's root-owned\nsetuid sandbox helper. See that directory's README for local build steps.\n\n## Release signing
 
 - Android release APKs must be signed with a protected release key. Never commit
   keystores, passwords or signing secrets.

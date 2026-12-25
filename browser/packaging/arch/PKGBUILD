@@ -1,0 +1,66 @@
+# Maintainer: PGlove contributors
+pkgname=pglove-bin
+pkgver="${PGLOVE_VERSION:-2.1.0}"
+pkgrel=1
+pkgdesc="PGlove native Chromium browser (CEF) for Arch Linux"
+arch=('x86_64')
+url="https://github.com/TechAdityaBRO/PGlove"
+license=('BSD-3-Clause')
+depends=(
+  'alsa-lib'
+  'at-spi2-core'
+  'cairo'
+  'dbus'
+  'expat'
+  'fontconfig'
+  'freetype2'
+  'gcc-libs'
+  'glib2'
+  'gtk3'
+  'libcups'
+  'libdrm'
+  'libpulse'
+  'libx11'
+  'libxcb'
+  'libxcomposite'
+  'libxdamage'
+  'libxext'
+  'libxfixes'
+  'libxkbcommon'
+  'libxrandr'
+  'libxrender'
+  'libxshmfence'
+  'libxss'
+  'libxtst'
+  'mesa'
+  'nss'
+  'pango'
+  'zlib'
+)
+optdepends=(
+  'xdg-utils: open external links with the desktop default application'
+)
+options=('!strip')
+_archive="PGlove-linux-x64-v${pkgver}.tar.gz"
+source=("${_archive}")
+sha256sums=("${PGLOVE_ARCHIVE_SHA256:?Set PGLOVE_ARCHIVE_SHA256 to the verified Linux archive SHA-256}")
+
+package() {
+  install -d "${pkgdir}/opt/pglove"
+  tar -xzf "${srcdir}/${_archive}" -C "${pkgdir}/opt/pglove"
+
+  test -x "${pkgdir}/opt/pglove/PGlove"
+  test -f "${pkgdir}/opt/pglove/libcef.so"
+  test -f "${pkgdir}/opt/pglove/chrome-sandbox"
+
+  install -Dm755 "${srcdir}/pglove-launcher" "${pkgdir}/usr/bin/pglove"
+  install -Dm644 "${srcdir}/pglove.desktop" "${pkgdir}/usr/share/applications/pglove.desktop"
+
+  # CEF's verified chrome-sandbox helper must remain root-owned and setuid.
+  chown 0:0 "${pkgdir}/opt/pglove/chrome-sandbox"
+  chmod 4755 "${pkgdir}/opt/pglove/chrome-sandbox"
+
+  install -Dm644 "${pkgdir}/opt/pglove/CEF-LICENSE.txt" "${pkgdir}/usr/share/licenses/${pkgname}/CEF-LICENSE.txt"
+  install -Dm644 "${pkgdir}/opt/pglove/THIRD-PARTY-NOTICES.txt" "${pkgdir}/usr/share/licenses/${pkgname}/THIRD-PARTY-NOTICES.txt"
+  install -Dm644 "${pkgdir}/opt/pglove/MPL-2.0.txt" "${pkgdir}/usr/share/licenses/${pkgname}/MPL-2.0.txt"
+}
