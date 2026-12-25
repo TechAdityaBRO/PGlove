@@ -7,7 +7,7 @@
 use adblock::lists::ParseOptions;
 use adblock::request::Request;
 use adblock::{Engine, FilterSet};
-use std::cell::RefCell;
+use std::sync::OnceLock;
 use std::ffi::CStr;
 use std::os::raw::c_char;
 
@@ -25,7 +25,7 @@ const DEFAULT_FILTER_LIST: &str = include_str!("../default-filter-list.txt");
 thread_local! {
     // CEF invokes resource callbacks on IO threads. A thread-local immutable
     // engine avoids a global lock on every request and keeps Engine thread-local.
-    static DEFAULT_ENGINE: RefCell<Option<FilterEngine>> = const { RefCell::new(None) };
+    static DEFAULT_ENGINE: OnceLock<Option<FilterEngine>> = const { OnceLock::new() };
 }
 
 /// Errors returned for invalid or oversized browser inputs.
@@ -120,11 +120,16 @@ pub unsafe extern "C" fn pglove_adblock_should_block(
     };
 
     DEFAULT_ENGINE.with(|slot| {
-        let mut slot = slot.borrow_mut();
-        if slot.is_none() {
-            *slot = FilterEngine::from_filter_lists(&[DEFAULT_FILTER_LIST]).ok();
-        }
-        let Some(engine) = slot.as_ref() else { return -1 };
+        // Compile the bundled rules once per CEF IO thread. OnceLock provides
+        // read-only access after initialization, avoiding a RefCell mutable
+        // borrow on every resource request while retaining lock-free TLS use.
+        let Some(engine) = slot
+            .get_or_init(|| FilterEngine::from_filter_lists(&[DEFAULT_FILTER_LIST]).ok())
+            .as_ref()
+        else {
+            return -1;
+        };
+
         match engine.should_block(url, source_url, request_type, method) {
             Ok(true) => 1,
             Ok(false) => 0,
