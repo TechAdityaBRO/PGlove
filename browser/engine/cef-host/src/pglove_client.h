@@ -4,6 +4,7 @@
 #include "include/cef_display_handler.h"
 #include "include/cef_life_span_handler.h"
 #include "include/cef_request_handler.h"
+#include "include/cef_resource_request_handler.h"
 
 class PGloveClient final : public CefClient,
                            public CefDisplayHandler,
