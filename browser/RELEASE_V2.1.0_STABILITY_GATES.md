@@ -9,7 +9,9 @@ PGlove v2.0.3 remains a prerelease. Do not create a stable v2.1.0 tag until all 
 
 - [x] Replace the CEF Chrome-runtime window with PGlove-owned Alloy-style browser chrome.
 - [x] Connect address/search, back, forward, reload, home, tab creation and tab switching to the native browser.
-- [ ] Implement tab close/restore and complete lifecycle cleanup.
+- [x] Implement per-tab close controls, close the underlying CEF browser, keep a replacement tab when the last tab closes, and request closure of every tab on window shutdown.
+- [ ] Validate tab close with beforeunload handlers, multiple tabs, last-tab replacement and window shutdown on every supported desktop platform.
+- [ ] Implement session restore.
 - [ ] Add a narrow, validated UI/native IPC bridge; reject malformed and untrusted page-origin messages.
 - [ ] Implement downloads with destination selection and safe failure handling.
 - [ ] Implement bookmarks and history with clear-data controls.
