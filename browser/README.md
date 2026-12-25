@@ -27,10 +27,12 @@ Linux x64 and macOS x64 Release packages. CEF embeds Chromium and runs browser,
 renderer and GPU processes. The Windows build keeps CEF sandboxing enabled and
 uses its bootstrap executable.
 
-This is not WebView2. The native tab strip creates separate CEF BrowserViews,
-allows tab selection and creates new blank tabs. Tab closing/restoration,
-persistent bookmarks/history, downloads, permissions, content protection and
-the custom start-page bridge are not implemented yet. Android remains a
+This is not WebView2. The native tab strip creates separate CEF BrowserViews, supports tab selection,
+creates blank tabs and now has per-tab close controls. Closing a tab closes its
+underlying CEF browser; closing the last tab creates a fresh blank tab, and
+window shutdown asks every tab to close. Session restoration, persistent
+bookmarks/history, downloads, permissions, and the custom start-page bridge
+remain unimplemented. Android remains a
 separate System WebView application.
 
 The selected CEF version baseline is recorded in
@@ -73,7 +75,7 @@ browser launch, engine compatibility or sandbox correctness.
 ## Next engineering gates
 
 1. Get clean Windows, Linux and macOS CEF builds for the native tabs change.
-2. Add tab close, active-tab state, and session restore.
+2. Validate tab close and multi-browser shutdown on Windows, Linux and macOS; then add session restore.
 3. Connect PGlove's own start page through a narrow, validated native bridge.
 4. Implement downloads, permission prompts, persistent bookmarks and history.
 5. Add request filtering and per-site protection controls.
