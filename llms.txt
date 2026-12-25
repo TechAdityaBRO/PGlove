@@ -1,52 +1,51 @@
 # PGlove
 
-> PGlove is a free, open-source, themeable browser for Windows built on a real Tauri 2 and Rust core with per-tab WebView2 isolation. No telemetry, no analytics, no tracking, no paid tier. Licensed BSD 3-Clause. Made in India for the world, for next zen internet exploration. Stable release v1.0.3.
+> PGlove is an open-source browser project. The active next-generation track uses Chromium Embedded Framework (CEF) for desktop Windows, Linux and macOS, with a separate Android System WebView app. The legacy Tauri 2/Rust/WebView2 v1.x line remains archived; v1.0.3 is its last stable release. The v2.1 development track is not yet declared stable.
 
-## Key Pages
+## Current project status
 
-- [Homepage](https://pglove.jo3.org/): The whole product in one page — features, downloads, ecosystem, team, credits and support.
-- [v1.0.4 Archive](https://pglove.jo3.org/v1.0.4/): The archived Pokemon-themed release, with 151 hand-drawn 8-bit icons and type-based colour schemes. Permanently available with its source.
-- [Privacy Policy](https://pglove.jo3.org/privacy/): What PGlove collects (nothing), third-party services, cookies, and your data rights.
-- [Terms & Conditions](https://pglove.jo3.org/terms/): BSD 3-Clause licence, acceptable use, intellectual property, warranty disclaimer and liability.
-- [Security Policy](https://pglove.jo3.org/security.txt): Disclosure contact and supported versions, per RFC 9116.
-- [robots.txt](https://pglove.jo3.org/robots.txt): Crawler policy.
+- Native CEF desktop host with PGlove-owned navigation and tab UI.
+- Per-tab close controls and multi-tab shutdown handling are implemented in source; platform runtime validation remains a release gate.
+- Desktop request filtering integrates the Rust adblock engine with a small bundled starter list. This is not full Brave Shields parity.
+- Android is a separate System WebView application and does not yet share desktop feature parity.
+- Session restore, persistent bookmarks/history, downloads, per-site protection controls, Tor routing, and built-in wallet support are not currently available.
+- Do not treat a merged PR, successful CI job, or version tag as proof of a stable release. Check the official Releases page for published packages.
 
-## Features
+## Engineering targets
 
-- [Features](https://pglove.jo3.org/#features): Real Tauri 2 core, per-tab isolation, themeable engine, no telemetry, runs on 4 GB RAM.
-- [Extensions](https://pglove.jo3.org/#extensions): Theme layer explained — Pokemon, Minecraft, GTA 6 and Vice City.
-- [Nexa Search](https://pglove.jo3.org/#nexa): Search the web, find the signal. Search integration built by the same team.
+- Speedometer 3.1: median score >= 42 from at least five valid runs on the actual PGlove CEF build, in one documented test environment. This is a target, not a measured score.
+- Desktop release readiness: clean native builds and interactive smoke tests on Windows, Linux and macOS.
+- Privacy: test TLS handling, permission defaults, request filtering, tab lifecycle and shutdown. Any future anonymity mode must pass DNS, IPv6, WebRTC and proxy-failure leak tests before it is advertised.
+- Product completeness: session restore, downloads, bookmarks, history and clear-data controls with privacy-aware behaviour.
 
-## Releases
+## Reference projects
 
-- [Roadmap](https://pglove.jo3.org/roadmap.html): Every version, what it did, what happened to it, and why v1.0.5–1.0.7 are paused pending funding.
-- [Download](https://pglove.jo3.org/#download): Stable v1.0.3 via NPM, NuGet, Winget (pending), itch.io and the Internet Archive.
+- Brave: content-blocking and per-site protection UX reference; PGlove does not currently match it.
+- Tor Browser: anonymity and anti-leak architecture reference; PGlove has no Tor routing or anonymity mode.
+- Microsoft Edge: compatibility and responsiveness reference; no speed equivalence is claimed.
+- Corion: lightweight-browser architecture reference; no benchmark equivalence is claimed.
+- MetaMask: possible future wallet/extension ecosystem reference; PGlove has no built-in crypto wallet.
 
-## Project
+## Key pages
 
-- [Source on GitHub](https://github.com/TechAdityaBRO/PGlove): Canonical repository, BSD 3-Clause, issues and releases.
-- [Mirror on Codeberg](https://codeberg.org/TechAditya/PGlove/): Independent mirror of the same repository.
-- [Pokemon theme source](https://github.com/TechAdityaBRO/PGlove-Pokemon-Rust): The Rust source behind the v1.0.4 Pokemon theme.
-- [Humans](https://pglove.jo3.org/humans.txt): Team roster with roles and contact details.
+- [Homepage](https://pglove.jo3.org/)
+- [Features](https://pglove.jo3.org/features.html)
+- [Roadmap](https://pglove.jo3.org/roadmap.html)
+- [Performance Lab](https://pglove.jo3.org/performance.html)
+- [Release Centre](https://pglove.jo3.org/releases.html)
+- [Privacy Policy](https://pglove.jo3.org/privacy/)
+- [Security Policy](https://pglove.jo3.org/security.txt)
 
-## Ecosystem
+## Releases and source
 
-- [BRO GANG AI](https://brogang.techaditya.workers.dev): Next-generation AI assistant on Cloudflare Workers AI.
-- [BRO GANG](https://brogang.techaditya.workers.dev): Community founded in 2022 — gaming, tech and culture.
-- [Pro AI](https://progroupai.created.app/): AI assistant for everyone, built by the team.
-- [Nexa Search](https://nexasearch.pages.dev/): Search the web, find the signal.
-- [PGlove on itch.io](https://progroupco.itch.io/pglove): ProGroupco developer page.
+- [Official GitHub Releases](https://github.com/TechAdityaBRO/PGlove/releases)
+- [Canonical source repository](https://github.com/TechAdityaBRO/PGlove)
+- [Speedometer 3.1 acceptance protocol](https://github.com/TechAdityaBRO/PGlove/blob/main/browser/performance/SPEEDOMETER-3.1.md)
+- License: BSD 3-Clause for PGlove; third-party components retain their own licenses.
 
-## Community
+## Project facts
 
-- [Proton Meet](https://meet.proton.me/join/id-2TF92J77T0#pwd-i3LWO2keD76H): Encrypted video room for live dev sessions.
-- [Slack](https://join.slack.com/t/pglovebrowser/shared_invite/zt-4b78o71fo-LvyQ3u8uNQJjGd7M0Hoqqw): Async discussions, bug reports, feature requests.
-- [Matrix](https://matrix.to/#/#pglove:matrix.org): Decentralised encrypted chat.
-- [Contact](mailto:pglove@atomicmail.io): pglove@atomicmail.io.
-
-## Facts
-
-- Author: Aditya Kumar Sethi (TechAdityaBRO), with BRO GANG and D1M Studios.
-- Stack: Tauri 2, Rust, WebView2. Runs on Windows 10 or later, 64-bit.
-- Developed on 4 GB RAM, Tiny 10 LTSC, Intel UHD Graphics 600 and an Intel Celeron — small hardware can make big changes.
-- Pokémon and all related trademarks, characters and imagery belong to The Pokémon Company. PGlove is an unofficial fan project and is not affiliated with or endorsed by them.
+- Maintainer: TechAdityaBRO with contributors.
+- Desktop engine: Chromium Embedded Framework.
+- Android engine: Android System WebView.
+- The website distinguishes source implementation, runtime validation and published releases; feature parity and benchmark results are claimed only when verified.
