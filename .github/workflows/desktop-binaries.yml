@@ -168,6 +168,7 @@ jobs:
           chmod 0440 /etc/sudoers.d/pglove-builder
           chown -R builder:builder "$GITHUB_WORKSPACE"
           runuser -u builder -- env \
+            GITHUB_WORKSPACE="$GITHUB_WORKSPACE" \
             PGLOVE_VERSION="${{ needs.resolve-version.outputs.version }}" \
             PGLOVE_ARCHIVE_SHA256="$digest" \
             bash -lc 'cd "$GITHUB_WORKSPACE/browser/packaging/arch" && makepkg --cleanbuild --syncdeps --noconfirm'
