@@ -13,7 +13,8 @@ launchable application and its required runtime components.
 | --- | --- | --- |
 | Windows x64 | NSIS setup `.exe` | Windows GitHub Actions runner |
 | Android | `.apk` | Linux or macOS runner with Android SDK/NDK |
-| Arch Linux x64 | `.pkg.tar.zst` | Arch Linux container using makepkg |\n| Debian/Ubuntu x64 | `.deb` | Ubuntu Linux runner |
+| Arch Linux x64 | `.pkg.tar.zst` | Arch Linux container using makepkg |
+| Debian/Ubuntu x64 | `.deb` | Ubuntu Linux runner |
 | Fedora/RHEL x64 | `.rpm` | Linux runner with RPM tooling |
 | macOS | `.dmg` | macOS runner |
 
@@ -51,11 +52,20 @@ Build on native runners where possible:
 Suggested GitHub Actions matrix:
 
 - `windows-latest`: NSIS `.exe`
-- Arch Linux container: `.pkg.tar.zst` from the verified Linux CEF archive\n- `ubuntu-latest`: `.deb` and `.rpm`
+- Arch Linux container: `.pkg.tar.zst` from the verified Linux CEF archive
+- `ubuntu-latest`: `.deb` and `.rpm`
 - `macos-latest`: `.dmg`
 - Android SDK-enabled runner: debug/test APK first, then signed release APK
 
-## Arch Linux package\n\nThe `browser/packaging/arch` directory contains a `PKGBUILD`, launcher and\ndesktop entry. CI builds the package from the Linux binary artifact and passes\nits computed SHA-256 digest to makepkg. The package installs under\n`/opt/pglove`, registers `/usr/bin/pglove`, and preserves CEF's root-owned\nsetuid sandbox helper. See that directory's README for local build steps.\n\n## Release signing
+## Arch Linux package
+
+The `browser/packaging/arch` directory contains a `PKGBUILD`, launcher and
+desktop entry. CI builds the package from the Linux binary artifact and passes
+its computed SHA-256 digest to makepkg. The package installs under
+`/opt/pglove`, registers `/usr/bin/pglove`, and preserves CEF's root-owned
+setuid sandbox helper. See that directory's README for local build steps.
+
+## Release signing
 
 - Android release APKs must be signed with a protected release key. Never commit
   keystores, passwords or signing secrets.
