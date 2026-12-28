@@ -46,7 +46,16 @@ PGlove directory, run:
 Do this only for the matching chrome-sandbox binary from the verified CEF
 distribution. Do not apply setuid permissions to arbitrary files.
 
-## Arch Linux / Hyprland\n\nPGlove provides an Arch `PKGBUILD` in `browser/packaging/arch`. It installs the\nverified runtime under `/opt/pglove`, adds a launcher and desktop entry, and\ndeclares the shared libraries required by the bundled CEF runtime. The Linux\nhost requests Chromium Ozone auto-selection so Wayland sessions can use the\nnative backend when it is included in the pinned CEF build, with XWayland as\nthe compatibility path. This does not replace a real Hyprland launch test.\n\n## Native process architecture
+## Arch Linux / Hyprland
+
+PGlove provides an Arch `PKGBUILD` in `browser/packaging/arch`. It installs the
+verified runtime under `/opt/pglove`, adds a launcher and desktop entry, and
+declares the shared libraries required by the bundled CEF runtime. The Linux
+host requests Chromium Ozone auto-selection so Wayland sessions can use the
+native backend when it is included in the pinned CEF build, with XWayland as
+the compatibility path. This does not replace a real Hyprland launch test.
+
+## Native process architecture
 
 - Windows uses CEF's sandbox bootstrap executable and client DLL.
 - Linux uses one executable for browser and Chromium subprocess dispatch.
