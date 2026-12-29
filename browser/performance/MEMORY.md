@@ -21,12 +21,12 @@ before and after a change (same pages, same number of tabs, same idle wait).
 
 ## What this optimization changes
 
-- The Rust ad-block filter engine is compiled once per browser process and
-  shared immutably across CEF IO threads, instead of compiling one copy per
-  thread.
 - Switching tabs marks the previous CEF browser hidden and the selected one
   visible. This allows Chromium to throttle background rendering/work while
   preserving tab state.
+- The upstream adblock-rust 0.14 engine contains non-thread-safe state, so its
+  compiled instance must remain thread-local. A process-wide shared instance
+  was rejected by Rust's Send/Sync checks and is not part of this optimization.
 
 Hidden tabs still retain their renderer and page memory. This change does not
 claim to unload tabs or guarantee a fixed MiB reduction. Measure cold startup,
