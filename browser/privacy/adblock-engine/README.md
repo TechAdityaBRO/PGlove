@@ -11,11 +11,14 @@ resource handler that evaluates requests in CEF's IO thread callback. The
 handler maps CEF resource types to the filter engine's request types and passes
 the request URL plus initiator context through a narrow C ABI.
 
-The engine is linked into the CEF host by CMake. The bundled filter list is
-compiled once into a process-wide immutable Rust engine and shared by CEF IO
-threads. This avoids retaining one compiled copy per IO thread and does not add
-a mutex to the request path. A positive match cancels the request; unsupported
-or malformed contexts fail open to preserve browser compatibility.
+The engine is linked into the CEF host by CMake. CEF evaluates resource
+requests on its IO threads, and the wrapper keeps a lazily compiled engine in
+thread-local storage because adblock-rust 0.14 contains `RefCell`-backed state
+and does not implement `Send` or `Sync`. Do not move this engine into a
+process-wide static or share it between threads without replacing the upstream
+engine with a genuinely thread-safe design. A positive match cancels the
+request; unsupported or malformed contexts fail open to preserve browser
+compatibility.
 
 ## Default rules and limitations
 
