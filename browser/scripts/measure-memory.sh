@@ -7,4 +7,7 @@ if [[ $# -lt 1 || $# -gt 2 ]]; then
 fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-exec python3 "${ROOT}/browser/performance/memory_report.py" --pid "$1" "${2:-}"
+if [[ "${2:-}" == "--json" ]]; then
+  exec python3 "${ROOT}/browser/performance/memory_report.py" --pid "$1" --json
+fi
+exec python3 "${ROOT}/browser/performance/memory_report.py" --pid "$1"
