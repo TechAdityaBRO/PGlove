@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from memory_report import memory_kib, process_tree, read_process_stat
+from browser.performance.memory_report import memory_kib, process_tree, read_process_stat
 
 
 class MemoryReportTests(unittest.TestCase):
