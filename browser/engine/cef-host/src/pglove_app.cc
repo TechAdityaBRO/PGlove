@@ -298,8 +298,20 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
 
   void SwitchToTab(std::size_t index) {
     if (index >= tabs_.size() || tabs_[index].view == active_view_) return;
-    if (active_view_) content_->RemoveChildView(active_view_);
+
+    // Hidden tabs keep their page state, but Chromium can throttle their
+    // background rendering and related work instead of treating every tab as
+    // an actively visible page.
+    if (active_view_) {
+      const auto previous_browser = active_view_->GetBrowser();
+      if (previous_browser) previous_browser->GetHost()->WasHidden(true);
+      content_->RemoveChildView(active_view_);
+    }
+
     active_view_ = tabs_[index].view;
+    const auto next_browser = active_view_ ? active_view_->GetBrowser() : nullptr;
+    if (next_browser) next_browser->GetHost()->WasHidden(false);
+
     UpdateTabStyles();
     content_->AddChildView(active_view_);
     if (content_layout_) content_layout_->SetFlexForView(active_view_, 1);
