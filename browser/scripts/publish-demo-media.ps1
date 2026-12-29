@@ -63,6 +63,11 @@ if (-not $index.Contains('id="ci-demo-gallery"')) {
   if (-not $index.Contains($marker)) { throw "Website insertion marker not found: $marker" }
   $index = $index.Replace($marker, $section + $marker)
 
+  $navMarker = '<a href="#download" class="nav-cta">'
+  if ($index.Contains($navMarker) -and -not $index.Contains('href="#ci-demo-gallery"')) {
+    $index = $index.Replace($navMarker, '<a href="#ci-demo-gallery" class="nav-top">Live demo</a>' + $navMarker)
+  }
+
   $css = @'
 .pg-demo-gallery{position:relative;overflow:hidden}
 .pg-demo-gallery::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 12% 15%,rgba(139,77,255,.13),transparent 48%),radial-gradient(ellipse at 88% 85%,rgba(34,211,238,.08),transparent 42%)}
