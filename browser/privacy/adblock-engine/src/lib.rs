@@ -22,11 +22,10 @@ const REQUEST_TYPES: &[&str] = &[
 
 const DEFAULT_FILTER_LIST: &str = include_str!("../default-filter-list.txt");
 
-thread_local! {
-    // CEF invokes resource callbacks on IO threads. A thread-local immutable
-    // engine avoids a global lock on every request and keeps Engine thread-local.
-    static DEFAULT_ENGINE: OnceLock<Option<FilterEngine>> = const { OnceLock::new() };
-}
+// The compiled filter set is immutable after construction. Share one instance
+// across CEF IO threads instead of compiling and retaining a duplicate engine
+// on every thread (which multiplied filter-list memory use with thread count).
+static DEFAULT_ENGINE: OnceLock<Option<FilterEngine>> = OnceLock::new();
 
 /// Errors returned for invalid or oversized browser inputs.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -119,23 +118,18 @@ pub unsafe extern "C" fn pglove_adblock_should_block(
         (url, source_url, request_type, method)
     };
 
-    DEFAULT_ENGINE.with(|slot| {
-        // Compile the bundled rules once per CEF IO thread. OnceLock provides
-        // read-only access after initialization, avoiding a RefCell mutable
-        // borrow on every resource request while retaining lock-free TLS use.
-        let Some(engine) = slot
-            .get_or_init(|| FilterEngine::from_filter_lists(&[DEFAULT_FILTER_LIST]).ok())
-            .as_ref()
-        else {
-            return -1;
-        };
+    let Some(engine) = DEFAULT_ENGINE
+        .get_or_init(|| FilterEngine::from_filter_lists(&[DEFAULT_FILTER_LIST]).ok())
+        .as_ref()
+    else {
+        return -1;
+    };
 
-        match engine.should_block(url, source_url, request_type, method) {
-            Ok(true) => 1,
-            Ok(false) => 0,
-            Err(_) => -1,
-        }
-    })
+    match engine.should_block(url, source_url, request_type, method) {
+        Ok(true) => 1,
+        Ok(false) => 0,
+        Err(_) => -1,
+    }
 }
 
 #[cfg(test)]
@@ -218,5 +212,31 @@ mod tests {
             )
         };
         assert_eq!(result, 1);
+    }
+
+    #[test]
+    fn shared_engine_is_safe_across_request_threads() {
+        let workers: Vec<_> = (0..8)
+            .map(|_| {
+                std::thread::spawn(|| {
+                    let url = CString::new("https://doubleclick.net/ad.js").unwrap();
+                    let source = CString::new("https://publisher.example/").unwrap();
+                    let kind = CString::new("script").unwrap();
+                    let method = CString::new("GET").unwrap();
+                    unsafe {
+                        pglove_adblock_should_block(
+                            url.as_ptr(),
+                            source.as_ptr(),
+                            kind.as_ptr(),
+                            method.as_ptr(),
+                        )
+                    }
+                })
+            })
+            .collect();
+
+        for worker in workers {
+            assert_eq!(worker.join().unwrap(), 1);
+        }
     }
 }
