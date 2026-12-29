@@ -75,5 +75,24 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
+      - name: Validate Windows demo PowerShell scripts
+        shell: pwsh
+        run: |
+          $scripts = @(
+            "browser/scripts/capture-windows-demo.ps1",
+            "browser/scripts/publish-demo-media.ps1"
+          )
+          foreach ($script in $scripts) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile(
+              (Join-Path $PWD $script), [ref]$tokens, [ref]$errors
+            ) | Out-Null
+            if ($errors.Count -gt 0) {
+              $errors | ForEach-Object { Write-Error $_.Message }
+              throw "PowerShell syntax validation failed: $script"
+            }
+          }
+          Write-Host "Windows demo scripts parse successfully."
       - name: Build C# Windows runtime diagnostic
         run: dotnet build browser/platform/windows/PGlove.EngineCheck.csproj --configuration Release
