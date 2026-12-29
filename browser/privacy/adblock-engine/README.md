@@ -11,10 +11,11 @@ resource handler that evaluates requests in CEF's IO thread callback. The
 handler maps CEF resource types to the filter engine's request types and passes
 the request URL plus initiator context through a narrow C ABI.
 
-The engine is linked into the CEF host by CMake. It uses a thread-local compiled
-engine to avoid taking a global lock for every request. A positive match cancels
-the request; unsupported or malformed contexts fail open to preserve browser
-compatibility.
+The engine is linked into the CEF host by CMake. The bundled filter list is
+compiled once into a process-wide immutable Rust engine and shared by CEF IO
+threads. This avoids retaining one compiled copy per IO thread and does not add
+a mutex to the request path. A positive match cancels the request; unsupported
+or malformed contexts fail open to preserve browser compatibility.
 
 ## Default rules and limitations
 
