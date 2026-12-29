@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 from pathlib import Path
 import sys
 
@@ -20,7 +19,7 @@ def read_process_stat(path: Path) -> tuple[int, int] | None:
         if close < 0:
             return None
         fields = raw[close + 2 :].split()
-        return int(raw.name), int(fields[1])
+        return int(path.name), int(fields[1])
     except (OSError, ValueError, IndexError):
         return None
 
