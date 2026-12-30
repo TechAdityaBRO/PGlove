@@ -14,7 +14,8 @@ Current source:
 
 - `engine/cef-host/`: native C++ CEF host, native tab strip, browser-process startup, subprocess dispatch and sandbox bootstrap.
 - `engine/cef-host/CEF_VERSION.txt`: CEF/Chromium version baseline for the integration.
-- `engine/cef-runtime-checker/`: Rust command-line validator for staged CEF runtime files.\n- `engine/zig-fastpath/`: allocation-free Zig URL-scheme fast path linked into Windows, Linux and macOS native hosts.
+- `engine/cef-runtime-checker/`: Rust command-line validator for staged CEF runtime files.
+- `engine/zig-fastpath/`: allocation-free Zig URL-scheme fast path linked into Windows, Linux and macOS native hosts.
 - `ui/`: responsive HTML/CSS/JavaScript browser start-page prototype; native bridge integration remains future work.
 - `platform/windows/`: .NET 8 C# runtime diagnostic helper.
 - `tools/validate_runtime.py`: Python runtime inventory and SHA-256 manifest generator.
@@ -74,7 +75,8 @@ browser launch, engine compatibility or sandbox correctness.
 
 ## Next engineering gates
 
-1. Get clean Windows, Linux and macOS CEF builds for the native tabs change and Zig fast path.\n2. Add native ARM64 release builds for Windows on Snapdragon and macOS on Apple silicon after matching CEF ARM64 distributions and checksums are pinned.
+1. Get clean Windows, Linux and macOS CEF builds for the native tabs change and Zig fast path.
+2. Add native ARM64 release builds for Windows on Snapdragon and macOS on Apple silicon after matching CEF ARM64 distributions and checksums are pinned.
 2. Validate tab close and multi-browser shutdown on Windows, Linux and macOS; then add session restore.
 3. Connect PGlove's own start page through a narrow, validated native bridge.
 4. Implement downloads, permission prompts, persistent bookmarks and history.
