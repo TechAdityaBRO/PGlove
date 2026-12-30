@@ -7,7 +7,7 @@
 use adblock::lists::ParseOptions;
 use adblock::request::Request;
 use adblock::{Engine, FilterSet};
-use std::sync::OnceLock;
+use std::cell::RefCell;
 use std::ffi::CStr;
 use std::os::raw::c_char;
 
@@ -23,10 +23,10 @@ const REQUEST_TYPES: &[&str] = &[
 const DEFAULT_FILTER_LIST: &str = include_str!("../default-filter-list.txt");
 
 // adblock-rust 0.14 contains RefCell-backed state and is neither Send nor Sync.
-// Keep one compiled engine per calling CEF IO thread; sharing it across threads
-// would be rejected by Rust's type system.
+// Keep one engine per CEF IO thread. RefCell is sufficient here because each
+// thread owns its slot; avoid OnceLock's synchronization machinery in this FFI path.
 thread_local! {
-    static DEFAULT_ENGINE: OnceLock<Option<FilterEngine>> = const { OnceLock::new() };
+    static DEFAULT_ENGINE: RefCell<Option<FilterEngine>> = const { RefCell::new(None) };
 }
 
 /// Errors returned for invalid or oversized browser inputs.
@@ -121,10 +121,11 @@ pub unsafe extern "C" fn pglove_adblock_should_block(
     };
 
     DEFAULT_ENGINE.with(|slot| {
-        let Some(engine) = slot
-            .get_or_init(|| FilterEngine::from_filter_lists(&[DEFAULT_FILTER_LIST]).ok())
-            .as_ref()
-        else {
+        let mut slot = slot.borrow_mut();
+        if slot.is_none() {
+            *slot = FilterEngine::from_filter_lists(&[DEFAULT_FILTER_LIST]).ok();
+        }
+        let Some(engine) = slot.as_ref() else {
             return -1;
         };
         match engine.should_block(url, source_url, request_type, method) {
@@ -216,5 +217,4 @@ mod tests {
         };
         assert_eq!(result, 1);
     }
-
 }
