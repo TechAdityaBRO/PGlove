@@ -22,6 +22,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.14.1
       - uses: dtolnay/rust-toolchain@stable
       - name: Compile and test Rust runtime checker
         run: cargo test --manifest-path browser/engine/cef-runtime-checker/Cargo.toml
@@ -54,6 +57,8 @@ jobs:
         run: bash -n browser/scripts/measure-memory.sh
       - name: Validate desktop build workflow and CEF fetch helpers
         run: python browser/tools/validate_desktop_ci.py
+      - name: Test Zig URL fast path
+        run: zig test browser/engine/zig-fastpath/url.zig
       - name: Check CEF CMake variable expansion
         run: |
           python - <<'PY'
