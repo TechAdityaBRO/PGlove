@@ -55,6 +55,9 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.14.1
       - uses: dtolnay/rust-toolchain@stable
       - name: Download and verify pinned official CEF
         shell: pwsh
@@ -150,6 +153,9 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.14.1
       - uses: dtolnay/rust-toolchain@stable
       - name: Install native build dependencies
         run: sudo apt-get update && sudo apt-get install -y build-essential cmake ninja-build bzip2 libx11-dev libx11-xcb-dev libxcb1-dev libxcomposite-dev libxdamage-dev libxext-dev libxfixes-dev libxrandr-dev libxrender-dev libxtst-dev libglib2.0-dev libgtk-3-dev libnss3-dev libatk1.0-dev libatk-bridge2.0-dev libdrm-dev libgbm-dev libasound2-dev libpulse-dev
@@ -231,6 +237,9 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.14.1
       - uses: dtolnay/rust-toolchain@stable
       - name: Download and verify pinned official CEF
         shell: bash
