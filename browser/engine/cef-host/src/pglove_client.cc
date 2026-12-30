@@ -62,7 +62,10 @@ class PGloveAdblockRequestHandler final : public CefResourceRequestHandler {
     if (!request) return RV_CONTINUE;
 
     const std::string url = request->GetURL().ToString();
-    if (url.empty() || url.size() > 16 * 1024 ||\n        !pglove_url_is_http(url.data(), url.size())) {\n      return RV_CONTINUE;\n    }
+    if (url.empty() || url.size() > 16 * 1024 ||
+        !pglove_url_is_http(url.data(), url.size())) {
+      return RV_CONTINUE;
+    }
 
     std::string source_url = request_initiator_;
     if (source_url.empty() && frame) source_url = frame->GetURL().ToString();
