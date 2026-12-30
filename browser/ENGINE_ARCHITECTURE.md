@@ -5,7 +5,7 @@
 ## Engine choice
 
 Desktop PGlove uses Chromium Embedded Framework (CEF), which embeds Chromium
-inside a native application. The first host target is Windows x64. Android will
+inside a native application. The current desktop release workflow targets x64. The first ARM64 release targets are Windows on Snapdragon and macOS on Apple silicon; those packages remain gated on matching official CEF ARM64 distributions, verified checksums and native-device smoke tests. Android will
 use a separate Android Chromium WebView adapter; it cannot use the desktop CEF
 binary. Linux and macOS need their own native entry points and packaging work.
 
@@ -16,7 +16,7 @@ Google Chrome feature.
 
 ## Current implementation
 
-- Native C++ CEF application and browser-process startup.
+- Native C++ CEF application and browser-process startup.\n- A cross-platform Zig fast path recognizes bounded HTTP(S) URLs before request filtering; the same source is built for Windows, Linux and macOS.
 - CEF subprocess dispatch through the application bootstrap.
 - CEF Views browser window.
 - Windows sandbox bootstrap kept enabled.
@@ -61,7 +61,7 @@ multi-tab memory, CPU usage, page-load timing and responsiveness.
 - PGlove-branded browser chrome and native bridge
 - Durable tabs, bookmarks, history, downloads and permissions
 - Ad/tracker protection
-- Linux, macOS and Android engine adapters
+- Verified Windows ARM64 (Snapdragon) and macOS ARM64 (Apple silicon) CEF builds and installers\n- Linux ARM64 engine adapter and Android engine adapter
 - Real installers, signing and update mechanism
 - Automated browser integration and security tests
 
