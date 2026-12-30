@@ -110,7 +110,7 @@ elseif(OS_LINUX)
   )
   SET_EXECUTABLE_TARGET_PROPERTIES(${CEF_TARGET})
   target_link_libraries(${CEF_TARGET} PRIVATE PGloveAdblock PGloveFastPath libcef_lib libcef_dll_wrapper ${CEF_STANDARD_LIBS} X11::X11 ${CMAKE_DL_LIBS} pthread m rt)
-  add_dependencies(${CEF_TARGET} pglove_adblock_build)
+  add_dependencies(${CEF_TARGET} pglove_adblock_build pglove_fastpath_build)
   set_target_properties(${CEF_TARGET} PROPERTIES
     INSTALL_RPATH "$ORIGIN"
     BUILD_WITH_INSTALL_RPATH TRUE
@@ -134,7 +134,7 @@ elseif(OS_MACOSX OR OS_MAC)
   target_compile_features(${CEF_TARGET} PRIVATE cxx_std_20)
   target_compile_definitions(${CEF_TARGET} PRIVATE CEF_USE_SANDBOX)
   target_link_libraries(${CEF_TARGET} PRIVATE PGloveAdblock PGloveFastPath libcef_dll_wrapper ${CEF_STANDARD_LIBS})
-  add_dependencies(${CEF_TARGET} pglove_adblock_build)
+  add_dependencies(${CEF_TARGET} pglove_adblock_build pglove_fastpath_build)
   set_target_properties(${CEF_TARGET} PROPERTIES
     MACOSX_BUNDLE_INFO_PLIST "${PGLOVE_INFO_PLIST}"
     MACOSX_BUNDLE_BUNDLE_NAME "PGlove"
