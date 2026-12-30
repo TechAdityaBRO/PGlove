@@ -141,7 +141,7 @@ mod tests {
     use super::*;
     use std::ffi::CString;
 
-    const TEST_FILTERS: &str = "||ads.example^\\n@@||ads.example/allowed.js$script";
+    const TEST_FILTERS: &str = "||ads.example^\n@@||ads.example/allowed.js$script";
 
     #[test]
     fn blocks_matching_third_party_script() {
