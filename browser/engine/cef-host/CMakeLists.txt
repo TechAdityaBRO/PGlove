@@ -15,6 +15,28 @@ if(NOT EXISTS "${CEF_ROOT}/include/cef_app.h" OR
 endif()
 
 find_program(CARGO_EXECUTABLE cargo REQUIRED)
+find_program(ZIG_EXECUTABLE zig REQUIRED)
+
+# A tiny, allocation-free Zig fast path is linked into every native desktop host.
+set(PGLOVE_ZIG_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/../zig-fastpath/url.zig")
+set(PGLOVE_ZIG_OUTPUT_DIR "${CMAKE_CURRENT_BINARY_DIR}/zig-fastpath")
+if(WIN32)
+  set(PGLOVE_ZIG_LIBRARY "${PGLOVE_ZIG_OUTPUT_DIR}/pglove_fastpath.lib")
+else()
+  set(PGLOVE_ZIG_LIBRARY "${PGLOVE_ZIG_OUTPUT_DIR}/libpglove_fastpath.a")
+endif()
+add_custom_command(
+  OUTPUT "${PGLOVE_ZIG_LIBRARY}"
+  COMMAND "${CMAKE_COMMAND}" -E make_directory "${PGLOVE_ZIG_OUTPUT_DIR}"
+  COMMAND "${ZIG_EXECUTABLE}" build-lib "${PGLOVE_ZIG_SOURCE}"
+          -O ReleaseFast -static "-femit-bin=${PGLOVE_ZIG_LIBRARY}"
+  DEPENDS "${PGLOVE_ZIG_SOURCE}"
+  COMMENT "Building PGlove's cross-platform Zig URL fast path"
+  VERBATIM
+)
+add_custom_target(pglove_fastpath_build DEPENDS "${PGLOVE_ZIG_LIBRARY}")
+add_library(PGloveFastPath STATIC IMPORTED GLOBAL)
+set_target_properties(PGloveFastPath PROPERTIES IMPORTED_LOCATION "${PGLOVE_ZIG_LIBRARY}")
 set(PGLOVE_ADBLOCK_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../privacy/adblock-engine")
 set(PGLOVE_ADBLOCK_TARGET_DIR "${CMAKE_CURRENT_BINARY_DIR}/rust-adblock")
 if(WIN32)
@@ -73,8 +95,8 @@ if(OS_WINDOWS)
     "${CEF_BINARY_DIR}/bootstrap.exe"
     "${CEF_TARGET_OUT_DIR}/${CEF_TARGET}.exe")
   target_compile_definitions(${CEF_TARGET} PRIVATE CEF_USE_BOOTSTRAP UNICODE _UNICODE)
-  target_link_libraries(${CEF_TARGET} PRIVATE PGloveAdblock libcef_lib libcef_dll_wrapper ${CEF_STANDARD_LIBS} bcrypt userenv ws2_32 advapi32 ntdll)
-  add_dependencies(${CEF_TARGET} pglove_adblock_build)
+  target_link_libraries(${CEF_TARGET} PRIVATE PGloveAdblock PGloveFastPath libcef_lib libcef_dll_wrapper ${CEF_STANDARD_LIBS} bcrypt userenv ws2_32 advapi32 ntdll kernel32)
+  add_dependencies(${CEF_TARGET} pglove_adblock_build pglove_fastpath_build)
   COPY_FILES("${CEF_TARGET}" "${CEF_BINARY_FILES}" "${CEF_BINARY_DIR}" "${CEF_TARGET_OUT_DIR}")
   COPY_FILES("${CEF_TARGET}" "${CEF_RESOURCE_FILES}" "${CEF_RESOURCE_DIR}" "${CEF_TARGET_OUT_DIR}")
   SET_LPAC_ACLS("${CEF_TARGET}")
@@ -87,8 +109,8 @@ elseif(OS_LINUX)
     src/main_linux.cc
   )
   SET_EXECUTABLE_TARGET_PROPERTIES(${CEF_TARGET})
-  target_link_libraries(${CEF_TARGET} PRIVATE PGloveAdblock libcef_lib libcef_dll_wrapper ${CEF_STANDARD_LIBS} X11::X11 ${CMAKE_DL_LIBS} pthread m rt)
-  add_dependencies(${CEF_TARGET} pglove_adblock_build)
+  target_link_libraries(${CEF_TARGET} PRIVATE PGloveAdblock PGloveFastPath libcef_lib libcef_dll_wrapper ${CEF_STANDARD_LIBS} X11::X11 ${CMAKE_DL_LIBS} pthread m rt)
+  add_dependencies(${CEF_TARGET} pglove_adblock_build pglove_fastpath_build)
   set_target_properties(${CEF_TARGET} PROPERTIES
     INSTALL_RPATH "$ORIGIN"
     BUILD_WITH_INSTALL_RPATH TRUE
@@ -111,8 +133,8 @@ elseif(OS_MACOSX OR OS_MAC)
   SET_EXECUTABLE_TARGET_PROPERTIES(${CEF_TARGET})
   target_compile_features(${CEF_TARGET} PRIVATE cxx_std_20)
   target_compile_definitions(${CEF_TARGET} PRIVATE CEF_USE_SANDBOX)
-  target_link_libraries(${CEF_TARGET} PRIVATE PGloveAdblock libcef_dll_wrapper ${CEF_STANDARD_LIBS})
-  add_dependencies(${CEF_TARGET} pglove_adblock_build)
+  target_link_libraries(${CEF_TARGET} PRIVATE PGloveAdblock PGloveFastPath libcef_dll_wrapper ${CEF_STANDARD_LIBS})
+  add_dependencies(${CEF_TARGET} pglove_adblock_build pglove_fastpath_build)
   set_target_properties(${CEF_TARGET} PROPERTIES
     MACOSX_BUNDLE_INFO_PLIST "${PGLOVE_INFO_PLIST}"
     MACOSX_BUNDLE_BUNDLE_NAME "PGlove"

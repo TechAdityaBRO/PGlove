@@ -42,8 +42,8 @@ optdepends=(
 )
 options=('!strip')
 _archive="PGlove-linux-x64-v${pkgver}.tar.gz"
-source=("${_archive}")
-sha256sums=("${PGLOVE_ARCHIVE_SHA256:?Set PGLOVE_ARCHIVE_SHA256 to the verified Linux archive SHA-256}")
+source=("${_archive}" "file://${startdir}/pglove-launcher" "file://${startdir}/pglove.desktop")
+sha256sums=("${PGLOVE_ARCHIVE_SHA256:?Set PGLOVE_ARCHIVE_SHA256 to the verified Linux archive SHA-256}" "SKIP" "SKIP")
 
 package() {
   install -d "${pkgdir}/opt/pglove"

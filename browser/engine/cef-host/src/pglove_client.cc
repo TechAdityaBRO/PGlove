@@ -1,5 +1,6 @@
 #include "pglove_client.h"
 
+#include <cstddef>
 #include <string>
 #include <utility>
 
@@ -9,6 +10,8 @@
 #include "include/cef_request.h"
 #include "include/cef_resource_request_handler.h"
 #include "include/wrapper/cef_helpers.h"
+
+extern "C" bool pglove_url_is_http(const char* url, std::size_t len);
 
 extern "C" int pglove_adblock_should_block(
     const char* url,
@@ -59,7 +62,10 @@ class PGloveAdblockRequestHandler final : public CefResourceRequestHandler {
     if (!request) return RV_CONTINUE;
 
     const std::string url = request->GetURL().ToString();
-    if (url.empty() || url.size() > 16 * 1024) return RV_CONTINUE;
+    if (url.empty() || url.size() > 16 * 1024 ||
+        !pglove_url_is_http(url.data(), url.size())) {
+      return RV_CONTINUE;
+    }
 
     std::string source_url = request_initiator_;
     if (source_url.empty() && frame) source_url = frame->GetURL().ToString();
