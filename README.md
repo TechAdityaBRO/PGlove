@@ -56,14 +56,15 @@ installing and launching the actual Windows x64 build. They are not mockups.
 
 Use the [GitHub Releases page](https://github.com/TechAdityaBRO/PGlove/releases) as the source of truth for downloadable builds.
 
-When the v2.0.0 release is published, its workflow is intended to attach:
+The current v2.0.12 prerelease has Windows, Linux, macOS and Android assets on the Releases page. PGlove v2.1.0 is not published yet. Its release workflow is intended to attach:
 - Windows x64 installer (`.exe`)
 - Linux x64 portable archive (`.tar.gz`)
 - macOS x64 application bundle (`.zip`)
+- Arch Linux package (`.pkg.tar.zst`)
 - Android release APK (`.apk`)
 - SHA-256 checksums
 
-Until those files appear on the Releases page, they are not public release downloads. GitHub Actions artifacts are temporary build outputs and may require repository access.
+Only files visible on the [Releases page](https://github.com/TechAdityaBRO/PGlove/releases) are public downloads. GitHub Actions artifacts are temporary build outputs and may require repository access.
 
 The Android release workflow currently generates a temporary signing key in CI rather than using a persistent publisher key. Consequently, separately built APKs may not be update-compatible with one another. Read the release notes before replacing an installed build; uninstalling an earlier build can remove its local app data.
 
