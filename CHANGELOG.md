@@ -2,12 +2,12 @@
 
 Notable website and repository changes are documented here.
 
-## Unreleased
+## Unreleased — targeting v2.1.0
 
-- Improve responsive spacing and keyboard focus visibility on the main website, features page, and extensions page.
-- Add contribution, conduct, and security guidance.
-- Add lightweight static-site validation in GitHub Actions.
-- Add structured issue and pull-request templates.
+- Add HTTP/HTTPS downloads to the Android WebView browser using Android DownloadManager.
+- Sanitize server-provided download filenames and cover path traversal/reserved characters with unit tests.
+- Align the Android development version metadata with the v2.1.0 release line.
+- Run Android unit tests as part of the Android CI build.
 
 ## Release history
 
