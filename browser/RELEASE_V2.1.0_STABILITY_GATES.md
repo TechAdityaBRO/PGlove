@@ -26,7 +26,7 @@ PGlove v2.0.12 remains a prerelease. Do not create a stable v2.1.0 tag until all
 - [ ] Verify the release APK installs and launches on supported Android versions.
 - [ ] Test navigation, tab lifecycle, process recreation, downloads and permission prompts on real devices.
 - [ ] Ensure the UI reports WebView/provider limitations accurately.
-- [ ] Keep anonymous/Tor mode unavailable until its isolated-process routing and leak tests pass.
+- [ ] Android Tor routing is not supported; do not display a Tor mode control on Android.
 
 ## 3. Privacy and security
 
@@ -35,8 +35,12 @@ PGlove v2.0.12 remains a prerelease. Do not create a stable v2.1.0 tag until all
 - [ ] Add HTTPS upgrade behavior with safe failure handling.
 - [ ] Test cookie/storage controls and clear-browsing-data behavior.
 - [ ] Complete security review of the native/UI bridge and download handling.
-- [ ] Do not advertise Tor or anonymity until a real Tor service is integrated and DNS, IPv6, WebSocket, redirect and fallback leak tests pass.
-- [ ] Keep Tor mode fail-closed: never silently fall back to a direct connection.
+- [x] Add desktop CEF SOCKS5 routing behind `--tor`, with a loopback-only endpoint, no configured direct-proxy fallback, QUIC disabled and WebRTC non-proxied UDP restricted.
+- [x] Add an end-to-end verifier that checks the SOCKS5 route against check.torproject.org.
+- [ ] Verify the route through a real Tor daemon on Windows, Linux and macOS.
+- [ ] Test DNS, IPv6, WebSocket, redirects, downloads and all non-browser network paths for leaks or direct fallback.
+- [ ] Add a managed Tor daemon lifecycle and hardened browser isolation before considering Tor Browser-like privacy claims.
+- [ ] Never advertise full anonymity or Tor Browser parity.
 
 ## 4. Engine and performance
 
@@ -55,6 +59,7 @@ PGlove v2.0.12 remains a prerelease. Do not create a stable v2.1.0 tag until all
 - [ ] Generate SHA-256 checksums and verify them against uploaded artifacts.
 - [ ] Review licenses, notices, crash behavior and release notes.
 - [ ] Run the full automated test suite; attach CI run links and manual test evidence.
+- [ ] Capture a screenshot and short video by installing and launching the actual Windows package in CI; attach the generated media to the PR and README.
 - [ ] Publish v2.1.0 as a non-prerelease only after all mandatory gates are checked and reviewed.
 
 ## Release policy
