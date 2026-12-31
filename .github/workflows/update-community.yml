@@ -92,7 +92,7 @@ jobs:
               '',
               '</details>',
               '<!-- PGlove community roster: end -->'
-            ].join('\\n');
+            ].join('\n');
 
             for (const path of ['README.md', 'CONTRIBUTING.md']) {
               const document = fs.readFileSync(path, 'utf8');
