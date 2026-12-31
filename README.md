@@ -148,9 +148,41 @@ Community participation follows [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 <!-- PGlove community roster: start -->
 <details>
-<summary>Public stargazers and contributors — automatically refreshed</summary>
+<summary>Public stargazers (20)</summary>
 
-_The full public roster is populated by the community-credits workflow._
+- [@aditechsudo](https://github.com/aditechsudo)
+- [@AmmaTechPro](https://github.com/AmmaTechPro)
+- [@anitagitub](https://github.com/anitagitub)
+- [@BRO-GANG](https://github.com/BRO-GANG)
+- [@Cr4shOv3rrid3](https://github.com/Cr4shOv3rrid3)
+- [@cuteylaila](https://github.com/cuteylaila)
+- [@fullstackivanhzz](https://github.com/fullstackivanhzz)
+- [@heyongjun666](https://github.com/heyongjun666)
+- [@khalilgharbaoui](https://github.com/khalilgharbaoui)
+- [@Musiker15](https://github.com/Musiker15)
+- [@nguyenxuanhai-arch](https://github.com/nguyenxuanhai-arch)
+- [@ninamaprotech-maker](https://github.com/ninamaprotech-maker)
+- [@nullbyte89](https://github.com/nullbyte89)
+- [@Pranjall-Gupta](https://github.com/Pranjall-Gupta)
+- [@RamyAkin](https://github.com/RamyAkin)
+- [@sameershaik22](https://github.com/sameershaik22)
+- [@TechAdityaBRO](https://github.com/TechAdityaBRO)
+- [@TechDarshil](https://github.com/TechDarshil)
+- [@TestAksGirl](https://github.com/TestAksGirl)
+- [@wintopye](https://github.com/wintopye)
+
+</details>
+
+<details>
+<summary>Contributors (7)</summary>
+
+- [@aditechsudo](https://github.com/aditechsudo) — 5 contributions
+- [@AmmaTechPro](https://github.com/AmmaTechPro) — 1 contributions
+- [@anitagitub](https://github.com/anitagitub) — 1 contributions
+- [@cuteylaila](https://github.com/cuteylaila) — 2 contributions
+- [@TechAdityaBRO](https://github.com/TechAdityaBRO) — 412 contributions
+- [@TechDarshil](https://github.com/TechDarshil) — 1 contributions
+- [@TestAksGirl](https://github.com/TestAksGirl) — 3 contributions
 
 </details>
 <!-- PGlove community roster: end -->
