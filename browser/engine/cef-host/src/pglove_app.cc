@@ -373,6 +373,13 @@ void PGloveApp::OnBeforeCommandLineProcessing(
     // silently leaving through the user's normal connection.
     command_line->AppendSwitchWithValue("proxy-server", "socks5://" + endpoint);
     command_line->AppendSwitchWithValue("proxy-bypass-list", "<-loopback>");
+    // SOCKS5 resolves destination hostnames at the proxy. Block Chromium's
+    // unrelated local DNS lookups while allowing resolution of the local
+    // Tor SOCKS endpoint itself.
+    command_line->AppendSwitchWithValue(
+        "host-resolver-rules", "MAP * ~NOTFOUND, EXCLUDE 127.0.0.1");
+    command_line->AppendSwitch("dns-prefetch-disable");
+    command_line->AppendSwitch("disable-background-networking");
     command_line->AppendSwitch("disable-quic");
     command_line->AppendSwitchWithValue(
         "webrtc-ip-handling-policy", "disable_non_proxied_udp");
