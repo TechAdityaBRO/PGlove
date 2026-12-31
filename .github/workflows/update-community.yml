@@ -82,4 +82,4 @@ jobs:
             exit 0
           fi
           git commit -m "docs: refresh public community credits"
-          git push origin "HEAD:main"
+          git push origin "HEAD:$GITHUB_REF_NAME"
