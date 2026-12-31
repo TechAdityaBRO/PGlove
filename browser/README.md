@@ -32,9 +32,11 @@ This is not WebView2. The native tab strip creates separate CEF BrowserViews, su
 creates blank tabs and now has per-tab close controls. Closing a tab closes its
 underlying CEF browser; closing the last tab creates a fresh blank tab, and
 window shutdown asks every tab to close. Session restoration, persistent
-bookmarks/history, downloads, permissions, and the custom start-page bridge
-remain unimplemented. Android remains a
-separate System WebView application.
+bookmarks/history, desktop downloads, permissions, and the custom start-page
+bridge remain unimplemented. Desktop Tor routing is available through a local
+Tor SOCKS5 daemon with the `--tor` switch; see [TOR_MODE.md](TOR_MODE.md).
+Android remains a separate System WebView application and does not use this
+desktop Tor integration.
 
 The selected CEF version baseline is recorded in
 `engine/cef-host/CEF_VERSION.txt`. Use one complete CEF distribution for
@@ -72,6 +74,17 @@ cargo run --manifest-path browser/engine/cef-runtime-checker/Cargo.toml -- path/
 
 These validators check runtime file presence and hashes; they do not prove a
 browser launch, engine compatibility or sandbox correctness.
+
+## Desktop Tor mode
+
+The native CEF host accepts `--tor` to route browser traffic through a local
+SOCKS5 endpoint (default `127.0.0.1:9050`). It accepts an alternate loopback
+endpoint with `--tor-socks=127.0.0.1:PORT`. A separately installed Tor daemon
+must be running; PGlove does not bundle or launch Tor. The CEF proxy is
+configured without a direct fallback, QUIC is disabled and WebRTC is restricted
+to proxied UDP handling. Verify the actual Tor exit using
+`python browser/tools/verify_tor_proxy.py`. This is not Tor Browser parity;
+read [TOR_MODE.md](TOR_MODE.md) for limitations and testing requirements.
 
 ## Next engineering gates
 
