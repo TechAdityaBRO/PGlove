@@ -29,7 +29,7 @@ The `v2.0.0` tag has been created and its release workflow is being run. The pub
 
 - Cross-platform CEF host source and native CI build jobs for Windows x64, Linux x64 and macOS x64.
 - Desktop packaging workflows for a Windows installer, Linux archive and macOS application bundle.
-- An Android application shell using the Android device's Chromium-based System WebView.
+- An Android browser using the device's Chromium-based System WebView, with multi-tab navigation, tab URL restoration after activity recreation, and HTTP/HTTPS downloads.
 - An Android release workflow that builds a release-variant APK and verifies its signing before publishing.
 - A responsive PGlove website and a separate desktop browser UI prototype.
 
@@ -37,7 +37,7 @@ The `v2.0.0` tag has been created and its release workflow is being run. The pub
 
 - Connecting the custom PGlove desktop UI to the native CEF host.
 - Completing and testing real browser workflows such as tabs, navigation, bookmarks, history, downloads and permissions in the new host.
-- Completing Android browser features and testing across supported Android versions and devices.
+- Completing Android bookmarks, persistent history, site permission prompts and testing across supported Android versions and devices.
 - End-to-end acceptance testing, accessibility checks and repeatable performance benchmarks.
 - Publisher signing and notarization for desktop installers. Unsigned packages can trigger operating-system warnings.
 
