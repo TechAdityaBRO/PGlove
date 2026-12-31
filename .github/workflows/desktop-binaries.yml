@@ -354,7 +354,7 @@ jobs:
           body: |
             PGlove v${{ needs.resolve-version.outputs.version }} desktop build.
 
-            **Release scope:** native CEF host, PGlove-owned toolbar/tabs, and a small bundled ad-block starter list. This is not comprehensive Brave Shields parity, does not provide Tor routing, and is not feature-complete browser parity.
+            **Release scope:** native CEF host, PGlove-owned toolbar/tabs, a small bundled ad-block starter list, and optional desktop Tor SOCKS5 routing through a separately installed local Tor daemon when launched with --tor. This is not comprehensive Brave Shields parity or Tor Browser parity, and is not feature-complete browser parity.
           generate_release_notes: true
           prerelease: true
           files: |
