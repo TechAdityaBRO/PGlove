@@ -45,8 +45,11 @@ pglove --tor --tor-socks=127.0.0.1:9150
 ```
 
 Only a loopback IPv4 endpoint is accepted. The browser configures a single
-SOCKS5 proxy without a direct-proxy fallback, disables QUIC, and restricts
-WebRTC to proxied UDP handling. If Tor is not listening or cannot reach the
+SOCKS5 proxy without a direct-proxy fallback, blocks Chromium's ordinary local
+DNS lookups except for the loopback Tor endpoint, disables DNS prefetch and
+background networking, disables QUIC, and restricts WebRTC to proxied UDP
+handling. Chromium sends SOCKS5 destination hostnames to the proxy for
+resolution. If Tor is not listening or cannot reach the
 network, web requests should fail rather than silently use the normal
 connection. The window title indicates that Tor proxy mode was requested; it
 does not prove that the daemon has bootstrapped.
