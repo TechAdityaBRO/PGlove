@@ -2,17 +2,21 @@ package com.pglove.browser
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.DownloadManager
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.os.Environment
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import android.webkit.CookieManager
+import android.webkit.URLUtil
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -24,6 +28,7 @@ import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
+import android.widget.Toast
 
 class MainActivity : Activity() {
     private data class BrowserTab(
@@ -239,6 +244,10 @@ class MainActivity : Activity() {
             }
         }
 
+        webView.setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
+            enqueueDownload(url, userAgent, contentDisposition, mimeType)
+        }
+
         refreshTabStrip()
         if (switchTo) selectTab(tab.id)
     }
@@ -336,6 +345,61 @@ class MainActivity : Activity() {
 
         tabStrip.addView(makeButton("＋") { createTab(homeUrl) },
             LinearLayout.LayoutParams(dp(42), dp(36)))
+    }
+
+    private fun enqueueDownload(
+        url: String,
+        userAgent: String?,
+        contentDisposition: String?,
+        mimeType: String?
+    ) {
+        val uri = runCatching { Uri.parse(url) }.getOrNull()
+        if (uri == null || uri.scheme !in listOf("http", "https")) {
+            Toast.makeText(this, "Only HTTP and HTTPS downloads are supported.", Toast.LENGTH_LONG).show()
+            return
+        }
+
+        val filename = DownloadNames.sanitize(
+            URLUtil.guessFileName(url, contentDisposition, mimeType)
+        )
+        try {
+            val request = DownloadManager.Request(uri).apply {
+                setTitle(filename)
+                setDescription("Downloading with PGlove")
+                setNotificationVisibility(
+                    DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
+                )
+                setAllowedOverMetered(true)
+                setAllowedOverRoaming(false)
+                if (!mimeType.isNullOrBlank()) setMimeType(mimeType)
+                if (!userAgent.isNullOrBlank()) addRequestHeader("User-Agent", userAgent)
+                CookieManager.getInstance().getCookie(url)?.let {
+                    addRequestHeader("Cookie", it)
+                }
+
+                // Android 10+ can write to the public Downloads collection
+                // without broad storage permissions. Older versions use the
+                // app-specific Downloads directory instead.
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                    setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, filename)
+                } else {
+                    setDestinationInExternalFilesDir(
+                        this@MainActivity,
+                        Environment.DIRECTORY_DOWNLOADS,
+                        filename
+                    )
+                }
+            }
+            val manager = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
+            manager.enqueue(request)
+            Toast.makeText(this, "Download started: $filename", Toast.LENGTH_LONG).show()
+        } catch (error: Exception) {
+            Toast.makeText(
+                this,
+                "Could not start download: ${error.message ?: "unknown error"}",
+                Toast.LENGTH_LONG
+            ).show()
+        }
     }
 
     private fun navigate(raw: String) {
