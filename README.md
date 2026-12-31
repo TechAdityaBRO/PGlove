@@ -145,6 +145,15 @@ Community participation follows [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 ## Community and links
 
 - [All public stargazers and contributors](COMMUNITY.md) — refreshed automatically from GitHub.
+
+<!-- PGlove community roster: start -->
+<details>
+<summary>Public stargazers and contributors — automatically refreshed</summary>
+
+_The full public roster is populated by the community-credits workflow._
+
+</details>
+<!-- PGlove community roster: end -->
 - [Live GitHub stargazers](https://github.com/TechAdityaBRO/PGlove/stargazers)
 - [Live GitHub contributor graph](https://github.com/TechAdityaBRO/PGlove/graphs/contributors)
 - [PGlove website](https://pglove.jo3.org/)
