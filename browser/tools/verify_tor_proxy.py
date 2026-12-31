@@ -32,15 +32,15 @@ def connect_via_socks5(host: str, port: int, target: str, target_port: int) -> s
     sock = socket.create_connection((host, port), timeout=15)
     sock.settimeout(20)
     try:
-        sock.sendall(b"\\x05\\x01\\x00")
-        if read_exact(sock, 2) != b"\\x05\\x00":
+        sock.sendall(b"\x05\x01\x00")
+        if read_exact(sock, 2) != b"\x05\x00":
             raise RuntimeError("SOCKS5 proxy does not accept unauthenticated local connections")
 
         encoded_host = target.encode("idna")
         if len(encoded_host) > 255:
             raise ValueError("Target hostname is too long")
         request = (
-            b"\\x05\\x01\\x00\\x03"
+            b"\x05\x01\x00\x03"
             + bytes([len(encoded_host)])
             + encoded_host
             + target_port.to_bytes(2, "big")
