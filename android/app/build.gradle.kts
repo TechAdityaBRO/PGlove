@@ -19,8 +19,8 @@ android {
         applicationId = "com.pglove.browser"
         minSdk = 23
         targetSdk = 35
-        versionCode = providers.gradleProperty("pgloveVersionCode").orElse("20003").get().toInt()
-        versionName = providers.gradleProperty("pgloveVersion").orElse("2.0.3").get()
+        versionCode = providers.gradleProperty("pgloveVersionCode").orElse("20100").get().toInt()
+        versionName = providers.gradleProperty("pgloveVersion").orElse("2.1.0-dev").get()
     }
 
     signingConfigs {
@@ -59,7 +59,16 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+
     kotlinOptions {
         jvmTarget = "17"
     }
+}
+
+
+dependencies {
+    testImplementation("junit:junit:4.13.2")
 }

@@ -3,7 +3,7 @@
 **Target:** first stable release in the 2.x line  
 **Current status:** NOT release-ready. This checklist records acceptance evidence; a passing compile alone is not a release sign-off.
 
-PGlove v2.0.3 remains a prerelease. Do not create a stable v2.1.0 tag until all mandatory gates below have evidence attached and the release owner has reviewed them.
+PGlove v2.0.12 remains a prerelease. Do not create a stable v2.1.0 tag until all mandatory gates below have evidence attached and the release owner has reviewed them.
 
 ## 1. Desktop browser experience
 
@@ -20,8 +20,11 @@ PGlove v2.0.3 remains a prerelease. Do not create a stable v2.1.0 tag until all 
 
 ## 2. Android
 
+- [x] Implement multiple independent WebView tabs with tab switching and close controls.
+- [x] Restore open tab URLs and the selected tab after activity recreation.
+- [x] Add HTTP/HTTPS downloads through Android DownloadManager with sanitized filenames.
 - [ ] Verify the release APK installs and launches on supported Android versions.
-- [ ] Test navigation, tab lifecycle, process recreation, downloads and permission prompts.
+- [ ] Test navigation, tab lifecycle, process recreation, downloads and permission prompts on real devices.
 - [ ] Ensure the UI reports WebView/provider limitations accurately.
 - [ ] Keep anonymous/Tor mode unavailable until its isolated-process routing and leak tests pass.
 
