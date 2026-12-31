@@ -22,6 +22,18 @@ namespace {
 constexpr char kDefaultUrl[] = "https://www.google.com";
 constexpr char kHomeUrl[] = "about:blank";
 
+bool IsLoopbackTorSocksEndpoint(const std::string& endpoint) {
+  constexpr char kPrefix[] = "127.0.0.1:";
+  if (endpoint.rfind(kPrefix, 0) != 0) return false;
+  const std::string port = endpoint.substr(sizeof(kPrefix) - 1);
+  if (port.empty() || port.size() > 5) return false;
+  for (const char digit : port) {
+    if (digit < '0' || digit > '9') return false;
+  }
+  const int value = std::stoi(port);
+  return value > 0 && value <= 65535;
+}
+
 std::string DestinationFromInput(const CefString& input) {
   std::string value = input.ToString();
   const auto first = value.find_first_not_of(" \t\r\n");
@@ -70,12 +82,14 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
                        CefRefPtr<PGloveClient> client,
                        const CefBrowserSettings& browser_settings,
                        CefRefPtr<CefBrowserViewDelegate> view_delegate,
-                       const std::string& initial_url)
+                       const std::string& initial_url,
+                       bool tor_enabled)
       : active_view_(browser_view),
         client_(client),
         browser_settings_(browser_settings),
         view_delegate_(view_delegate),
-        initial_url_(initial_url) {
+        initial_url_(initial_url),
+        tor_enabled_(tor_enabled) {
     tab_strip_ = CefPanel::CreatePanel(nullptr);
     toolbar_ = CefPanel::CreatePanel(nullptr);
     content_ = CefPanel::CreatePanel(nullptr);
@@ -138,7 +152,7 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
 
   void OnWindowCreated(CefRefPtr<CefWindow> window) override {
     window_ = window;
-    window->SetTitle("PGlove");
+    window->SetTitle(tor_enabled_ ? "PGlove — Tor via SOCKS5" : "PGlove");
     window->AddChildView(tab_strip_);
     window->AddChildView(toolbar_);
     window->AddChildView(content_);
@@ -323,6 +337,7 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
   CefBrowserSettings browser_settings_;
   CefRefPtr<CefBrowserViewDelegate> view_delegate_;
   std::string initial_url_;
+  const bool tor_enabled_;
   CefRefPtr<CefPanel> tab_strip_;
   CefRefPtr<CefPanel> toolbar_;
   CefRefPtr<CefPanel> content_;
@@ -345,6 +360,33 @@ void PGloveApp::OnBeforeCommandLineProcessing(
     const CefString& process_type,
     CefRefPtr<CefCommandLine> command_line) {
   (void)process_type;
+  if (command_line->HasSwitch("tor")) {
+    std::string endpoint = command_line->GetSwitchValue("tor-socks").ToString();
+    if (endpoint.empty()) endpoint = "127.0.0.1:9050";
+    if (!IsLoopbackTorSocksEndpoint(endpoint)) {
+      LOG(ERROR) << "Tor SOCKS endpoint must be a loopback IPv4 address and valid port; "
+                 << "using a closed local endpoint to prevent direct fallback.";
+      endpoint = "127.0.0.1:1";
+    }
+    // A single SOCKS5 proxy is configured with no DIRECT fallback. If the
+    // local Tor daemon is unavailable, network requests fail instead of
+    // silently leaving through the user's normal connection.
+    command_line->AppendSwitchWithValue("proxy-server", "socks5://" + endpoint);
+    command_line->AppendSwitchWithValue("proxy-bypass-list", "<-loopback>");
+    // SOCKS5 resolves destination hostnames at the proxy. Block Chromium's
+    // unrelated local DNS lookups while allowing resolution of the local
+    // Tor SOCKS endpoint itself.
+    command_line->AppendSwitchWithValue(
+        "host-resolver-rules", "MAP * ~NOTFOUND, EXCLUDE 127.0.0.1");
+    command_line->AppendSwitch("dns-prefetch-disable");
+    command_line->AppendSwitch("disable-background-networking");
+    command_line->AppendSwitch("disable-quic");
+    command_line->AppendSwitchWithValue(
+        "webrtc-ip-handling-policy", "disable_non_proxied_udp");
+    command_line->AppendSwitch("force-webrtc-ip-handling-policy");
+    LOG(INFO) << "PGlove Tor routing enabled through local SOCKS5 endpoint "
+              << endpoint;
+  }
 #if defined(__linux__)
   // Prefer the native Wayland backend in Hyprland/GNOME/KDE sessions when the
   // pinned CEF build provides it; Chromium can fall back to X11/XWayland.
@@ -363,6 +405,7 @@ void PGloveApp::OnContextInitialized() {
   std::string url = command_line->GetSwitchValue("url").ToString();
   if (url.empty()) url = kDefaultUrl;
 
+  const bool tor_enabled = command_line->HasSwitch("tor");
   CefBrowserSettings browser_settings;
   CefRefPtr<PGloveClient> client(new PGloveClient());
   CefRefPtr<CefBrowserViewDelegate> view_delegate(
@@ -376,7 +419,7 @@ void PGloveApp::OnContextInitialized() {
   }
   CefWindow::CreateTopLevelWindow(
       new PGloveWindowDelegate(browser_view, client, browser_settings,
-                               view_delegate, url));
+                               view_delegate, url, tor_enabled));
 }
 
 CefRefPtr<CefClient> PGloveApp::GetDefaultClient() {

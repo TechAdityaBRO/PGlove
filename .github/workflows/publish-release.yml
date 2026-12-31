@@ -2,13 +2,6 @@ name: PGlove publish GitHub Release
 run-name: Publish PGlove release (${{ github.event_name }})
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "browser/**"
-      - "android/**"
-      - ".github/workflows/publish-release.yml"
-      - ".github/workflows/desktop-binaries.yml"
   workflow_dispatch:
     inputs:
       tag:

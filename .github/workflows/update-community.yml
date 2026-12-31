@@ -1,0 +1,120 @@
+name: Update PGlove community credits
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "README.md"
+      - "CONTRIBUTING.md"
+      - "COMMUNITY.md"
+      - ".github/workflows/update-community.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pglove-community-credits
+  cancel-in-progress: true
+
+jobs:
+  update-community:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const { owner, repo } = context.repo;
+            const [stargazers, contributors] = await Promise.all([
+              github.paginate(github.rest.activity.listStargazersForRepo, {
+                owner, repo, per_page: 100
+              }),
+              github.paginate(github.rest.repos.listContributors, {
+                owner, repo, per_page: 100
+              })
+            ]);
+
+            const publicStars = stargazers
+              .filter(user => user.login && user.type !== 'Bot')
+              .sort((a, b) => a.login.localeCompare(b.login));
+            const humanContributors = contributors
+              .filter(user => user.login && user.type !== 'Bot')
+              .sort((a, b) => a.login.localeCompare(b.login));
+
+            const lines = [
+              '# PGlove community',
+              '',
+              'Generated automatically from GitHub public repository data on ' + new Date().toISOString().slice(0, 10) + '.',
+              '',
+              '**' + publicStars.length + ' public stargazers** · **' + humanContributors.length + ' contributors**',
+              '',
+              'GitHub does not expose private stargazers through the public repository API, so private stars cannot be listed here. Bot accounts and anonymous commits are omitted from the contributor list.',
+              '',
+              '## Public stargazers',
+              '',
+              ...(publicStars.length
+                ? publicStars.map(user => '- [@' + user.login + '](' + user.html_url + ')')
+                : ['_No public stargazers are currently returned by GitHub._']),
+              '',
+              '## Contributors',
+              '',
+              ...(humanContributors.length
+                ? humanContributors.map(user => '- [@' + user.login + '](' + user.html_url + ') — ' + user.contributions + ' contributions')
+                : ['_No named contributors are currently returned by GitHub._']),
+              '',
+              'Live sources: [stargazers](https://github.com/' + owner + '/' + repo + '/stargazers) · [contributors](https://github.com/' + owner + '/' + repo + '/graphs/contributors)',
+              ''
+            ];
+            fs.writeFileSync('COMMUNITY.md', lines.join('\n'), 'utf8');
+
+            
+            const roster = [
+              '<!-- PGlove community roster: start -->',
+              '<details>',
+              '<summary>Public stargazers (' + publicStars.length + ')</summary>',
+              '',
+              ...(publicStars.length
+                ? publicStars.map(user => '- [@' + user.login + '](' + user.html_url + ')')
+                : ['_No public stargazers are currently returned by GitHub._']),
+              '',
+              '</details>',
+              '',
+              '<details>',
+              '<summary>Contributors (' + humanContributors.length + ')</summary>',
+              '',
+              ...(humanContributors.length
+                ? humanContributors.map(user => '- [@' + user.login + '](' + user.html_url + ') — ' + user.contributions + ' contributions')
+                : ['_No named contributors are currently returned by GitHub._']),
+              '',
+              '</details>',
+              '<!-- PGlove community roster: end -->'
+            ].join('\n');
+
+            for (const path of ['README.md', 'CONTRIBUTING.md']) {
+              const document = fs.readFileSync(path, 'utf8');
+              const startMarker = '<!-- PGlove community roster: start -->';
+              const endMarker = '<!-- PGlove community roster: end -->';
+              const startIndex = document.indexOf(startMarker);
+              const endIndex = document.indexOf(endMarker);
+              if (startIndex < 0 || endIndex < startIndex) {
+                throw new Error('Community roster markers missing from ' + path);
+              }
+              const updated = document.slice(0, startIndex) + roster + document.slice(endIndex + endMarker.length);
+              fs.writeFileSync(path, updated, 'utf8');
+            }
+      - name: Commit refreshed community credits
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add COMMUNITY.md README.md CONTRIBUTING.md
+          if git diff --cached --quiet; then
+            echo "Community credits are already current."
+            exit 0
+          fi
+          git commit -m "docs: refresh public community credits"
+          git push origin "HEAD:$GITHUB_REF_NAME"
