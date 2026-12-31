@@ -109,25 +109,41 @@ jobs:
   windows-demo:
     name: Install, launch and capture Windows demo
     needs: [resolve-version, windows-installer]
-    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
     runs-on: windows-2025
     timeout-minutes: 20
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+          fetch-depth: 0
+      - name: Check whether a real demo screenshot is already committed
+        id: demo
+        shell: pwsh
+        run: |
+          if (Test-Path docs/media/pglove-demo.png -PathType Leaf) {
+            "exists=true" >> $env:GITHUB_OUTPUT
+          } else {
+            "exists=false" >> $env:GITHUB_OUTPUT
+          }
       - name: Download the installer built in this workflow
+        if: steps.demo.outputs.exists != 'true'
         uses: actions/download-artifact@v4
         with:
           name: PGlove-Windows-x64-${{ needs.resolve-version.outputs.version }}
           path: artifacts/installer
       - name: Install, launch and capture PGlove
+        if: steps.demo.outputs.exists != 'true'
         shell: pwsh
         run: |
           $installer = Get-ChildItem artifacts/installer -Filter 'PGlove-Setup-win-x64-v*.exe' | Select-Object -First 1
           if (-not $installer) { throw 'Windows installer artifact was not downloaded.' }
           ./browser/scripts/capture-windows-demo.ps1 -InstallerPath $installer.FullName -OutputDirectory artifacts/demo
       - name: Upload screenshot and video artifacts
+        if: steps.demo.outputs.exists != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: PGlove-Windows-Demo-${{ needs.resolve-version.outputs.version }}
@@ -145,6 +161,20 @@ jobs:
           if (-not (git diff --cached --quiet)) {
             git commit -m 'docs: publish automated PGlove desktop demo'
             git push origin "HEAD:$env:GITHUB_REF_NAME"
+          }
+      - name: Publish demo media to the same-repository PR branch
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.demo.outputs.exists != 'true'
+        shell: pwsh
+        env:
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          ./browser/scripts/publish-demo-media.ps1
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/media/pglove-demo.png docs/media/pglove-demo.mp4 README.md index.html
+          if (-not (git diff --cached --quiet)) {
+            git commit -m 'docs: add real CI browser screenshots and demo'
+            git push origin "HEAD:$env:PR_HEAD_REF"
           }
   linux-binary:
     name: Linux x64 portable binary archive
