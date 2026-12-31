@@ -73,6 +73,16 @@ is maintained in [COMMUNITY.md](COMMUNITY.md), with links to the live
 pages. GitHub does not expose private stargazers through the public API, so
 private stars cannot be listed.
 
+
+<!-- PGlove community roster: start -->
+<details>
+<summary>Current public stargazers and contributors</summary>
+
+_The full public roster is populated by the community-credits workflow._
+
+</details>
+<!-- PGlove community roster: end -->
+
 A star is appreciated, but it is not a contribution requirement. Please do not
 ask people to star the project in exchange for review or support.
 
