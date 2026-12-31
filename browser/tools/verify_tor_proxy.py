@@ -26,8 +26,8 @@ def read_exact(sock: socket.socket, size: int) -> bytes:
 
 def connect_via_socks5(host: str, port: int, target: str, target_port: int) -> socket.socket:
     address = ipaddress.ip_address(host)
-    if not address.is_loopback:
-        raise ValueError("Refusing to connect to a non-loopback SOCKS5 endpoint")
+    if not isinstance(address, ipaddress.IPv4Address) or not address.is_loopback:
+        raise ValueError("Refusing to connect to a non-loopback IPv4 SOCKS5 endpoint")
 
     sock = socket.create_connection((host, port), timeout=15)
     sock.settimeout(20)
