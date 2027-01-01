@@ -72,27 +72,26 @@ jobs:
             fs.writeFileSync('COMMUNITY.md', lines.join('\n'), 'utf8');
 
             
+            const avatarGallery = (users) => users.map(user =>
+              '<a href="' + user.html_url + '" title="@' + user.login + '">' +
+              '<img src="https://github.com/' + user.login + '.png?size=96" width="72" height="72" alt="@' + user.login + '" /></a>'
+            ).join(' ');
+
             const roster = [
               '<!-- PGlove community roster: start -->',
-              '<details>',
-              '<summary>Public stargazers (' + publicStars.length + ')</summary>',
+              '### ⭐ Public stargazers (' + publicStars.length + ')',
               '',
-              ...(publicStars.length
-                ? publicStars.map(user => '- [@' + user.login + '](' + user.html_url + ')')
-                : ['_No public stargazers are currently returned by GitHub._']),
+              avatarGallery(publicStars),
               '',
-              '</details>',
+              publicStars.map(user => '- [@' + user.login + '](' + user.html_url + ')').join('\\n'),
               '',
-              '<details>',
-              '<summary>Contributors (' + humanContributors.length + ')</summary>',
+              '### 💻 Contributors (' + humanContributors.length + ')',
               '',
-              ...(humanContributors.length
-                ? humanContributors.map(user => '- [@' + user.login + '](' + user.html_url + ') — ' + user.contributions + ' contributions')
-                : ['_No named contributors are currently returned by GitHub._']),
+              avatarGallery(humanContributors),
               '',
-              '</details>',
+              humanContributors.map(user => '- [@' + user.login + '](' + user.html_url + ') — ' + user.contributions + ' contributions').join('\\n'),
               '<!-- PGlove community roster: end -->'
-            ].join('\n');
+            ].join('\\n');
 
             for (const path of ['README.md', 'CONTRIBUTING.md']) {
               const document = fs.readFileSync(path, 'utf8');
