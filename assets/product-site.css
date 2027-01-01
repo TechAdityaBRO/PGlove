@@ -214,3 +214,14 @@ footer a{color:#d4e6ff!important}
 @media(prefers-reduced-motion:reduce){
  .pg-hero:before,.pg-hero:after,.pg-card,.card,.feature-card{animation:none!important;transition:none!important}
 }
+
+
+/* PGlove blue liquid-glass correction: make the actual page canvas blue. */
+:root{color-scheme:dark!important;--pg-paper:#06152f!important;--pg-ink:#edf5ff!important;--pg-muted:#b9cdec!important;--pg-line:rgba(126,180,255,.24)!important;--pg-soft:#092653!important}
+html,body{background:#06152f!important;background-color:#06152f!important;color:#edf5ff!important}
+body{background-image:radial-gradient(ellipse at 18% 8%,rgba(29,111,255,.28),transparent 42%),radial-gradient(ellipse at 85% 28%,rgba(0,190,255,.12),transparent 38%),linear-gradient(145deg,#06152f 0%,#071d43 55%,#041126 100%)!important}
+.pg-nav{background:rgba(4,20,48,.78)!important;border-bottom:1px solid rgba(113,174,255,.24)!important;box-shadow:0 12px 36px rgba(0,8,30,.22)!important}
+.pg-nav .nav-brand,.pg-nav .nav-top{color:#eaf3ff!important}
+.pg-nav .nav-top:hover{background:rgba(54,130,255,.18)!important;color:#fff!important}
+.pg-hero{background:transparent!important}
+.pg-demo-gallery,section:has(.pg-demo-layout){display:none!important}
