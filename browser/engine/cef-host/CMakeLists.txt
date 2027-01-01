@@ -60,7 +60,6 @@ add_custom_command(
 add_custom_target(pglove_adblock_build DEPENDS "${PGLOVE_ADBLOCK_LIBRARY}")
 add_library(PGloveAdblock STATIC IMPORTED GLOBAL)
 set_target_properties(PGloveAdblock PROPERTIES IMPORTED_LOCATION "${PGLOVE_ADBLOCK_LIBRARY}")
-
 list(APPEND CMAKE_MODULE_PATH "${CEF_ROOT}/cmake")
 find_package(CEF REQUIRED)
 
@@ -70,6 +69,34 @@ add_subdirectory("${CEF_LIBCEF_DLL_WRAPPER_PATH}" "${CMAKE_BINARY_DIR}/libcef_dl
 
 set(CEF_TARGET "PGlove")
 SET_CEF_TARGET_OUT_DIR()
+
+# Bundle the optional Dart command bridge, but not the Dart SDK itself.
+# The bridge only launches a locally installed SDK after explicit user action.
+set(PGLOVE_DART_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../dart-tooling")
+set(PGLOVE_DART_TARGET_DIR "${CMAKE_CURRENT_BINARY_DIR}/rust-dart-tooling")
+if(WIN32)
+  set(PGLOVE_DART_EXECUTABLE "${PGLOVE_DART_TARGET_DIR}/release/pglove-dart.exe")
+  set(PGLOVE_DART_STAGED_NAME "pglove-dart.exe")
+else()
+  set(PGLOVE_DART_EXECUTABLE "${PGLOVE_DART_TARGET_DIR}/release/pglove-dart")
+  set(PGLOVE_DART_STAGED_NAME "pglove-dart")
+endif()
+set(PGLOVE_DART_STAMP "${PGLOVE_DART_TARGET_DIR}/pglove-dart-staged.stamp")
+add_custom_command(
+  OUTPUT "${PGLOVE_DART_STAMP}"
+  COMMAND "${CMAKE_COMMAND}" -E make_directory "${PGLOVE_DART_TARGET_DIR}" "${CEF_TARGET_OUT_DIR}"
+  COMMAND "${CARGO_EXECUTABLE}" build --release
+          --manifest-path "${PGLOVE_DART_ROOT}/Cargo.toml"
+          --target-dir "${PGLOVE_DART_TARGET_DIR}"
+  COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+          "${PGLOVE_DART_EXECUTABLE}" "${CEF_TARGET_OUT_DIR}/${PGLOVE_DART_STAGED_NAME}"
+  COMMAND "${CMAKE_COMMAND}" -E touch "${PGLOVE_DART_STAMP}"
+  DEPENDS "${PGLOVE_DART_ROOT}/Cargo.toml" "${PGLOVE_DART_ROOT}/src/main.rs"
+  COMMENT "Building and staging PGlove's optional Dart tooling bridge"
+  VERBATIM
+)
+add_custom_target(pglove_dart_tooling_build DEPENDS "${PGLOVE_DART_STAMP}")
+
 
 set(PGLOVE_COMMON_SOURCES
   src/pglove_app.cc
@@ -96,7 +123,7 @@ if(OS_WINDOWS)
     "${CEF_TARGET_OUT_DIR}/${CEF_TARGET}.exe")
   target_compile_definitions(${CEF_TARGET} PRIVATE CEF_USE_BOOTSTRAP UNICODE _UNICODE)
   target_link_libraries(${CEF_TARGET} PRIVATE PGloveAdblock PGloveFastPath libcef_lib libcef_dll_wrapper ${CEF_STANDARD_LIBS} bcrypt userenv ws2_32 advapi32 synchronization ntdll kernel32)
-  add_dependencies(${CEF_TARGET} pglove_adblock_build pglove_fastpath_build)
+  add_dependencies(${CEF_TARGET} pglove_adblock_build pglove_fastpath_build pglove_dart_tooling_build)
   COPY_FILES("${CEF_TARGET}" "${CEF_BINARY_FILES}" "${CEF_BINARY_DIR}" "${CEF_TARGET_OUT_DIR}")
   COPY_FILES("${CEF_TARGET}" "${CEF_RESOURCE_FILES}" "${CEF_RESOURCE_DIR}" "${CEF_TARGET_OUT_DIR}")
   SET_LPAC_ACLS("${CEF_TARGET}")
@@ -110,7 +137,7 @@ elseif(OS_LINUX)
   )
   SET_EXECUTABLE_TARGET_PROPERTIES(${CEF_TARGET})
   target_link_libraries(${CEF_TARGET} PRIVATE PGloveAdblock PGloveFastPath libcef_lib libcef_dll_wrapper ${CEF_STANDARD_LIBS} X11::X11 ${CMAKE_DL_LIBS} pthread m rt)
-  add_dependencies(${CEF_TARGET} pglove_adblock_build pglove_fastpath_build)
+  add_dependencies(${CEF_TARGET} pglove_adblock_build pglove_fastpath_build pglove_dart_tooling_build)
   set_target_properties(${CEF_TARGET} PROPERTIES
     INSTALL_RPATH "$ORIGIN"
     BUILD_WITH_INSTALL_RPATH TRUE
@@ -134,7 +161,7 @@ elseif(OS_MACOSX OR OS_MAC)
   target_compile_features(${CEF_TARGET} PRIVATE cxx_std_20)
   target_compile_definitions(${CEF_TARGET} PRIVATE CEF_USE_SANDBOX)
   target_link_libraries(${CEF_TARGET} PRIVATE PGloveAdblock PGloveFastPath libcef_dll_wrapper ${CEF_STANDARD_LIBS})
-  add_dependencies(${CEF_TARGET} pglove_adblock_build pglove_fastpath_build)
+  add_dependencies(${CEF_TARGET} pglove_adblock_build pglove_fastpath_build pglove_dart_tooling_build)
   set_target_properties(${CEF_TARGET} PROPERTIES
     MACOSX_BUNDLE_INFO_PLIST "${PGLOVE_INFO_PLIST}"
     MACOSX_BUNDLE_BUNDLE_NAME "PGlove"

@@ -1,0 +1,10 @@
+[package]
+name = "pglove-dart"
+version = "0.1.0"
+edition = "2021"
+description = "Optional local Dart SDK integration for PGlove developers"
+license = "MIT"
+
+[[bin]]
+name = "pglove-dart"
+path = "src/main.rs"

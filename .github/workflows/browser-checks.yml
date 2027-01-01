@@ -28,6 +28,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Compile and test Rust runtime checker
         run: cargo test --manifest-path browser/engine/cef-runtime-checker/Cargo.toml
+      - name: Test PGlove Dart tooling bridge
+        run: cargo test --manifest-path browser/dart-tooling/Cargo.toml
 
   privacy-filter-engine:
     runs-on: ubuntu-latest
@@ -106,3 +108,19 @@ jobs:
           Write-Host "Windows demo scripts parse successfully."
       - name: Build C# Windows runtime diagnostic
         run: dotnet build browser/platform/windows/PGlove.EngineCheck.csproj --configuration Release
+
+  dart-web-compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+      - name: Compile Dart web smoke fixture to JavaScript and WebAssembly
+        run: |
+          dart --version
+          dart compile js -O2 -o "$RUNNER_TEMP/pglove_dart_smoke.js" browser/dart/smoke.dart
+          dart compile wasm -O2 -o "$RUNNER_TEMP/pglove_dart_smoke.wasm" browser/dart/smoke.dart
+          test -s "$RUNNER_TEMP/pglove_dart_smoke.js"
+          test -s "$RUNNER_TEMP/pglove_dart_smoke.wasm"
+          test -s "$RUNNER_TEMP/pglove_dart_smoke.mjs"
