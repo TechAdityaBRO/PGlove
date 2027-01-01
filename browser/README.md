@@ -81,9 +81,12 @@ The native CEF host accepts `--tor` to route browser traffic through a local
 SOCKS5 endpoint (default `127.0.0.1:9050`). It accepts an alternate loopback
 endpoint with `--tor-socks=127.0.0.1:PORT`. A separately installed Tor daemon
 must be running; PGlove does not bundle or launch Tor. The CEF proxy is
-configured without a direct fallback, QUIC is disabled and WebRTC is restricted
-to proxied UDP handling. Verify the actual Tor exit using
-`python browser/tools/verify_tor_proxy.py`. This is not Tor Browser parity;
+configured without an explicit direct fallback, local resolver rules block
+ordinary hostname lookups, asynchronous DNS and the Chromium DoH feature are
+disabled, QUIC is disabled and WebRTC is restricted to proxied UDP handling.
+These are source-level protections, not proof of zero leaks; packet-capture
+validation with a real Tor daemon is still required. Verify the actual Tor exit using
+`python browser/tools/verify_tor_config.py  # static configuration guard\npython browser/tools/verify_tor_proxy.py  # real Tor exit check`. This is not Tor Browser parity;
 read [TOR_MODE.md](TOR_MODE.md) for limitations and testing requirements.
 
 ## Next engineering gates
