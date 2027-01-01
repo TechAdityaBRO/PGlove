@@ -60,6 +60,16 @@ add_custom_command(
 add_custom_target(pglove_adblock_build DEPENDS "${PGLOVE_ADBLOCK_LIBRARY}")
 add_library(PGloveAdblock STATIC IMPORTED GLOBAL)
 set_target_properties(PGloveAdblock PROPERTIES IMPORTED_LOCATION "${PGLOVE_ADBLOCK_LIBRARY}")
+list(APPEND CMAKE_MODULE_PATH "${CEF_ROOT}/cmake")
+find_package(CEF REQUIRED)
+
+file(TO_CMAKE_PATH "${CEF_BINARY_DIR}" CEF_BINARY_DIR)
+file(TO_CMAKE_PATH "${CEF_RESOURCE_DIR}" CEF_RESOURCE_DIR)
+add_subdirectory("${CEF_LIBCEF_DLL_WRAPPER_PATH}" "${CMAKE_BINARY_DIR}/libcef_dll_wrapper")
+
+set(CEF_TARGET "PGlove")
+SET_CEF_TARGET_OUT_DIR()
+
 # Bundle the optional Dart command bridge, but not the Dart SDK itself.
 # The bridge only launches a locally installed SDK after explicit user action.
 set(PGLOVE_DART_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../dart-tooling")
@@ -87,16 +97,6 @@ add_custom_command(
 )
 add_custom_target(pglove_dart_tooling_build DEPENDS "${PGLOVE_DART_STAMP}")
 
-
-list(APPEND CMAKE_MODULE_PATH "${CEF_ROOT}/cmake")
-find_package(CEF REQUIRED)
-
-file(TO_CMAKE_PATH "${CEF_BINARY_DIR}" CEF_BINARY_DIR)
-file(TO_CMAKE_PATH "${CEF_RESOURCE_DIR}" CEF_RESOURCE_DIR)
-add_subdirectory("${CEF_LIBCEF_DLL_WRAPPER_PATH}" "${CMAKE_BINARY_DIR}/libcef_dll_wrapper")
-
-set(CEF_TARGET "PGlove")
-SET_CEF_TARGET_OUT_DIR()
 
 set(PGLOVE_COMMON_SOURCES
   src/pglove_app.cc
