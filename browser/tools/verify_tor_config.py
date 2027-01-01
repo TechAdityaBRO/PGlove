@@ -11,6 +11,9 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "browser/engine/cef-host/src/pglove_app.cc"
 
 REQUIRED = (
+    "bool IsLoopbackTorSocksEndpoint(const std::string& endpoint)",
+    'return value > 0 && value <= 65535;',
+    'endpoint = "127.0.0.1:1";',
     'AppendSwitchWithValue("proxy-server", "socks5://" + endpoint)',
     'AppendSwitchWithValue("proxy-bypass-list", "<-loopback>")',
     '"MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"',
