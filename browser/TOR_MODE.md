@@ -70,6 +70,8 @@ For a non-default local SOCKS port:
 python browser/tools/verify_tor_proxy.py --socks 127.0.0.1:9150
 ```
 
+The browser source-check workflow also runs loopback-only SOCKS5 protocol tests. They verify the SOCKS5 greeting, that the destination hostname is sent in the SOCKS5 domain-name field for proxy-side DNS resolution, and that authentication failures or malformed replies are rejected. These tests use a fake local proxy; they do not replace a real Tor daemon test or packet-capture leak assessment.
+
 The verifier connects to the local SOCKS5 endpoint and asks the Tor Project's
 `check.torproject.org` API whether the resulting exit connection is Tor. It
 fails if the proxy is unavailable or the exit is not identified as Tor.
