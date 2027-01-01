@@ -999,6 +999,63 @@ body{
 .pg-demo-footnote{text-align:center;font-size:.75rem;margin-top:1.2rem}
 @media(max-width:760px){.pg-demo-layout{grid-template-columns:1fr}.pg-demo-shot img,.pg-demo-video-card video{aspect-ratio:16/9}}
 @media(prefers-reduced-motion:reduce){.pg-demo-shot,.pg-demo-video-card{transition:none!important}}
+
+/* PGlove product refresh — clean, bright, Chrome-inspired (not Google-branded). */
+:root{
+ --purple-100:#dbeafe;--purple-200:#bfdbfe;--purple-300:#2563eb;--purple-400:#1d4ed8;
+ --purple-500:#1d4ed8;--purple-600:#1e40af;--blue-400:#60a5fa;--blue-500:#2563eb;--blue-600:#1d4ed8;
+ --cyan-300:#93c5fd;--cyan-400:#60a5fa;--bg-0:#fff;--bg-1:#f8fafc;--bg-2:#eff6ff;
+ --surface:#fff;--surface-2:#f8fafc;--border:rgba(15,23,42,.10);--border-strong:rgba(37,99,235,.28);
+ --text:#202124;--text-dim:#5f6368;--text-muted:#80868b;--green:#188038;--green-light:#188038;
+ --r-surface:28px;--r-inset:18px;
+}
+html{background:#fff}
+body{background:#fff;color:#202124;font-family:Inter,Arial,sans-serif}
+.bg-grid,.bg-glow,#spot{display:none!important}
+.nav,.nav.scrolled{background:rgba(255,255,255,.92);border-bottom:1px solid #e8eaed;box-shadow:0 1px 8px rgba(60,64,67,.08);backdrop-filter:blur(18px);padding:.8rem clamp(1rem,4vw,4rem)}
+.nav-brand{background:none;-webkit-text-fill-color:initial;color:#202124}
+.nav-links>a,.nav-top{color:#5f6368}
+.nav-links>a:hover,.nav-top:hover,.nav-top.active{color:#1a73e8}
+.nav-top::after{background:#1a73e8}
+.nav-dd-panel{background:#fff;border:1px solid #dadce0;box-shadow:0 12px 32px rgba(60,64,67,.16)}
+.nav-dd-link{color:#202124}.nav-dd-link:hover{background:#f1f3f4}.nav-dd-txt>span{color:#5f6368}
+.nav-cta,.btn-primary{background:#1a73e8!important;color:#fff!important;box-shadow:none!important;border-radius:999px}
+.nav-cta:hover,.btn-primary:hover{background:#1765cc!important;transform:translateY(-2px)}
+section.panel{padding:clamp(4rem,8vw,7rem) clamp(1rem,5vw,5rem)}
+section.panel.tall{min-height:92vh}
+.panel-inner{max-width:1160px}
+.hero-title,.panel-title{background:none;-webkit-text-fill-color:initial;color:#202124;letter-spacing:-.045em}
+.hero-title{font-size:clamp(3rem,7vw,5.8rem);font-weight:700;line-height:1.02}
+.hero-tagline{color:#1a73e8;font-size:clamp(1.1rem,2.2vw,1.45rem)}
+.hero-sub,.panel-sub{color:#5f6368;font-weight:400}
+.panel-tag,.hero-badge{background:#e8f0fe;color:#174ea6;border:1px solid #d2e3fc;border-radius:999px}
+.dot{background:#188038;box-shadow:none}
+.stat,.card,.subscribe-card,.notice,.code-block{background:#fff;border:1px solid #dadce0;box-shadow:0 1px 3px rgba(60,64,67,.08)}
+.stat{border-radius:18px}.stat-num{color:#1a73e8}.stat-label{color:#5f6368}
+.card{border-radius:24px;color:#202124;box-shadow:0 1px 2px rgba(60,64,67,.08);transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.card:hover{transform:translateY(-4px);border-color:#c6dafc;box-shadow:0 8px 24px rgba(60,64,67,.12)}
+.card p,.notice p,.subscribe-copy p{color:#5f6368}
+.btn,.nav-cta{font-weight:600}
+.btn-outline,.btn-ghost{background:#fff;color:#1a73e8;border:1px solid #dadce0;box-shadow:none}
+.btn-outline:hover,.btn-ghost:hover{background:#f6fafe;border-color:#a8c7fa;color:#174ea6}
+.btn-green{background:#188038;box-shadow:none}
+section.panel:nth-of-type(even){background:#f8fafd}
+section.panel:nth-of-type(odd){background:#fff}
+#home{background:radial-gradient(ellipse at 50% 5%,#e8f0fe 0%,#fff 58%)}
+#experience,#ci-demo-gallery,#download,#extensions,#features,#roadmap,#chromium-development,#community,#ecosystem,#supported,#getstarted,#stayinformed{background:transparent}
+.notice{border-color:#f9ab00;background:#fef7e0}
+.subscribe-card{background:#fff}
+footer{background:#f8fafd;border-top:1px solid #e8eaed;color:#5f6368}
+footer a,.footer-links a{color:#1a73e8}
+::selection{background:#d2e3fc;color:#174ea6}
+:focus-visible{outline:2px solid #1a73e8;outline-offset:3px}
+@media(max-width:900px){
+ .nav,.nav.scrolled{padding:.7rem 1rem}
+ .nav-links{background:#fff;border:1px solid #dadce0;box-shadow:0 12px 30px rgba(60,64,67,.14)}
+ .nav-links>a,.nav-top{color:#3c4043}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
 </style>
   <link rel="stylesheet" href="/assets/site-refresh.css?v=20261222-redesign">
   <link rel="stylesheet" href="/assets/site-experience.css?v=20261222-editorial">
