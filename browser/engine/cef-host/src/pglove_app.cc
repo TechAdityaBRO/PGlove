@@ -98,8 +98,8 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
     first_tab.view = browser_view;
     first_tab.button = CefLabelButton::CreateLabelButton(this, "Tab 1");
     first_tab.close_button = CefLabelButton::CreateLabelButton(this, "×");
-    first_tab.button->SetBackgroundColor(0xFF2F80F7);
-    first_tab.close_button->SetBackgroundColor(0xFF202D3E);
+    first_tab.button->SetBackgroundColor(0xFF287BFF);
+    first_tab.close_button->SetBackgroundColor(0xFF123E7A);
     tabs_.push_back(first_tab);
     tab_strip_->AddChildView(tabs_.front().button);
     tab_strip_->AddChildView(tabs_.front().close_button);
@@ -138,16 +138,16 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
     content_settings.horizontal = false;
     content_layout_ = content_->SetToBoxLayout(content_settings);
 
-    tab_strip_->SetBackgroundColor(0xFF0B111A);
-    toolbar_->SetBackgroundColor(0xFF111B27);
-    content_->SetBackgroundColor(0xFF0B111A);
-    address_->SetBackgroundColor(0xFF1B2736);
-    back_->SetBackgroundColor(0xFF202D3E);
-    forward_->SetBackgroundColor(0xFF202D3E);
-    reload_->SetBackgroundColor(0xFF202D3E);
-    home_->SetBackgroundColor(0xFF202D3E);
-    go_->SetBackgroundColor(0xFF2F80F7);
-    new_tab_->SetBackgroundColor(0xFF2F80F7);
+    tab_strip_->SetBackgroundColor(0xFF06152F);
+    toolbar_->SetBackgroundColor(0xFF082653);
+    content_->SetBackgroundColor(0xFF06152F);
+    address_->SetBackgroundColor(0xFF0B326D);
+    back_->SetBackgroundColor(0xFF123E7A);
+    forward_->SetBackgroundColor(0xFF123E7A);
+    reload_->SetBackgroundColor(0xFF123E7A);
+    home_->SetBackgroundColor(0xFF123E7A);
+    go_->SetBackgroundColor(0xFF287BFF);
+    new_tab_->SetBackgroundColor(0xFF287BFF);
   }
 
   void OnWindowCreated(CefRefPtr<CefWindow> window) override {
@@ -256,8 +256,8 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
     tab.view = view;
     tab.button = CefLabelButton::CreateLabelButton(this, label);
     tab.close_button = CefLabelButton::CreateLabelButton(this, "×");
-    tab.button->SetBackgroundColor(0xFF202D3E);
-    tab.close_button->SetBackgroundColor(0xFF202D3E);
+    tab.button->SetBackgroundColor(0xFF123E7A);
+    tab.close_button->SetBackgroundColor(0xFF123E7A);
     tabs_.push_back(tab);
     tab_strip_->AddChildView(tab.button);
     tab_strip_->AddChildView(tab.close_button);
@@ -306,7 +306,7 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
     for (std::size_t i = 0; i < tabs_.size(); ++i) {
       const bool selected = tabs_[i].view == active_view_;
       tabs_[i].button->SetBackgroundColor(
-          selected ? 0xFF2F80F7 : 0xFF202D3E);
+          selected ? 0xFF287BFF : 0xFF123E7A);
     }
   }
 
