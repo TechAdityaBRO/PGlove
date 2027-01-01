@@ -30,7 +30,7 @@ class MemoryReportTests(unittest.TestCase):
                 parent = 99 if pid == 100 else pid - 1
                 entry = proc / str(pid)
                 entry.mkdir()
-                (entry / "stat").write_text(f"{pid} (proc) S {parent} 0 0\\n")
+                (entry / "stat").write_text(f"{pid} (proc) S {parent} 0 0\n")
             self.assertEqual(len(process_tree(100, proc)), 101)
 
     def test_missing_process_memory_is_not_reported_as_zero(self):
