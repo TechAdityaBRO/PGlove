@@ -64,18 +64,33 @@ def connect_via_socks5(host: str, port: int, target: str, target_port: int) -> s
         raise
 
 
+def parse_socks_endpoint(value: str) -> tuple[str, int]:
+    """Accept only a loopback IPv4 SOCKS5 listener and a valid TCP port."""
+    host, separator, port_text = value.rpartition(":")
+    if not separator or not host or not port_text.isascii() or not port_text.isdigit():
+        raise ValueError("SOCKS5 endpoint must be HOST:PORT")
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError as exc:
+        raise ValueError("SOCKS5 host must be a loopback IPv4 address") from exc
+    if not isinstance(address, ipaddress.IPv4Address) or not address.is_loopback:
+        raise ValueError("SOCKS5 host must be a loopback IPv4 address")
+    port = int(port_text)
+    if not 1 <= port <= 65535:
+        raise ValueError("SOCKS5 port must be between 1 and 65535")
+    return str(address), port
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Check that PGlove's local SOCKS5 endpoint exits through Tor."
     )
     parser.add_argument("--socks", default="127.0.0.1:9050", help="loopback SOCKS5 endpoint")
     args = parser.parse_args()
-    host, separator, port_text = args.socks.rpartition(":")
-    if not separator or not host or not port_text.isdigit():
-        parser.error("--socks must be HOST:PORT")
-    port = int(port_text)
-    if not 1 <= port <= 65535:
-        parser.error("SOCKS5 port must be between 1 and 65535")
+    try:
+        host, port = parse_socks_endpoint(args.socks)
+    except ValueError as exc:
+        parser.error(str(exc))
 
     raw = connect_via_socks5(host, port, "check.torproject.org", 443)
     context = ssl.create_default_context()
