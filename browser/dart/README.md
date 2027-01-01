@@ -29,10 +29,10 @@ on the user's machine. It provides:
 | `pglove-dart run <file.dart>` | Run a local Dart entry file |
 | `pglove-dart devtools` | Start Dart DevTools |
 
-PGlove currently has no built-in source editor, so editor syntax highlighting and
-breakpoint UI are not claimed. Use a Dart-aware editor for editing and source
-debugging; PGlove provides the local SDK command bridge and can display web
-debugging sessions through the browser's normal developer tools when enabled.
+PGlove currently has no built-in source editor, so editor syntax highlighting
+and integrated breakpoint UI are not claimed. Use a Dart-aware editor for source
+editing and breakpoints. The helper can start Dart DevTools, but PGlove does not
+yet provide a built-in code editor or integrated debugger interface.
 
 ## 3. Native Dart runtime
 
