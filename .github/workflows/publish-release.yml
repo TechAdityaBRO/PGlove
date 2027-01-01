@@ -44,6 +44,10 @@ jobs:
         env:
           REQUESTED_TAG: ${{ inputs.tag }}
           RELEASE_CHANNEL: ${{ inputs.channel || 'prerelease' }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           GH_TOKEN: ${{ github.token }}
         run: |
           git fetch --force --tags origin
@@ -76,6 +80,12 @@ jobs:
             exit 1
           fi
           if [[ "${RELEASE_CHANNEL}" == "stable" ]]; then
+            # Validate signing secrets before creating the immutable release tag.
+            # Stable APK updates must keep the same application signing identity.
+            if [[ -z "${ANDROID_KEYSTORE_BASE64}" || -z "${ANDROID_KEYSTORE_PASSWORD}" || -z "${ANDROID_KEY_ALIAS}" || -z "${ANDROID_KEY_PASSWORD}" ]]; then
+              echo "Stable release blocked: configure ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD repository secrets." >&2
+              exit 1
+            fi
             if [[ "${TAG}" != "v2.1.0" ]]; then
               echo "The first stable 2.x release is gated to v2.1.0; got ${TAG}." >&2
               exit 1
@@ -185,9 +195,34 @@ jobs:
         with:
           packages: "platform-tools platforms;android-35 build-tools;35.0.0"
 
-      - name: Generate temporary Android signing key (no repository secrets)
+      - name: Configure persistent Android signing key for stable release
+        if: steps.release.outputs.channel == 'stable'
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -Eeuo pipefail
+          signing_dir="$RUNNER_TEMP/pglove-signing"
+          install -d -m 700 "$signing_dir"
+          signing_store="$signing_dir/pglove-release.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$signing_store"
+          test -s "$signing_store"
+          chmod 600 "$signing_store"
+          {
+            echo "ANDROID_KEYSTORE_PATH=$signing_store"
+            echo "ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
+            echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS"
+            echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Generate temporary Android signing key for prerelease
+        if: steps.release.outputs.channel != 'stable'
         shell: bash
         run: |
+          set -Eeuo pipefail
           signing_dir="$RUNNER_TEMP/pglove-signing"
           install -d -m 700 "$signing_dir"
           signing_password="$(openssl rand -hex 32)"
@@ -198,7 +233,7 @@ jobs:
             -storepass "$signing_password" \
             -keypass "$signing_password" \
             -alias pglove-ci \
-            -dname "CN=PGlove CI Release,O=PGlove" \
+            -dname "CN=PGlove CI Prerelease,O=PGlove" \
             -keyalg RSA -keysize 2048 -validity 10000
           chmod 600 "$signing_store"
           {
@@ -208,7 +243,7 @@ jobs:
             echo "ANDROID_KEY_PASSWORD=$signing_password"
           } >> "$GITHUB_ENV"
 
-      - name: Build Android release-variant APK (CI signing key)
+      - name: Build Android release-variant APK
         env:
           VERSION: ${{ steps.release.outputs.version }}
         shell: bash
