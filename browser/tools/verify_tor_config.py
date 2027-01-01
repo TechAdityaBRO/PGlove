@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "engine/cef-host/src/pglove_app.cc"
+SOURCE = ROOT / "browser/engine/cef-host/src/pglove_app.cc"
 
 REQUIRED = (
     'AppendSwitchWithValue("proxy-server", "socks5://" + endpoint)',
