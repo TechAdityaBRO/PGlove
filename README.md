@@ -19,10 +19,10 @@ PGlove has two distinct development tracks. They are documented separately becau
 
 | Track | Technology | Current status |
 | --- | --- | --- |
-| **PGlove 1.x** | Tauri 2, Rust and the platform WebView (WebView2 on Windows) | Legacy stable line; v1.0.3 is the last stable release. |
-| **PGlove 2.x** | Chromium Embedded Framework (CEF) on desktop; Android System WebView on Android | New cross-platform browser work. CI builds exist; product UI and browser features are still being integrated and validated. |
+| **PGlove 1.x** | Tauri 2, Rust and the platform WebView (WebView2 on Windows) | Legacy line; v1.0.3 remains its final published release. |
+| **PGlove 2.x** | Chromium Embedded Framework (CEF) on desktop; Android System WebView on Android | v2.0.0 is the last stable 2.x release. v2.0.12 is the latest prerelease; v2.1.0 is in stability work and is not published. |
 
-The latest published 2.x build is `v2.0.12`, marked as a prerelease. It has platform assets on the [GitHub Releases page](https://github.com/TechAdityaBRO/PGlove/releases), but it is not a stable release. PGlove `v2.1.0` is still under development; do not treat a tag or a successful compile as proof that a finished browser has shipped.
+The last stable 2.x release is `v2.0.0`. The latest published build, `v2.0.12`, is a prerelease with platform assets on the [GitHub Releases page](https://github.com/TechAdityaBRO/PGlove/releases). PGlove `v2.1.0` is still under development; do not treat a tag or a successful compile as proof that a finished browser has shipped.
 
 ### What is working
 

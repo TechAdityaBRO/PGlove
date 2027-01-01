@@ -256,7 +256,15 @@ class MainActivity : Activity() {
         val selected = tabs.firstOrNull { it.id == id } ?: return
         activeTabId = id
         tabs.forEach { tab ->
-            tab.webView.visibility = if (tab.id == id) View.VISIBLE else View.GONE
+            if (tab.id == id) {
+                tab.webView.visibility = View.VISIBLE
+                tab.webView.onResume()
+            } else {
+                // Hidden WebViews keep their page state, but pausing them stops
+                // unnecessary background rendering and related activity.
+                tab.webView.onPause()
+                tab.webView.visibility = View.GONE
+            }
         }
         address.setText(selected.webView.url ?: selected.pendingUrl ?: "")
         pageTitle.text = selected.webView.title?.take(64) ?: "New tab"
@@ -275,13 +283,7 @@ class MainActivity : Activity() {
         val selected = activeTab ?: return
         val oldIndex = tabs.indexOf(selected)
         tabs.remove(selected)
-        browserContainer.removeView(selected.webView)
-        selected.webView.apply {
-            stopLoading()
-            webChromeClient = null
-            webViewClient = WebViewClient()
-            destroy()
-        }
+        disposeTab(selected)
 
         if (tabs.isEmpty()) {
             activeTabId = null
@@ -291,6 +293,18 @@ class MainActivity : Activity() {
             selectTab(next.id)
         }
         refreshTabStrip()
+    }
+
+    private fun disposeTab(tab: BrowserTab) {
+        browserContainer.removeView(tab.webView)
+        tab.webView.apply {
+            onPause()
+            stopLoading()
+            webChromeClient = null
+            webViewClient = WebViewClient()
+            removeAllViews()
+            destroy()
+        }
     }
 
     private fun refreshTabStrip() {
@@ -325,13 +339,7 @@ class MainActivity : Activity() {
                 setOnClickListener {
                     if (tab.id == activeTabId) closeActiveTab() else {
                         tabs.remove(tab)
-                        browserContainer.removeView(tab.webView)
-                        tab.webView.apply {
-                            stopLoading()
-                            webChromeClient = null
-                            webViewClient = WebViewClient()
-                            destroy()
-                        }
+                        disposeTab(tab)
                         refreshTabStrip()
                     }
                 }
@@ -449,15 +457,24 @@ class MainActivity : Activity() {
         if (view != null && view.canGoBack()) view.goBack() else super.onBackPressed()
     }
 
-    override fun onDestroy() {
-        tabs.toList().forEach { tab ->
-            tab.webView.apply {
-                stopLoading()
-                webChromeClient = null
-                webViewClient = WebViewClient()
-                destroy()
-            }
+    override fun onPause() {
+        // Pause every WebView when PGlove leaves the foreground. This avoids
+        // background page animation and geolocation work while preserving tabs.
+        tabs.forEach { it.webView.onPause() }
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Only the visible tab resumes; background tabs remain paused.
+        tabs.forEach { tab ->
+            if (tab.id == activeTabId) tab.webView.onResume()
+            else tab.webView.onPause()
         }
+    }
+
+    override fun onDestroy() {
+        tabs.toList().forEach(::disposeTab)
         tabs.clear()
         super.onDestroy()
     }
