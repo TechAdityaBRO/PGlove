@@ -6,6 +6,8 @@ Made in India 🇮🇳 for the world.
 <p align="center">
   <a href="https://pglove.jo3.org/"><strong>Website</strong></a> ·
   <a href="https://pglove.jo3.org/releases.html">Release centre</a> ·
+  <a href="https://pglove.jo3.org/docs.html">Documentation</a> ·
+  <a href="https://pglove.jo3.org/platforms.html">Platforms</a> ·
   <a href="https://github.com/TechAdityaBRO/PGlove/releases">Downloads</a> ·
   <a href="https://github.com/TechAdityaBRO/PGlove/issues">Report an issue</a>
 </p>
@@ -158,3 +160,10 @@ Pokémon and all related trademarks belong to The Pokémon Company. PGlove's arc
 ## License
 
 PGlove is licensed under the [BSD 3-Clause License](LICENSE).
+
+
+## Website and documentation
+
+The public website has dedicated pages for [features](https://pglove.jo3.org/features.html), [platforms](https://pglove.jo3.org/platforms.html), [architecture](https://pglove.jo3.org/architecture.html), [security](https://pglove.jo3.org/security.html), [releases](https://pglove.jo3.org/releases.html), [performance](https://pglove.jo3.org/performance.html), and [documentation](https://pglove.jo3.org/docs.html). The visual direction and implementation tokens are recorded in [DESIGN.md](DESIGN.md).
+
+The website is a product overview, not a substitute for release evidence. Refer to the platform notes and v2.1 stability gates before describing a feature as production-ready.
