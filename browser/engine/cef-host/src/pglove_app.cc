@@ -383,7 +383,7 @@ void PGloveApp::OnBeforeCommandLineProcessing(
     // destination hostname and performs the remote lookup through Tor.
     command_line->AppendSwitch("dns-prefetch-disable");
     command_line->AppendSwitch("disable-async-dns");
-    command_line->AppendSwitchWithValue("dns-over-https-mode", "off");
+    command_line->AppendSwitchWithValue("disable-features", "DnsOverHttps");
     command_line->AppendSwitch("disable-background-networking");
     command_line->AppendSwitch("disable-quic");
     command_line->AppendSwitchWithValue(
