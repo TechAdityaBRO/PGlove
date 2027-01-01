@@ -29,20 +29,31 @@ gradle -p android :app:testDebugUnitTest :app:assembleDebug
 Output: `android/app/build/outputs/apk/debug/app-debug.apk`. This build is
 for local development and testing only.
 
-## Build a signed release APK without repository secrets
+## Release APK signing
 
-The GitHub release workflow creates a temporary signing key on its runner,
-builds the non-debug `release` variant, verifies its APK signature, and
-publishes the standalone `.apk` file. No repository signing secrets or
-committed keystore are required.
+Prerelease builds use a temporary CI signing key. Those APKs are installable,
+but later prerelease APKs will have a different signer and cannot update them
+in place. Users must uninstall an earlier temporary-key build before installing
+a newer one.
 
-**Important limitation:** the CI key is intentionally temporary and is
-discarded after each run. The APK is signed and installable, but a later build
-will have a different signer, so Android will not accept it as an in-place
-update over an earlier CI APK. Users must uninstall the previous CI build
-before installing a newer one. This is suitable for preview/testing releases,
-not a stable long-term update channel or Play Store publishing. A persistent
-private key is required for compatible app updates.
+Stable releases require one persistent Android signing identity so future APKs
+can update existing installations. Before selecting the `stable` release channel,
+configure these GitHub Actions repository secrets:
+
+- `ANDROID_KEYSTORE_BASE64`: base64-encoded contents of the release `.jks` file.
+- `ANDROID_KEYSTORE_PASSWORD`: keystore password.
+- `ANDROID_KEY_ALIAS`: signing key alias.
+- `ANDROID_KEY_PASSWORD`: key password.
+
+Keep the keystore and passwords private, back them up securely, and never commit
+them to the repository. The release workflow validates that all four secrets are
+present before it creates the stable tag, then signs and verifies the APK using
+the persistent key. If the secrets are missing, the stable release is blocked.
+
+To encode an existing keystore for the `ANDROID_KEYSTORE_BASE64` secret, use
+`base64 -w 0 pglove-release.jks` on Linux. On macOS, use
+`base64 < pglove-release.jks | tr -d '\\n'`. Create a keystore only once for
+the production signing identity and retain it for all future updates.
 
 To build locally, create your own key once and keep it private:
 
