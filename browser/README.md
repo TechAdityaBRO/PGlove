@@ -118,3 +118,21 @@ System WebView provider (Chromium-based), not desktop CEF. See
 [`android/README.md`](../android/README.md) for build instructions. The release
 workflow produces a signed APK when the four Android signing secrets are
 configured in GitHub Actions.
+
+
+## Website and project documentation
+
+The public product site is maintained from the repository root. Its main entry point is `index.html`; shared site assets live under `assets/`. The following pages provide separate, linkable explanations rather than putting every topic on the homepage:
+
+- `/platforms.html` — platform-specific implementation tracks and validation boundaries.
+- `/architecture.html` — CEF desktop host, Android WebView and UI prototype overview.
+- `/security.html` — security scope, privacy caveats and responsible disclosure links.
+- `/docs.html` — index of user and contributor documentation.
+- `/releases.html` — release channel and package availability.
+- `/performance.html` — benchmark methodology and measured results when available.
+
+The visual system is documented in the repository-root `DESIGN.md`. The product-site CSS is `assets/product-site.css`. The design is inspired by clean browser product-marketing conventions, not copied from Google Chrome. Do not use third-party logos, illustrations or claims of affiliation.
+
+## Status language
+
+Use **available** only for artifacts that exist and can be downloaded. Use **built** for CI outputs, **tested** only when a named test has passed, and **supported** only when the target platform has been validated. A successful compile is not proof that the browser launches, renders a page, or completes real-world workflows.

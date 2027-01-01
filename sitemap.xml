@@ -81,4 +81,8 @@
     <priority>0.3</priority>
   </url>
 
+  <url><loc>https://pglove.jo3.org/platforms.html</loc></url>
+  <url><loc>https://pglove.jo3.org/architecture.html</loc></url>
+  <url><loc>https://pglove.jo3.org/security.html</loc></url>
+  <url><loc>https://pglove.jo3.org/docs.html</loc></url>
 </urlset>
