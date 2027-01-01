@@ -74,7 +74,7 @@ jobs:
             
             const avatarGallery = (users) => users.map(user =>
               '<a href="' + user.html_url + '" title="@' + user.login + '">' +
-              '<img src="https://github.com/' + user.login + '.png?size=96" width="72" height="72" alt="@' + user.login + '" /></a>'
+              '<img src="' + user.avatar_url + '" width="48" height="48" alt="@' + user.login + '" style="border-radius:50%;object-fit:cover;vertical-align:middle" /></a>'
             ).join(' ');
 
             const roster = [
@@ -83,13 +83,17 @@ jobs:
               '',
               avatarGallery(publicStars),
               '',
-              publicStars.map(user => '- [@' + user.login + '](' + user.html_url + ')').join('\\n'),
+              ...(publicStars.length
+                ? publicStars.map(user => '- [@' + user.login + '](' + user.html_url + ')')
+                : ['_No public stargazers are currently returned by GitHub._']),
               '',
               '### 💻 Contributors (' + humanContributors.length + ')',
               '',
               avatarGallery(humanContributors),
               '',
-              humanContributors.map(user => '- [@' + user.login + '](' + user.html_url + ') — ' + user.contributions + ' contributions').join('\\n'),
+              ...(humanContributors.length
+                ? humanContributors.map(user => '- [@' + user.login + '](' + user.html_url + ') — ' + user.contributions + ' contributions')
+                : ['_No named contributors are currently returned by GitHub._']),
               '<!-- PGlove community roster: end -->'
             ].join('\\n');
 
