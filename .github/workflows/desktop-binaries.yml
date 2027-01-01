@@ -120,30 +120,18 @@ jobs:
           repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
           ref: ${{ github.event.pull_request.head.ref || github.ref }}
           fetch-depth: 0
-      - name: Check whether a real demo screenshot is already committed
-        id: demo
-        shell: pwsh
-        run: |
-          if (Test-Path docs/media/pglove-demo.png -PathType Leaf) {
-            "exists=true" >> $env:GITHUB_OUTPUT
-          } else {
-            "exists=false" >> $env:GITHUB_OUTPUT
-          }
       - name: Download the installer built in this workflow
-        if: steps.demo.outputs.exists != 'true'
         uses: actions/download-artifact@v4
         with:
           name: PGlove-Windows-x64-${{ needs.resolve-version.outputs.version }}
           path: artifacts/installer
-      - name: Install, launch and capture PGlove
-        if: steps.demo.outputs.exists != 'true'
+      - name: Install, launch and capture the current PGlove build
         shell: pwsh
         run: |
           $installer = Get-ChildItem artifacts/installer -Filter 'PGlove-Setup-win-x64-v*.exe' | Select-Object -First 1
           if (-not $installer) { throw 'Windows installer artifact was not downloaded.' }
           ./browser/scripts/capture-windows-demo.ps1 -InstallerPath $installer.FullName -OutputDirectory artifacts/demo
-      - name: Upload screenshot and video artifacts
-        if: steps.demo.outputs.exists != 'true'
+      - name: Upload fresh screenshot and video artifacts
         uses: actions/upload-artifact@v4
         with:
           name: PGlove-Windows-Demo-${{ needs.resolve-version.outputs.version }}
@@ -163,7 +151,7 @@ jobs:
             git push origin "HEAD:$env:GITHUB_REF_NAME"
           }
       - name: Publish demo media to the same-repository PR branch
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.demo.outputs.exists != 'true'
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         shell: pwsh
         env:
           PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
