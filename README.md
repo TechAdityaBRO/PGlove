@@ -45,7 +45,7 @@ The latest published 2.x build is `v2.0.12`, marked as a prerelease. It has plat
 
 ## See PGlove in action
 
-A real desktop screenshot and walkthrough will be added only after CI successfully installs and launches the actual Windows build.
+A real desktop screenshot and walkthrough will be added after CI successfully installs and launches the actual Windows build. No placeholder images are used.
 
 ## Download
 
