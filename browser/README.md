@@ -15,6 +15,8 @@ Current source:
 - `engine/cef-host/`: native C++ CEF host, native tab strip, browser-process startup, subprocess dispatch and sandbox bootstrap.
 - `engine/cef-host/CEF_VERSION.txt`: CEF/Chromium version baseline for the integration.
 - `engine/cef-runtime-checker/`: Rust command-line validator for staged CEF runtime files.
+- `dart-tooling/`: optional Rust bridge to a separately installed Dart SDK; staged beside the desktop browser.
+- `dart/`: Dart-to-JavaScript and Dart-to-Wasm compiler smoke fixture plus platform support notes.
 - `engine/zig-fastpath/`: allocation-free Zig URL-scheme fast path linked into Windows, Linux and macOS native hosts.
 - `ui/`: responsive HTML/CSS/JavaScript browser start-page prototype; native bridge integration remains future work.
 - `platform/windows/`: .NET 8 C# runtime diagnostic helper.
@@ -74,6 +76,10 @@ cargo run --manifest-path browser/engine/cef-runtime-checker/Cargo.toml -- path/
 
 These validators check runtime file presence and hashes; they do not prove a
 browser launch, engine compatibility or sandbox correctness.
+
+## Dart and Flutter support
+
+PGlove uses its embedded Chromium engine to render Dart web apps compiled to JavaScript or WebAssembly, including Flutter web output supported by the pinned Chromium version. CI compiles a Dart fixture to both targets. The desktop package also includes the optional `pglove-dart` helper for local Dart analysis, formatting, running and DevTools. The official Dart SDK remains separately installed and must be on `PATH`; websites cannot invoke the local helper. See [Dart support](dart/README.md) for setup, limitations and safety boundaries.
 
 ## Desktop Tor mode
 
