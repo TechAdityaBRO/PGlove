@@ -71,8 +71,15 @@ def memory_kib(pid: int, proc: Path = PROC) -> tuple[int | None, int | None]:
             continue
         for line in lines:
             if line.startswith(("Pss:", "VmRSS:")):
-                key, value, *_ = line.split()
-                values[key.rstrip(":")] = int(value)
+                fields = line.split()
+                if len(fields) < 2:
+                    continue
+                try:
+                    values[fields[0].rstrip(":")] = int(fields[1])
+                except ValueError:
+                    # /proc can change while it is being sampled. Ignore a
+                    # malformed metric rather than aborting the whole report.
+                    continue
         if "Pss" in values and "VmRSS" in values:
             break
     rss = values.get("VmRSS")
