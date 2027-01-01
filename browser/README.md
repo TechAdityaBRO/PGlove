@@ -18,7 +18,8 @@ Current source:
 - `dart-tooling/`: optional Rust bridge to a separately installed Dart SDK; staged beside the desktop browser.
 - `dart/`: Dart-to-JavaScript and Dart-to-Wasm compiler smoke fixture plus platform support notes.
 - `engine/zig-fastpath/`: allocation-free Zig URL-scheme fast path linked into Windows, Linux and macOS native hosts.
-- `ui/`: responsive HTML/CSS/JavaScript browser start-page prototype; native bridge integration remains future work.
+- `ui/`: responsive HTML/CSS/JavaScript browser start-page prototype with platform-aware visual tokens; native bridge integration remains future work.
+- `ui/PLATFORM_DESIGN.md`: cross-platform UX rules based on WinUI/Fluent, macOS HIG and Linux desktop conventions.
 - `platform/windows/`: .NET 8 C# runtime diagnostic helper.
 - `tools/validate_runtime.py`: Python runtime inventory and SHA-256 manifest generator.
 - `scripts/`: PowerShell and CMD development helpers.
@@ -92,7 +93,8 @@ ordinary hostname lookups, asynchronous DNS and the Chromium DoH feature are
 disabled, QUIC is disabled and WebRTC is restricted to proxied UDP handling.
 These are source-level protections, not proof of zero leaks; packet-capture
 validation with a real Tor daemon is still required. Verify the actual Tor exit using
-`python browser/tools/verify_tor_config.py  # static configuration guard\npython browser/tools/verify_tor_proxy.py  # real Tor exit check`. This is not Tor Browser parity;
+`python browser/tools/verify_tor_config.py  # static configuration guard
+python browser/tools/verify_tor_proxy.py  # real Tor exit check`. This is not Tor Browser parity;
 read [TOR_MODE.md](TOR_MODE.md) for limitations and testing requirements.
 
 ## Next engineering gates
