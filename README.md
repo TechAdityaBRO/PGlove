@@ -45,12 +45,7 @@ The latest published 2.x build is `v2.0.12`, marked as a prerelease. It has plat
 
 ## See PGlove in action
 
-The screenshot and short walkthrough below are captured by GitHub Actions after
-installing and launching the actual Windows x64 build. They are not mockups.
-
-![PGlove running in the Windows CI desktop](docs/media/pglove-demo.png)
-
-[Watch the real 12-second desktop walkthrough](docs/media/pglove-demo.mp4).
+A real desktop screenshot and walkthrough will appear here after the Windows installer successfully builds, installs and launches in CI. We do not publish placeholder screenshots.
 
 ## Download
 
@@ -147,8 +142,9 @@ Community participation follows [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 - [All public stargazers and contributors](COMMUNITY.md) — refreshed automatically from GitHub.
 
 <!-- PGlove community roster: start -->
-<details>
-<summary>Public stargazers (20)</summary>
+### ⭐ Public stargazers (20)
+
+<a href="https://github.com/aditechsudo" title="@aditechsudo"><img src="https://github.com/aditechsudo.png?size=96" width="72" height="72" alt="@aditechsudo" /></a> <a href="https://github.com/AmmaTechPro" title="@AmmaTechPro"><img src="https://github.com/AmmaTechPro.png?size=96" width="72" height="72" alt="@AmmaTechPro" /></a> <a href="https://github.com/anitagitub" title="@anitagitub"><img src="https://github.com/anitagitub.png?size=96" width="72" height="72" alt="@anitagitub" /></a> <a href="https://github.com/BRO-GANG" title="@BRO-GANG"><img src="https://github.com/BRO-GANG.png?size=96" width="72" height="72" alt="@BRO-GANG" /></a> <a href="https://github.com/Cr4shOv3rrid3" title="@Cr4shOv3rrid3"><img src="https://github.com/Cr4shOv3rrid3.png?size=96" width="72" height="72" alt="@Cr4shOv3rrid3" /></a> <a href="https://github.com/cuteylaila" title="@cuteylaila"><img src="https://github.com/cuteylaila.png?size=96" width="72" height="72" alt="@cuteylaila" /></a> <a href="https://github.com/fullstackivanhzz" title="@fullstackivanhzz"><img src="https://github.com/fullstackivanhzz.png?size=96" width="72" height="72" alt="@fullstackivanhzz" /></a> <a href="https://github.com/heyongjun666" title="@heyongjun666"><img src="https://github.com/heyongjun666.png?size=96" width="72" height="72" alt="@heyongjun666" /></a> <a href="https://github.com/khalilgharbaoui" title="@khalilgharbaoui"><img src="https://github.com/khalilgharbaoui.png?size=96" width="72" height="72" alt="@khalilgharbaoui" /></a> <a href="https://github.com/Musiker15" title="@Musiker15"><img src="https://github.com/Musiker15.png?size=96" width="72" height="72" alt="@Musiker15" /></a> <a href="https://github.com/nguyenxuanhai-arch" title="@nguyenxuanhai-arch"><img src="https://github.com/nguyenxuanhai-arch.png?size=96" width="72" height="72" alt="@nguyenxuanhai-arch" /></a> <a href="https://github.com/ninamaprotech-maker" title="@ninamaprotech-maker"><img src="https://github.com/ninamaprotech-maker.png?size=96" width="72" height="72" alt="@ninamaprotech-maker" /></a> <a href="https://github.com/nullbyte89" title="@nullbyte89"><img src="https://github.com/nullbyte89.png?size=96" width="72" height="72" alt="@nullbyte89" /></a> <a href="https://github.com/Pranjall-Gupta" title="@Pranjall-Gupta"><img src="https://github.com/Pranjall-Gupta.png?size=96" width="72" height="72" alt="@Pranjall-Gupta" /></a> <a href="https://github.com/RamyAkin" title="@RamyAkin"><img src="https://github.com/RamyAkin.png?size=96" width="72" height="72" alt="@RamyAkin" /></a> <a href="https://github.com/sameershaik22" title="@sameershaik22"><img src="https://github.com/sameershaik22.png?size=96" width="72" height="72" alt="@sameershaik22" /></a> <a href="https://github.com/TechAdityaBRO" title="@TechAdityaBRO"><img src="https://github.com/TechAdityaBRO.png?size=96" width="72" height="72" alt="@TechAdityaBRO" /></a> <a href="https://github.com/TechDarshil" title="@TechDarshil"><img src="https://github.com/TechDarshil.png?size=96" width="72" height="72" alt="@TechDarshil" /></a> <a href="https://github.com/TestAksGirl" title="@TestAksGirl"><img src="https://github.com/TestAksGirl.png?size=96" width="72" height="72" alt="@TestAksGirl" /></a> <a href="https://github.com/wintopye" title="@wintopye"><img src="https://github.com/wintopye.png?size=96" width="72" height="72" alt="@wintopye" /></a>
 
 - [@aditechsudo](https://github.com/aditechsudo)
 - [@AmmaTechPro](https://github.com/AmmaTechPro)
@@ -171,10 +167,9 @@ Community participation follows [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 - [@TestAksGirl](https://github.com/TestAksGirl)
 - [@wintopye](https://github.com/wintopye)
 
-</details>
+### 💻 Contributors (7)
 
-<details>
-<summary>Contributors (7)</summary>
+<a href="https://github.com/aditechsudo" title="@aditechsudo"><img src="https://github.com/aditechsudo.png?size=96" width="72" height="72" alt="@aditechsudo" /></a> <a href="https://github.com/AmmaTechPro" title="@AmmaTechPro"><img src="https://github.com/AmmaTechPro.png?size=96" width="72" height="72" alt="@AmmaTechPro" /></a> <a href="https://github.com/anitagitub" title="@anitagitub"><img src="https://github.com/anitagitub.png?size=96" width="72" height="72" alt="@anitagitub" /></a> <a href="https://github.com/cuteylaila" title="@cuteylaila"><img src="https://github.com/cuteylaila.png?size=96" width="72" height="72" alt="@cuteylaila" /></a> <a href="https://github.com/TechAdityaBRO" title="@TechAdityaBRO"><img src="https://github.com/TechAdityaBRO.png?size=96" width="72" height="72" alt="@TechAdityaBRO" /></a> <a href="https://github.com/TechDarshil" title="@TechDarshil"><img src="https://github.com/TechDarshil.png?size=96" width="72" height="72" alt="@TechDarshil" /></a> <a href="https://github.com/TestAksGirl" title="@TestAksGirl"><img src="https://github.com/TestAksGirl.png?size=96" width="72" height="72" alt="@TestAksGirl" /></a>
 
 - [@aditechsudo](https://github.com/aditechsudo) — 5 contributions
 - [@AmmaTechPro](https://github.com/AmmaTechPro) — 1 contributions
@@ -183,8 +178,6 @@ Community participation follows [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 - [@TechAdityaBRO](https://github.com/TechAdityaBRO) — 412 contributions
 - [@TechDarshil](https://github.com/TechDarshil) — 1 contributions
 - [@TestAksGirl](https://github.com/TestAksGirl) — 3 contributions
-
-</details>
 <!-- PGlove community roster: end -->
 - [Live GitHub stargazers](https://github.com/TechAdityaBRO/PGlove/stargazers)
 - [Live GitHub contributor graph](https://github.com/TechAdityaBRO/PGlove/graphs/contributors)

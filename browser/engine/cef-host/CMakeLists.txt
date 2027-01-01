@@ -95,7 +95,7 @@ if(OS_WINDOWS)
     "${CEF_BINARY_DIR}/bootstrap.exe"
     "${CEF_TARGET_OUT_DIR}/${CEF_TARGET}.exe")
   target_compile_definitions(${CEF_TARGET} PRIVATE CEF_USE_BOOTSTRAP UNICODE _UNICODE)
-  target_link_libraries(${CEF_TARGET} PRIVATE PGloveAdblock PGloveFastPath libcef_lib libcef_dll_wrapper ${CEF_STANDARD_LIBS} bcrypt userenv ws2_32 advapi32 ntdll kernel32)
+  target_link_libraries(${CEF_TARGET} PRIVATE PGloveAdblock PGloveFastPath libcef_lib libcef_dll_wrapper ${CEF_STANDARD_LIBS} bcrypt userenv ws2_32 advapi32 synchronization ntdll kernel32)
   add_dependencies(${CEF_TARGET} pglove_adblock_build pglove_fastpath_build)
   COPY_FILES("${CEF_TARGET}" "${CEF_BINARY_FILES}" "${CEF_BINARY_DIR}" "${CEF_TARGET_OUT_DIR}")
   COPY_FILES("${CEF_TARGET}" "${CEF_RESOURCE_FILES}" "${CEF_RESOURCE_DIR}" "${CEF_TARGET_OUT_DIR}")
