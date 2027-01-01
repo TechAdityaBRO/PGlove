@@ -54,6 +54,24 @@ jobs:
           python-version: "3.x"
       - name: Check browser UI JavaScript syntax
         run: node --check browser/ui/app.js
+      - name: Validate platform-aware browser UI assets
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          html = Path("browser/ui/index.html").read_text(encoding="utf-8")
+          app = Path("browser/ui/app.js").read_text(encoding="utf-8")
+          css = Path("browser/ui/platform.css").read_text(encoding="utf-8")
+          guide = Path("browser/ui/PLATFORM_DESIGN.md").read_text(encoding="utf-8")
+          assert 'href="platform.css"' in html, "platform.css is not linked from the start page"
+          for platform in ("windows", "macos", "linux"):
+              assert f'data-platform="{platform}"' in app or f'"{platform}"' in app
+              assert f'data-platform="{platform}"' in css or f'data-platform="{platform}"' in css
+              assert platform in guide.lower()
+          assert "prefers-reduced-motion" in css
+          assert "prefers-color-scheme" in css
+          assert "focus-visible" in css
+          print("Platform-aware UI assets and accessibility preferences validated.")
+          PY
       - name: Check Python runtime and memory tools
         run: |
           python -m py_compile browser/tools/validate_runtime.py browser/tools/verify_tor_proxy.py browser/tools/verify_tor_config.py browser/performance/memory_report.py
