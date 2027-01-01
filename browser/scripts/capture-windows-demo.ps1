@@ -37,7 +37,9 @@ public static class PGloveDemoWindow {
 "@
   [PGloveDemoWindow]::ShowWindow($browser.MainWindowHandle, 9) | Out-Null
   [PGloveDemoWindow]::SetForegroundWindow($browser.MainWindowHandle) | Out-Null
-  Start-Sleep -Seconds 6
+  Start-Sleep -Seconds 10
+  $browser.Refresh()
+  if ($browser.HasExited) { throw "PGlove exited before demo capture (code $($browser.ExitCode))." }
 
   choco install ffmpeg --no-progress -y
   $env:Path += ";C:\ProgramData\chocolatey\bin;C:\tools\ffmpeg\bin"
@@ -52,10 +54,16 @@ public static class PGloveDemoWindow {
   if ($LASTEXITCODE -ne 0 -or -not (Test-Path $screenshot)) {
     throw "Could not capture the PGlove desktop screenshot."
   }
+  if ((Get-Item $screenshot).Length -lt 10000) {
+    throw "Captured screenshot is unexpectedly small; refusing to publish a likely blank or failed capture."
+  }
 
   & $ffmpeg -hide_banner -loglevel error -y -f gdigrab -framerate 12 -i desktop -t 12 -vf "scale=1280:-2" -c:v libx264 -preset ultrafast -crf 30 -pix_fmt yuv420p -movflags +faststart $video
   if ($LASTEXITCODE -ne 0 -or -not (Test-Path $video)) {
     throw "Could not record the PGlove demo video."
+  }
+  if ((Get-Item $video).Length -lt 10000) {
+    throw "Captured video is unexpectedly small; refusing to publish a failed recording."
   }
 
   @"
