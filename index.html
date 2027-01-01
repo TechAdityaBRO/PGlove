@@ -1923,8 +1923,18 @@ footer a,.footer-links a{color:#1a73e8}
     var el = document.getElementById('loader');
     if (el && !el.classList.contains('done')) el.classList.add('done');
   }
-  window.addEventListener('load', function () { setTimeout(hideLoader, 550); });
-  setTimeout(hideLoader, 3500); // hard failsafe
+  // Do not keep the full-screen loader waiting for fonts, icons or other
+  // third-party resources. The document content is usable as soon as the DOM
+  // is ready; the load event and a short failsafe cover slower environments.
+  window.addEventListener('load', hideLoader, { once: true });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      setTimeout(hideLoader, 250);
+    }, { once: true });
+  } else {
+    setTimeout(hideLoader, 250);
+  }
+  setTimeout(hideLoader, 1800); // hard failsafe
 
   /* ---------- mobile nav ---------- */
   var toggle = document.getElementById('navToggle');
