@@ -25,6 +25,8 @@ def read_process_stat(path: Path) -> tuple[int, int] | None:
 
 
 def process_tree(root_pid: int, proc: Path = PROC) -> list[int]:
+    if root_pid <= 0:
+        raise RuntimeError("PID must be a positive integer")
     parents: dict[int, int] = {}
     try:
         entries = list(proc.iterdir())
@@ -41,19 +43,25 @@ def process_tree(root_pid: int, proc: Path = PROC) -> list[int]:
     if root_pid not in parents:
         raise RuntimeError(f"PID {root_pid} is not visible under {proc}")
 
-    selected = {root_pid}
-    changed = True
-    while changed:
-        changed = False
-        for pid, parent_pid in parents.items():
-            if parent_pid in selected and pid not in selected:
-                selected.add(pid)
-                changed = True
+    # Build an adjacency list once; avoid repeatedly scanning every process
+    # while walking large Chromium process trees.
+    children: dict[int, list[int]] = {}
+    for pid, parent_pid in parents.items():
+        children.setdefault(parent_pid, []).append(pid)
+
+    selected: set[int] = set()
+    pending = [root_pid]
+    while pending:
+        pid = pending.pop()
+        if pid in selected:
+            continue
+        selected.add(pid)
+        pending.extend(children.get(pid, ()))
     return sorted(selected)
 
 
-def memory_kib(pid: int, proc: Path = PROC) -> tuple[int, int]:
-    """Return (PSS KiB, RSS KiB), preferring smaps_rollup when available."""
+def memory_kib(pid: int, proc: Path = PROC) -> tuple[int | None, int | None]:
+    """Return (PSS KiB, RSS KiB); None values mean the process vanished or is unreadable."""
     base = proc / str(pid)
     values: dict[str, int] = {}
     for filename in ("smaps_rollup", "status"):
@@ -67,8 +75,10 @@ def memory_kib(pid: int, proc: Path = PROC) -> tuple[int, int]:
                 values[key.rstrip(":")] = int(value)
         if "Pss" in values and "VmRSS" in values:
             break
-    rss = values.get("VmRSS", 0)
+    rss = values.get("VmRSS")
     pss = values.get("Pss", rss)
+    if pss is None and rss is None:
+        return None, None
     return pss, rss
 
 
@@ -88,25 +98,36 @@ def main() -> int:
         print(f"memory report: {error}", file=sys.stderr)
         return 2
 
-    total_pss = sum(row["pss_kib"] for row in rows)
-    total_rss = sum(row["rss_kib"] for row in rows)
+    known_pss = [row["pss_kib"] for row in rows if row["pss_kib"] is not None]
+    known_rss = [row["rss_kib"] for row in rows if row["rss_kib"] is not None]
+    missing = [row["pid"] for row in rows if row["pss_kib"] is None and row["rss_kib"] is None]
+    total_pss = sum(known_pss)
+    total_rss = sum(known_rss)
     report = {
         "root_pid": args.pid,
         "process_count": len(rows),
+        "measured_process_count": len(rows) - len(missing),
+        "unmeasured_pids": missing,
+        "partial": bool(missing),
         "total_pss_kib": total_pss,
         "total_rss_kib": total_rss,
         "processes": rows,
-        "note": "PSS is preferred to reduce shared-library double counting; RSS is also reported.",
+        "note": "PSS is preferred to reduce shared-library double counting; totals are partial when a process exits or /proc denies access during sampling.",
     }
     if args.json:
         print(json.dumps(report, indent=2))
     else:
         print(f"PGlove process tree: {len(rows)} processes")
+        print(f"Measured processes: {report['measured_process_count']}")
         print(f"Total PSS: {total_pss / 1024:.1f} MiB")
         print(f"Total RSS: {total_rss / 1024:.1f} MiB")
+        if missing:
+            print("Warning: incomplete sample; unavailable PIDs: " + ", ".join(map(str, missing)))
         print("Per-process PSS (MiB):")
         for row in rows:
-            print(f"  {row['pid']}: {row['pss_kib'] / 1024:.1f}")
+            value = row["pss_kib"]
+            display = "unavailable" if value is None else f"{value / 1024:.1f}"
+            print(f"  {row['pid']}: {display}")
         print(report["note"])
     return 0
 
