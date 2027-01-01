@@ -28,6 +28,8 @@ def connect_via_socks5(host: str, port: int, target: str, target_port: int) -> s
     address = ipaddress.ip_address(host)
     if not isinstance(address, ipaddress.IPv4Address) or not address.is_loopback:
         raise ValueError("Refusing to connect to a non-loopback IPv4 SOCKS5 endpoint")
+    if not target or not 1 <= target_port <= 65535:
+        raise ValueError("SOCKS5 destination must have a hostname and valid TCP port")
 
     sock = socket.create_connection((host, port), timeout=15)
     sock.settimeout(20)
@@ -47,7 +49,9 @@ def connect_via_socks5(host: str, port: int, target: str, target_port: int) -> s
         )
         sock.sendall(request)
         reply = read_exact(sock, 4)
-        if reply[0] != 5 or reply[1] != 0:
+        if reply[0] != 5 or reply[2] != 0:
+            raise RuntimeError("SOCKS5 proxy returned an invalid reply header")
+        if reply[1] != 0:
             raise RuntimeError(f"SOCKS5 CONNECT failed with reply code {reply[1]}")
         if reply[3] == 1:
             read_exact(sock, 4)
