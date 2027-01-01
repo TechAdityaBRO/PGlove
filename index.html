@@ -1068,7 +1068,7 @@ footer a,.footer-links a{color:#1a73e8}
 <div class="scroll-progress" aria-hidden="true"><i id="sbar"></i></div>
 
 <div id="loader">
-  <img src="/logo.gif" alt="PGlove" class="loader-logo" width="120" height="120" onerror="this.src='/logo.png'">
+  <img src="/assets/pglove-mark.svg" alt="PGlove" class="loader-logo pg-loader-mark" width="120" height="120" onerror="this.src='/assets/pglove-mark.svg'">
   <div class="loader-text">PGlove</div>
   <div class="loader-bar"><span></span></div>
 </div>
@@ -1083,19 +1083,25 @@ footer a,.footer-links a{color:#1a73e8}
 <div class="spot" id="spot" aria-hidden="true"></div>
 
 <nav class="nav pg-nav" aria-label="Main navigation">
-  <a href="/" class="nav-brand"><img src="/logo.gif" alt="" width="36" height="36" class="brand-mark" onerror="this.src='/logo.png'"><span>PGlove<span class="pg-brand-dot">.</span></span></a>
+  <a href="/" class="nav-brand"><img src="/assets/pglove-mark.svg" alt="" width="36" height="36" class="brand-mark pg-brand-mark" onerror="this.src='/assets/pglove-mark.svg'"><span>PGlove<span class="pg-brand-dot">.</span></span></a>
   <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false"><i class="fas fa-bars"></i></button>
   <div class="nav-links" id="navLinks">
-    <a href="#experience" class="nav-top">The project</a>
+    <a href="#experience" class="nav-top">Overview</a>
     <a href="#features" class="nav-top">Features</a>
-    <a href="#code-work" class="nav-top">Code work</a>
-    <a href="/platforms.html" class="nav-top">Platforms</a>
-    <a href="/architecture.html" class="nav-top">How it works</a>
-    <a href="/security.html" class="nav-top">Security</a>
-    <a href="/releases.html" class="nav-top">Releases</a>
-    <a href="/performance.html" class="nav-top">Performance</a>
-    <a href="/docs.html" class="nav-top">Docs</a>
-    <a href="#ci-demo-gallery" class="nav-top">Live demo</a><a href="#download" class="nav-cta"><i class="fas fa-arrow-down"></i> Get PGlove</a>
+    <details class="pg-nav-menu">
+      <summary>Explore <span aria-hidden="true">⌄</span></summary>
+      <div class="pg-nav-panel">
+        <a href="/platforms.html"><span class="pg-nav-icon">01</span><span><b>Platforms</b><small>Desktop and Android</small></span></a>
+        <a href="/architecture.html"><span class="pg-nav-icon">02</span><span><b>How it works</b><small>Inside the browser</small></span></a>
+        <a href="/security.html"><span class="pg-nav-icon">03</span><span><b>Security</b><small>Design and limitations</small></span></a>
+        <a href="/performance.html"><span class="pg-nav-icon">04</span><span><b>Performance</b><small>Benchmarks and methods</small></span></a>
+        <a href="/docs.html"><span class="pg-nav-icon">05</span><span><b>Documentation</b><small>Guides and project notes</small></span></a>
+        <a href="/releases.html"><span class="pg-nav-icon">06</span><span><b>Releases</b><small>Builds and release status</small></span></a>
+      </div>
+    </details>
+    <a href="#code-work" class="nav-top">Development</a>
+    <a href="#ci-demo-gallery" class="nav-top">Demo</a>
+    <a href="#download" class="nav-cta"><i class="fas fa-arrow-down"></i> Get PGlove</a>
   </div>
 </nav>
 
@@ -1869,7 +1875,7 @@ footer a,.footer-links a{color:#1a73e8}
 <footer>
   <div class="panel-inner">
     <a href="/" class="nav-brand" style="justify-content:center;font-size:1.3rem">
-      <img src="/logo.gif" alt="PGlove" width="30" height="30" class="brand-mark" onerror="this.src='/logo.png'">
+      <img src="/assets/pglove-mark.svg" alt="PGlove" width="30" height="30" class="brand-mark" onerror="this.src='/assets/pglove-mark.svg'">
       <span>PGlove</span>
     </a>
 
