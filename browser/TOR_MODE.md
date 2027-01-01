@@ -45,10 +45,12 @@ pglove --tor --tor-socks=127.0.0.1:9150
 ```
 
 Only a loopback IPv4 endpoint is accepted. The browser configures a single
-SOCKS5 proxy without a direct-proxy fallback, blocks Chromium's ordinary local
-DNS lookups except for the loopback Tor endpoint, disables DNS prefetch and
-background networking, disables QUIC, and restricts WebRTC to proxied UDP
-handling. Chromium sends SOCKS5 destination hostnames to the proxy for
+SOCKS5 proxy without a direct-proxy fallback, blocks Chromium's ordinary local DNS lookups except for the loopback Tor
+endpoint, disables asynchronous DNS and the Chromium `DnsOverHttps` feature,
+disables DNS prefetch and background networking, disables QUIC, and restricts
+WebRTC to proxied UDP handling. The SOCKS5 CONNECT request uses the hostname
+address type, so the Tor daemon resolves the destination hostname rather than
+PGlove resolving it locally. Chromium sends SOCKS5 destination hostnames to the proxy for
 resolution. If Tor is not listening or cannot reach the
 network, web requests should fail rather than silently use the normal
 connection. The window title indicates that Tor proxy mode was requested; it
@@ -81,6 +83,8 @@ A SOCKS route alone does not make a user anonymous. Avoid mixing Tor and
 non-Tor profiles or signing into identifying accounts. Do not claim full
 anonymity or Tor Browser parity.
 
-The integration must be tested on each supported desktop OS, including DNS,
-IPv6, WebRTC, WebSocket, redirects, downloads and daemon shutdown/restart
+The source configuration is guarded by a static CI check, but that is not a
+packet-capture leak test. The integration must still be tested on each
+supported desktop OS with a real Tor daemon and packet capture, including DNS,
+DoH, IPv6, WebRTC, WebSocket, redirects, downloads and daemon shutdown/restart
 behavior before it is considered release-ready.

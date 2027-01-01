@@ -54,8 +54,10 @@ jobs:
         run: node --check browser/ui/app.js
       - name: Check Python runtime and memory tools
         run: |
-          python -m py_compile browser/tools/validate_runtime.py browser/tools/verify_tor_proxy.py browser/performance/memory_report.py
+          python -m py_compile browser/tools/validate_runtime.py browser/tools/verify_tor_proxy.py browser/tools/verify_tor_config.py browser/performance/memory_report.py
           python -m unittest browser.performance.test_score browser.performance.test_memory_report
+      - name: Guard Tor proxy, DNS and WebRTC configuration
+        run: python browser/tools/verify_tor_config.py
       - name: Check memory measurement shell launcher
         run: bash -n browser/scripts/measure-memory.sh
       - name: Validate desktop build workflow and CEF fetch helpers

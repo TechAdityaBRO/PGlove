@@ -378,7 +378,12 @@ void PGloveApp::OnBeforeCommandLineProcessing(
     // Tor SOCKS endpoint itself.
     command_line->AppendSwitchWithValue(
         "host-resolver-rules", "MAP * ~NOTFOUND, EXCLUDE 127.0.0.1");
+    // Prevent speculative and asynchronous local DNS paths and explicitly
+    // disable Secure DNS/DoH for this browser process. SOCKS5 receives the
+    // destination hostname and performs the remote lookup through Tor.
     command_line->AppendSwitch("dns-prefetch-disable");
+    command_line->AppendSwitch("disable-async-dns");
+    command_line->AppendSwitchWithValue("disable-features", "DnsOverHttps");
     command_line->AppendSwitch("disable-background-networking");
     command_line->AppendSwitch("disable-quic");
     command_line->AppendSwitchWithValue(
