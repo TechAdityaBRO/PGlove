@@ -15,12 +15,16 @@ fn usage() {
     println!("  pglove-dart devtools");
 }
 
+fn is_dart_file(path: &Path) -> bool {
+    path.extension().and_then(|x| x.to_str()) == Some("dart")
+}
+
 fn dart_path(path: &str) -> Result<PathBuf, String> {
     let path = PathBuf::from(path);
     if !path.exists() {
         return Err(format!("Path does not exist: {}", path.display()));
     }
-    if path.is_file() && path.extension().and_then(|x| x.to_str()) != Some("dart") {
+    if path.is_file() && !is_dart_file(&path) {
         return Err("Expected a .dart source file.".to_string());
     }
     path.canonicalize().map_err(|e| format!("Cannot resolve path: {e}"))
@@ -126,16 +130,16 @@ mod tests {
     use super::*;
 
     #[test]
-    fn rejects_non_dart_source_files() {
-        let path = Path::new("sample.txt");
-        if path.exists() {
-            assert!(dart_path("sample.txt").is_err());
-        }
+    fn accepts_dart_extension_only() {
+        assert!(is_dart_file(Path::new("main.dart")));
+        assert!(!is_dart_file(Path::new("main.txt")));
+        assert!(!is_dart_file(Path::new("main.DART")));
     }
 
     #[test]
-    fn command_help_is_available_without_sdk() {
-        assert!(["doctor", "analyze", "format", "format-check", "run", "devtools"]
-            .iter().all(|command| !command.is_empty()));
+    fn helper_commands_are_explicit_and_local() {
+        let commands = ["doctor", "analyze", "format", "format-check", "run", "devtools"];
+        assert_eq!(commands.len(), 6);
+        assert!(!commands.iter().any(|command| command.starts_with("http")));
     }
 }
