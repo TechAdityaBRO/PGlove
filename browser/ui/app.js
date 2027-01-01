@@ -2,7 +2,16 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const status = $("status");
-  const engineStatus = $("engine-status");\n\n  function detectPlatform() {\n    const platform = navigator.userAgentData?.platform || navigator.platform || "";\n    if (/mac|iphone|ipad/i.test(platform)) return "macos";\n    if (/win/i.test(platform)) return "windows";\n    if (/linux|x11/i.test(platform)) return "linux";\n    return "generic";\n  }\n  document.documentElement.dataset.platform = detectPlatform();
+  const engineStatus = $("engine-status");
+
+  function detectPlatform() {
+    const platform = navigator.userAgentData?.platform || navigator.platform || "";
+    if (/mac|iphone|ipad/i.test(platform)) return "macos";
+    if (/win/i.test(platform)) return "windows";
+    if (/linux|x11/i.test(platform)) return "linux";
+    return "generic";
+  }
+  document.documentElement.dataset.platform = detectPlatform();
 
   function normalizeDestination(value) {
     const input = value.trim();
