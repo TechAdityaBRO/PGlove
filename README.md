@@ -45,12 +45,7 @@ The latest published 2.x build is `v2.0.12`, marked as a prerelease. It has plat
 
 ## See PGlove in action
 
-The screenshot and short walkthrough below are captured by GitHub Actions after
-installing and launching the actual Windows x64 build. They are not mockups.
-
-![PGlove running in the Windows CI desktop](docs/media/pglove-demo.png)
-
-[Watch the real 12-second desktop walkthrough](docs/media/pglove-demo.mp4).
+A real desktop screenshot and walkthrough will appear here after the Windows installer successfully builds, installs and launches in CI. We do not publish placeholder screenshots.
 
 ## Download
 
