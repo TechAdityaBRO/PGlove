@@ -72,6 +72,10 @@ jobs:
           assert "focus-visible" in css
           print("Platform-aware UI assets and accessibility preferences validated.")
           PY
+      - name: Test native typed-navigation policy
+        run: |
+          c++ -std=c++20 -Wall -Wextra -Werror -I browser/engine/cef-host/src browser/tools/test_navigation_policy.cc -o "$RUNNER_TEMP/pglove-navigation-policy-test"
+          "$RUNNER_TEMP/pglove-navigation-policy-test"
       - name: Check Python runtime and memory tools
         run: |
           python -m py_compile browser/tools/validate_runtime.py browser/tools/verify_tor_proxy.py browser/tools/verify_tor_config.py browser/tools/test_verify_tor_proxy.py browser/performance/memory_report.py

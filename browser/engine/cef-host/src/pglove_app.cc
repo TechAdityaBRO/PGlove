@@ -1,5 +1,6 @@
 #include "pglove_app.h"
 #include "pglove_client.h"
+#include "navigation_policy.h"
 
 #include <cstddef>
 #include <string>
@@ -40,10 +41,8 @@ std::string DestinationFromInput(const CefString& input) {
   if (first == std::string::npos) return {};
   const auto last = value.find_last_not_of(" \t\r\n");
   value = value.substr(first, last - first + 1);
-  if (value.find("://") != std::string::npos ||
-      value.rfind("about:", 0) == 0) {
-    return value;
-  }
+  // Address-bar input is untrusted; reject executable and local-file schemes.
+  if (!pglove::navigation::IsSafeTypedDestination(value)) return {};
   if (value.find(' ') == std::string::npos &&
       value.find('.') != std::string::npos) {
     return "https://" + value;
@@ -408,7 +407,15 @@ void PGloveApp::OnContextInitialized() {
   CEF_REQUIRE_UI_THREAD();
   const auto command_line = CefCommandLine::GetGlobalCommandLine();
   std::string url = command_line->GetSwitchValue("url").ToString();
-  if (url.empty()) url = kDefaultUrl;
+  if (url.empty()) {
+    url = kDefaultUrl;
+  } else {
+    url = DestinationFromInput(url);
+    if (url.empty()) {
+      LOG(WARNING) << "Rejected unsafe startup URL; opening the default page.";
+      url = kDefaultUrl;
+    }
+  }
 
   const bool tor_enabled = command_line->HasSwitch("tor");
   CefBrowserSettings browser_settings;
