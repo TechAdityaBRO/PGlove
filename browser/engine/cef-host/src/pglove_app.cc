@@ -40,9 +40,36 @@ std::string DestinationFromInput(const CefString& input) {
   if (first == std::string::npos) return {};
   const auto last = value.find_last_not_of(" \t\r\n");
   value = value.substr(first, last - first + 1);
-  if (value.find("://") != std::string::npos ||
-      value.rfind("about:", 0) == 0) {
-    return value;
+  // Address-bar input is untrusted. Only permit normal web navigation and
+  // the single internal blank-page URL; never pass executable or local-file
+  // schemes from typed input to CEF.
+  if (value.find("://") != std::string::npos) {
+    const auto separator = value.find("://");
+    std::string scheme = value.substr(0, separator);
+    for (char& c : scheme) {
+      if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+    }
+    if (scheme == "http" || scheme == "https") return value;
+    return {};
+  }
+  if (value.rfind("about:", 0) == 0) {
+    return value == "about:blank" ? value : std::string{};
+  }
+  // Reject dangerous URI schemes instead of turning them into search terms.
+  std::string lowered = value;
+  for (char& c : lowered) {
+    if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+  }
+  if (lowered.rfind("javascript:", 0) == 0 ||
+      lowered.rfind("data:", 0) == 0 ||
+      lowered.rfind("file:", 0) == 0 ||
+      lowered.rfind("vbscript:", 0) == 0 ||
+      lowered.rfind("chrome:", 0) == 0 ||
+      lowered.rfind("devtools:", 0) == 0) {
+    return {};
+  }
+  for (unsigned char c : value) {
+    if (c < 0x20 || c == 0x7f) return {};
   }
   if (value.find(' ') == std::string::npos &&
       value.find('.') != std::string::npos) {
