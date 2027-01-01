@@ -83,3 +83,45 @@ jobs:
               sys.exit(1)
           print(f"Validated {len(pages)} HTML pages across the repository.")
           PY
+
+  browser-render-smoke:
+    name: Render website in Chromium (desktop and mobile)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Start local website server
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > "$RUNNER_TEMP/pglove-site.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/pglove-site.pid"
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/pglove-site.log"
+          exit 1
+
+      - name: Check visible homepage render and capture screenshots
+        run: node tools/site-render-smoke.mjs
+
+      - name: Upload desktop and mobile screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pglove-site-render-screenshots
+          path: artifacts/pglove-*.png
+          if-no-files-found: warn
+          retention-days: 14
