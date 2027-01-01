@@ -36,7 +36,7 @@ GitHub does not expose private stargazers through the public repository API, so 
 - [@AmmaTechPro](https://github.com/AmmaTechPro) — 1 contributions
 - [@anitagitub](https://github.com/anitagitub) — 1 contributions
 - [@cuteylaila](https://github.com/cuteylaila) — 2 contributions
-- [@TechAdityaBRO](https://github.com/TechAdityaBRO) — 419 contributions
+- [@TechAdityaBRO](https://github.com/TechAdityaBRO) — 462 contributions
 - [@TechDarshil](https://github.com/TechDarshil) — 1 contributions
 - [@TestAksGirl](https://github.com/TestAksGirl) — 3 contributions
 
