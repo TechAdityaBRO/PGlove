@@ -29,13 +29,11 @@ jobs:
           script: |
             const fs = require('fs');
             const { owner, repo } = context.repo;
-            const [stargazers, contributors] = await Promise.all([
-              github.paginate(github.rest.activity.listStargazersForRepo, {
-                owner, repo, per_page: 100
-              }),
-              github.paginate(github.rest.repos.listContributors, {
-                owner, repo, per_page: 100
-              })
+            const [repository, stargazers, contributors, forks] = await Promise.all([
+              github.rest.repos.get({ owner, repo }),
+              github.paginate(github.rest.activity.listStargazersForRepo, { owner, repo, per_page: 100 }),
+              github.paginate(github.rest.repos.listContributors, { owner, repo, per_page: 100 }),
+              github.paginate(github.rest.repos.listForks, { owner, repo, per_page: 100, sort: 'newest' })
             ]);
 
             const publicStars = stargazers
@@ -44,71 +42,131 @@ jobs:
             const humanContributors = contributors
               .filter(user => user.login && user.type !== 'Bot')
               .sort((a, b) => a.login.localeCompare(b.login));
+            const forkOwners = forks
+              .filter(fork => fork.owner?.login && fork.owner.type !== 'Bot')
+              .sort((a, b) => a.owner.login.localeCompare(b.owner.login));
 
-            const lines = [
-              '# PGlove community',
-              '',
-              'Generated automatically from GitHub public repository data on ' + new Date().toISOString().slice(0, 10) + '.',
-              '',
-              '**' + publicStars.length + ' public stargazers** · **' + humanContributors.length + ' contributors**',
-              '',
-              'GitHub does not expose private stargazers through the public repository API, so private stars cannot be listed here. Bot accounts and anonymous commits are omitted from the contributor list.',
-              '',
-              '## Public stargazers',
-              '',
-              ...(publicStars.length
-                ? publicStars.map(user => '- [@' + user.login + '](' + user.html_url + ')')
-                : ['_No public stargazers are currently returned by GitHub._']),
-              '',
-              '## Contributors',
-              '',
-              ...(humanContributors.length
-                ? humanContributors.map(user => '- [@' + user.login + '](' + user.html_url + ') — ' + user.contributions + ' contributions')
-                : ['_No named contributors are currently returned by GitHub._']),
-              '',
-              'Live sources: [stargazers](https://github.com/' + owner + '/' + repo + '/stargazers) · [contributors](https://github.com/' + owner + '/' + repo + '/graphs/contributors)',
-              ''
-            ];
-            fs.writeFileSync('COMMUNITY.md', lines.join('\n'), 'utf8');
+            const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => ({
+              '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[ch]);
+            const avatarGallery = (users, getProfile, getAvatar, getTitle) => users.map(item => {
+              const profile = escapeHtml(getProfile(item));
+              const avatar = escapeHtml(getAvatar(item));
+              const title = escapeHtml(getTitle(item));
+              return '<a href="' + profile + '" title="' + title + '"><img src="' + avatar +
+                '" width="56" height="56" alt="' + title +
+                '" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>';
+            }).join('\n');
 
-            
-            const avatarGallery = (users) => users.map(user =>
-              '<a href="' + user.html_url + '" title="@' + user.login + '">' +
-              '<img src="' + user.avatar_url + '" width="48" height="48" alt="@' + user.login + '" style="border-radius:50%;object-fit:cover;vertical-align:middle" /></a>'
-            ).join(' ');
+            const starGallery = avatarGallery(
+              publicStars, user => user.html_url, user => user.avatar_url, user => '@' + user.login
+            );
+            const forkGallery = avatarGallery(
+              forkOwners, fork => fork.html_url, fork => fork.owner.avatar_url,
+              fork => 'Fork by @' + fork.owner.login
+            );
+            const contributorGallery = avatarGallery(
+              humanContributors, user => user.html_url, user => user.avatar_url, user => '@' + user.login
+            );
 
-            const roster = [
-              '<!-- PGlove community roster: start -->',
-              '### ⭐ Public stargazers (' + publicStars.length + ')',
+            const starCount = repository.data.stargazers_count;
+            const starLabel = starCount + ' stars (' + publicStars.length + ' public profiles available)';
+            const readmeRoster = [
+              '### ⭐ Stargazers — ' + starLabel,
               '',
-              avatarGallery(publicStars),
+              starGallery || '_No public stargazer profiles are available through the GitHub API._',
               '',
-              ...(publicStars.length
-                ? publicStars.map(user => '- [@' + user.login + '](' + user.html_url + ')')
-                : ['_No public stargazers are currently returned by GitHub._']),
+              '[View stargazers](https://github.com/' + owner + '/' + repo + '/stargazers).',
+              '',
+              '### 🍴 Fork owners (' + forkOwners.length + ')',
+              '',
+              forkGallery || '_No public forks are currently listed._',
+              '',
+              ...(forkOwners.length ? forkOwners.map(fork =>
+                '- [@' + fork.owner.login + '](' + fork.owner.html_url + ') — [their PGlove fork](' + fork.html_url + ')'
+              ) : ['_No public forks are currently listed._']),
+              '',
+              '[Explore all forks](https://github.com/' + owner + '/' + repo + '/forks).',
               '',
               '### 💻 Contributors (' + humanContributors.length + ')',
               '',
-              avatarGallery(humanContributors),
+              contributorGallery || '_No named contributors are currently listed._',
               '',
-              ...(humanContributors.length
-                ? humanContributors.map(user => '- [@' + user.login + '](' + user.html_url + ') — ' + user.contributions + ' contributions')
-                : ['_No named contributors are currently returned by GitHub._']),
-              '<!-- PGlove community roster: end -->'
+              ...(humanContributors.length ? humanContributors.map(user =>
+                '- [@' + user.login + '](' + user.html_url + ') — ' + user.contributions +
+                  (user.contributions === 1 ? ' contribution' : ' contributions')
+              ) : ['_No named contributors are currently listed._']),
+              '',
+              '[View contribution activity](https://github.com/' + owner + '/' + repo + '/graphs/contributors).'
             ].join('\n');
 
-            for (const path of ['README.md', 'CONTRIBUTING.md']) {
-              const document = fs.readFileSync(path, 'utf8');
-              const startMarker = '<!-- PGlove community roster: start -->';
-              const endMarker = '<!-- PGlove community roster: end -->';
-              const startIndex = document.indexOf(startMarker);
-              const endIndex = document.indexOf(endMarker);
-              if (startIndex < 0 || endIndex < startIndex) {
-                throw new Error('Community roster markers missing from ' + path);
-              }
-              const updated = document.slice(0, startIndex) + roster + document.slice(endIndex + endMarker.length);
-              fs.writeFileSync(path, updated, 'utf8');
+            const readmePath = 'README.md';
+            const readme = fs.readFileSync(readmePath, 'utf8');
+            const startMarker = '<!-- PGlove community roster: start -->';
+            const endMarker = '<!-- PGlove community roster: end -->';
+            const readmeStart = readme.indexOf(startMarker);
+            const readmeEnd = readme.indexOf(endMarker);
+            if (readmeStart < 0 || readmeEnd < readmeStart) {
+              throw new Error('README community roster markers are missing or out of order.');
             }
+            fs.writeFileSync(readmePath,
+              readme.slice(0, readmeStart + startMarker.length) + '\n' +
+              readmeRoster + '\n' + readme.slice(readmeEnd), 'utf8');
+
+            const contributorRoster = [
+              '### 💻 Contributors (' + humanContributors.length + ')',
+              '',
+              contributorGallery || '_No named contributors are currently listed._',
+              '',
+              ...(humanContributors.length ? humanContributors.map(user =>
+                '- [@' + user.login + '](' + user.html_url + ') — ' + user.contributions +
+                  (user.contributions === 1 ? ' contribution' : ' contributions')
+              ) : ['_No named contributors are currently listed._'])
+            ].join('\n');
+            const contributingPath = 'CONTRIBUTING.md';
+            const contributing = fs.readFileSync(contributingPath, 'utf8');
+            const contributorStart = contributing.indexOf(startMarker);
+            const contributorEnd = contributing.indexOf(endMarker);
+            if (contributorStart < 0 || contributorEnd < contributorStart) {
+              throw new Error('CONTRIBUTING.md contributor roster markers are missing or out of order.');
+            }
+            fs.writeFileSync(contributingPath,
+              contributing.slice(0, contributorStart + startMarker.length) + '\n' +
+              contributorRoster + '\n' + contributing.slice(contributorEnd), 'utf8');
+
+            const community = [
+              '# PGlove community',
+              '',
+              'Generated automatically from GitHub repository data on ' + new Date().toISOString().slice(0, 10) + '.',
+              '',
+              '**' + starCount + ' stars** · **' + publicStars.length + ' public stargazer profiles** · **' +
+                forkOwners.length + ' forks** · **' + humanContributors.length + ' contributors**',
+              '',
+              'GitHub may count stars whose account identities are not returned by the stargazer API. The star total is shown separately from the number of public profiles available. Bot accounts are omitted from galleries.',
+              '',
+              '## Public stargazers',
+              '',
+              ...(publicStars.length ? publicStars.map(user => '- [@' + user.login + '](' + user.html_url + ')') :
+                ['_No public stargazer profiles are available through the GitHub API._']),
+              '',
+              '## Forks',
+              '',
+              ...(forkOwners.length ? forkOwners.map(fork =>
+                '- [@' + fork.owner.login + '](' + fork.owner.html_url + ') — [PGlove fork](' + fork.html_url + ')'
+              ) : ['_No public forks are currently listed._']),
+              '',
+              '## Contributors',
+              '',
+              ...(humanContributors.length ? humanContributors.map(user =>
+                '- [@' + user.login + '](' + user.html_url + ') — ' + user.contributions +
+                  (user.contributions === 1 ? ' contribution' : ' contributions')
+              ) : ['_No named contributors are currently listed._']),
+              '',
+              'Live sources: [stargazers](https://github.com/' + owner + '/' + repo + '/stargazers) · [forks](https://github.com/' +
+                owner + '/' + repo + '/forks) · [contributors](https://github.com/' + owner + '/' + repo + '/graphs/contributors)',
+              ''
+            ].join('\n');
+            fs.writeFileSync('COMMUNITY.md', community, 'utf8');
       - name: Commit refreshed community credits
         shell: bash
         run: |
