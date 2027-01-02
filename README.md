@@ -145,6 +145,62 @@ Contributions, bug reports and focused feature proposals are welcome.
 
 Community participation follows the [Code of Conduct](CODE_OF_CONDUCT.md). See [COMMUNITY.md](COMMUNITY.md) for community information.
 
+
+## Community
+
+A big thank-you to everyone who stars, forks, and contributes to PGlove. These are public GitHub profile photos; select an avatar to visit that person's profile.
+
+### ⭐ Public stargazers (21)
+
+<a href="https://github.com/aditechsudo" title="@aditechsudo"><img src="https://avatars.githubusercontent.com/u/370591390?v=4" width="56" height="56" alt="@aditechsudo" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/AmmaTechPro" title="@AmmaTechPro"><img src="https://avatars.githubusercontent.com/u/270946712?v=4" width="56" height="56" alt="@AmmaTechPro" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/anitagitub" title="@anitagitub"><img src="https://avatars.githubusercontent.com/u/307964613?v=4" width="56" height="56" alt="@anitagitub" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/BRO-GANG" title="@BRO-GANG"><img src="https://avatars.githubusercontent.com/u/263923585?v=4" width="56" height="56" alt="@BRO-GANG" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/Cr4shOv3rrid3" title="@Cr4shOv3rrid3"><img src="https://avatars.githubusercontent.com/u/20394927?v=4" width="56" height="56" alt="@Cr4shOv3rrid3" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/cuteylaila" title="@cuteylaila"><img src="https://avatars.githubusercontent.com/u/371055547?v=4" width="56" height="56" alt="@cuteylaila" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/fullstackivanhzz" title="@fullstackivanhzz"><img src="https://avatars.githubusercontent.com/u/336279201?v=4" width="56" height="56" alt="@fullstackivanhzz" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/heyongjun666" title="@heyongjun666"><img src="https://avatars.githubusercontent.com/u/130472181?v=4" width="56" height="56" alt="@heyongjun666" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/khalilgharbaoui" title="@khalilgharbaoui"><img src="https://avatars.githubusercontent.com/u/8024057?v=4" width="56" height="56" alt="@khalilgharbaoui" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/Musiker15" title="@Musiker15"><img src="https://avatars.githubusercontent.com/u/49867381?v=4" width="56" height="56" alt="@Musiker15" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/nguyenxuanhai-arch" title="@nguyenxuanhai-arch"><img src="https://avatars.githubusercontent.com/u/149055727?v=4" width="56" height="56" alt="@nguyenxuanhai-arch" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/ninamaprotech-maker" title="@ninamaprotech-maker"><img src="https://avatars.githubusercontent.com/u/325234494?v=4" width="56" height="56" alt="@ninamaprotech-maker" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/nullbyte89" title="@nullbyte89"><img src="https://avatars.githubusercontent.com/u/272588952?v=4" width="56" height="56" alt="@nullbyte89" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/Pranjall-Gupta" title="@Pranjall-Gupta"><img src="https://avatars.githubusercontent.com/u/174760024?v=4" width="56" height="56" alt="@Pranjall-Gupta" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/RamyAkin" title="@RamyAkin"><img src="https://avatars.githubusercontent.com/u/141675045?v=4" width="56" height="56" alt="@RamyAkin" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/sameershaik22" title="@sameershaik22"><img src="https://avatars.githubusercontent.com/u/202689126?v=4" width="56" height="56" alt="@sameershaik22" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/TechAdityaBRO" title="@TechAdityaBRO"><img src="https://avatars.githubusercontent.com/u/273487397?v=4" width="56" height="56" alt="@TechAdityaBRO" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/TechDarshil" title="@TechDarshil"><img src="https://avatars.githubusercontent.com/u/348293253?v=4" width="56" height="56" alt="@TechDarshil" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/TestAksGirl" title="@TestAksGirl"><img src="https://avatars.githubusercontent.com/u/361854183?v=4" width="56" height="56" alt="@TestAksGirl" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/ukgabi" title="@ukgabi"><img src="https://avatars.githubusercontent.com/u/358408808?v=4" width="56" height="56" alt="@ukgabi" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/wintopye" title="@wintopye"><img src="https://avatars.githubusercontent.com/u/260358617?v=4" width="56" height="56" alt="@wintopye" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+
+[View all public stargazers](https://github.com/TechAdityaBRO/PGlove/stargazers). Private stargazers are not publicly enumerable through GitHub's API.
+
+### 🍴 Fork owners (7)
+
+<a href="https://github.com/cuteylaila" title="@cuteylaila"><img src="https://avatars.githubusercontent.com/u/371055547?v=4" width="56" height="56" alt="@cuteylaila" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/AmmaTechPro" title="@AmmaTechPro"><img src="https://avatars.githubusercontent.com/u/270946712?v=4" width="56" height="56" alt="@AmmaTechPro" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/anitagitub" title="@anitagitub"><img src="https://avatars.githubusercontent.com/u/307964613?v=4" width="56" height="56" alt="@anitagitub" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/aditechsudo" title="@aditechsudo"><img src="https://avatars.githubusercontent.com/u/370591390?v=4" width="56" height="56" alt="@aditechsudo" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/TestAksGirl" title="@TestAksGirl"><img src="https://avatars.githubusercontent.com/u/361854183?v=4" width="56" height="56" alt="@TestAksGirl" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/TechDarshil" title="@TechDarshil"><img src="https://avatars.githubusercontent.com/u/348293253?v=4" width="56" height="56" alt="@TechDarshil" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/ninamaprotech-maker" title="@ninamaprotech-maker"><img src="https://avatars.githubusercontent.com/u/325234494?v=4" width="56" height="56" alt="@ninamaprotech-maker" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+
+[Explore PGlove forks](https://github.com/TechAdityaBRO/PGlove/forks).
+
+### 💻 Contributors (7)
+
+<a href="https://github.com/TechAdityaBRO" title="@TechAdityaBRO"><img src="https://avatars.githubusercontent.com/u/273487397?v=4" width="56" height="56" alt="@TechAdityaBRO" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/aditechsudo" title="@aditechsudo"><img src="https://avatars.githubusercontent.com/u/370591390?v=4" width="56" height="56" alt="@aditechsudo" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/TestAksGirl" title="@TestAksGirl"><img src="https://avatars.githubusercontent.com/u/361854183?v=4" width="56" height="56" alt="@TestAksGirl" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/cuteylaila" title="@cuteylaila"><img src="https://avatars.githubusercontent.com/u/371055547?v=4" width="56" height="56" alt="@cuteylaila" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/AmmaTechPro" title="@AmmaTechPro"><img src="https://avatars.githubusercontent.com/u/270946712?v=4" width="56" height="56" alt="@AmmaTechPro" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/anitagitub" title="@anitagitub"><img src="https://avatars.githubusercontent.com/u/307964613?v=4" width="56" height="56" alt="@anitagitub" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+<a href="https://github.com/TechDarshil" title="@TechDarshil"><img src="https://avatars.githubusercontent.com/u/348293253?v=4" width="56" height="56" alt="@TechDarshil" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
+
+[View contribution activity](https://github.com/TechAdityaBRO/PGlove/graphs/contributors).
+
+
 ## Links
 
 - [PGlove website](https://pglove.jo3.org/)
