@@ -79,7 +79,6 @@ class PGloveAdblockRequestHandler final : public CefResourceRequestHandler {
     const int decision = pglove_adblock_should_block(
         url.c_str(), source_url.c_str(), resource_type.c_str(), method.c_str());
 
-    // Unsupported or malformed contexts fail open for site compatibility.
     return decision == 1 ? RV_CANCEL : RV_CONTINUE;
   }
 
@@ -88,6 +87,11 @@ class PGloveAdblockRequestHandler final : public CefResourceRequestHandler {
   IMPLEMENT_REFCOUNTING(PGloveAdblockRequestHandler);
 };
 }  // namespace
+
+void PGloveClient::SetTitleChangeCallback(TitleChangeCallback callback) {
+  CEF_REQUIRE_UI_THREAD();
+  title_change_callback_ = std::move(callback);
+}
 
 CefRefPtr<CefResourceRequestHandler> PGloveClient::GetResourceRequestHandler(
     CefRefPtr<CefBrowser> browser,
@@ -109,8 +113,10 @@ CefRefPtr<CefResourceRequestHandler> PGloveClient::GetResourceRequestHandler(
 
 void PGloveClient::OnTitleChange(CefRefPtr<CefBrowser> browser,
                                  const CefString& title) {
-  (void)browser;
-  (void)title;
+  CEF_REQUIRE_UI_THREAD();
+  if (browser && title_change_callback_) {
+    title_change_callback_(browser->GetIdentifier(), title);
+  }
 }
 
 void PGloveClient::OnAfterCreated(CefRefPtr<CefBrowser> browser) {
