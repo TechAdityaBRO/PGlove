@@ -34,4 +34,19 @@ inline bool IsSafeTypedDestination(const std::string& value) {
   return true;
 }
 
+ 
+// Convert a validated address-bar value into a navigable web destination.
+// Search text is intentionally left to the caller's search handling.
+inline std::string NormalizeWebDestination(const std::string& value) {
+  if (!IsSafeTypedDestination(value)) return {};
+  if (value == "about:blank" || value.find("://") != std::string::npos) {
+    return value;
+  }
+  if (value.find(' ') == std::string::npos &&
+      value.find('.') != std::string::npos) {
+    return "https://" + value;
+  }
+  return {};
+}
+
 }  // namespace pglove::navigation

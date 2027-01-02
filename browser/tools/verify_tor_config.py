@@ -23,6 +23,7 @@ REQUIRED = (
     'AppendSwitch("disable-background-networking")',
     'AppendSwitch("disable-quic")',
     '"webrtc-ip-handling-policy", "disable_non_proxied_udp"',
+    '"PGlove — SOCKS5 proxy (Tor unverified)"',
     'AppendSwitch("force-webrtc-ip-handling-policy")',
 )
 
@@ -33,6 +34,9 @@ def main() -> int:
         print("Tor configuration is missing required protections:", file=sys.stderr)
         for item in missing:
             print(f"  - {item}", file=sys.stderr)
+        return 1
+    if "Tor via SOCKS5" in source:
+        print("Misleading verified-Tor UI label found.", file=sys.stderr)
         return 1
     if "direct://" in source.lower():
         print("Unexpected explicit DIRECT proxy fallback found.", file=sys.stderr)
