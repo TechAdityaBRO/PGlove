@@ -1,10 +1,10 @@
 # PGlove community
 
-Generated automatically from GitHub public repository data on 2027-01-01.
+Generated automatically from GitHub repository data; the scheduled workflow refreshes this page and the README galleries.
 
-**21 public stargazers** · **7 contributors**
+**22 stars** · **21 public stargazer profiles currently listed** · **7 forks** · **7 contributors**
 
-GitHub does not expose private stargazers through the public repository API, so private stars cannot be listed here. Bot accounts and anonymous commits are omitted from the contributor list.
+GitHub's star total can include accounts whose identities are not available through the stargazer listing. The README displays the repository's total star count separately from the number of public profile photos available.
 
 ## Public stargazers
 
@@ -30,14 +30,26 @@ GitHub does not expose private stargazers through the public repository API, so 
 - [@ukgabi](https://github.com/ukgabi)
 - [@wintopye](https://github.com/wintopye)
 
+## Forks
+
+- [@cuteylaila](https://github.com/cuteylaila) — [PGlove fork](https://github.com/cuteylaila/PGlove)
+- [@AmmaTechPro](https://github.com/AmmaTechPro) — PGlove fork (linked from the live fork list)
+- [@anitagitub](https://github.com/anitagitub) — PGlove fork (linked from the live fork list)
+- [@aditechsudo](https://github.com/aditechsudo) — PGlove fork (linked from the live fork list)
+- [@TestAksGirl](https://github.com/TestAksGirl) — PGlove fork (linked from the live fork list)
+- [@TechDarshil](https://github.com/TechDarshil) — PGlove fork (linked from the live fork list)
+- [@ninamaprotech-maker](https://github.com/ninamaprotech-maker) — PGlove fork (linked from the live fork list)
+
+[View all PGlove forks](https://github.com/TechAdityaBRO/PGlove/forks).
+
 ## Contributors
 
 - [@aditechsudo](https://github.com/aditechsudo) — 5 contributions
-- [@AmmaTechPro](https://github.com/AmmaTechPro) — 1 contributions
-- [@anitagitub](https://github.com/anitagitub) — 1 contributions
+- [@AmmaTechPro](https://github.com/AmmaTechPro) — 1 contribution
+- [@anitagitub](https://github.com/anitagitub) — 1 contribution
 - [@cuteylaila](https://github.com/cuteylaila) — 2 contributions
-- [@TechAdityaBRO](https://github.com/TechAdityaBRO) — 462 contributions
-- [@TechDarshil](https://github.com/TechDarshil) — 1 contributions
+- [@TechAdityaBRO](https://github.com/TechAdityaBRO) — 539 contributions
+- [@TechDarshil](https://github.com/TechDarshil) — 1 contribution
 - [@TestAksGirl](https://github.com/TestAksGirl) — 3 contributions
 
-Live sources: [stargazers](https://github.com/TechAdityaBRO/PGlove/stargazers) · [contributors](https://github.com/TechAdityaBRO/PGlove/graphs/contributors)
+Live sources: [stargazers](https://github.com/TechAdityaBRO/PGlove/stargazers) · [forks](https://github.com/TechAdityaBRO/PGlove/forks) · [contributors](https://github.com/TechAdityaBRO/PGlove/graphs/contributors)

@@ -150,7 +150,8 @@ Community participation follows the [Code of Conduct](CODE_OF_CONDUCT.md). See [
 
 A big thank-you to everyone who stars, forks, and contributes to PGlove. These are public GitHub profile photos; select an avatar to visit that person's profile.
 
-### ⭐ Public stargazers (21)
+<!-- PGlove community roster: start -->
+### ⭐ Stargazers — 22 stars (21 public profiles available)
 
 <a href="https://github.com/aditechsudo" title="@aditechsudo"><img src="https://avatars.githubusercontent.com/u/370591390?v=4" width="56" height="56" alt="@aditechsudo" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
 <a href="https://github.com/AmmaTechPro" title="@AmmaTechPro"><img src="https://avatars.githubusercontent.com/u/270946712?v=4" width="56" height="56" alt="@AmmaTechPro" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
@@ -186,6 +187,9 @@ A big thank-you to everyone who stars, forks, and contributes to PGlove. These a
 <a href="https://github.com/TechDarshil" title="@TechDarshil"><img src="https://avatars.githubusercontent.com/u/348293253?v=4" width="56" height="56" alt="@TechDarshil" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
 <a href="https://github.com/ninamaprotech-maker" title="@ninamaprotech-maker"><img src="https://avatars.githubusercontent.com/u/325234494?v=4" width="56" height="56" alt="@ninamaprotech-maker" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
 
+
+
+Featured community fork: [cuteylaila/PGlove](https://github.com/cuteylaila/PGlove).
 [Explore PGlove forks](https://github.com/TechAdityaBRO/PGlove/forks).
 
 ### 💻 Contributors (7)
@@ -200,6 +204,7 @@ A big thank-you to everyone who stars, forks, and contributes to PGlove. These a
 
 [View contribution activity](https://github.com/TechAdityaBRO/PGlove/graphs/contributors).
 
+<!-- PGlove community roster: end -->
 
 ## Links
 
