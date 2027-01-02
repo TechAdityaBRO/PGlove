@@ -28,7 +28,8 @@ std::string ResourceTypeName(CefRequest::ResourceType type) {
     case RT_SUB_FRAME: return "subdocument";
     case RT_STYLESHEET: return "stylesheet";
     case RT_SCRIPT: return "script";
-    case RT_IMAGE: return "image";
+    case RT_IMAGE:
+    case RT_FAVICON: return "image";
     case RT_FONT_RESOURCE: return "font";
     case RT_OBJECT: return "object";
     case RT_MEDIA: return "media";
@@ -40,7 +41,6 @@ std::string ResourceTypeName(CefRequest::ResourceType type) {
     case RT_CSP_REPORT: return "csp";
     case RT_PLUGIN_RESOURCE: return "object";
     case RT_PREFETCH:
-    case RT_FAVICON:
     case RT_SUB_RESOURCE:
     default: return "other";
   }
@@ -67,12 +67,20 @@ class PGloveAdblockRequestHandler final : public CefResourceRequestHandler {
       return RV_CONTINUE;
     }
 
+    // Prefer Chromium's explicit initiator, then the originating frame, then
+    // the first-party cookie context. Referrers can be intentionally stripped
+    // and are not a reliable substitute for request-origin attribution.
     std::string source_url = request_initiator_;
     if (source_url.empty() && frame) source_url = frame->GetURL().ToString();
-    if (source_url.empty()) source_url = request->GetReferrerURL().ToString();
-    if (source_url.empty()) source_url = request->GetFirstPartyForCookies().ToString();
-    if (source_url.empty()) source_url = url;
-    if (source_url.size() > 16 * 1024) return RV_CONTINUE;
+    if (source_url.empty()) {
+      source_url = request->GetFirstPartyForCookies().ToString();
+    }
+
+    // Never invent a first-party source by using the destination URL itself:
+    // that can change third-party filter decisions. Unknown context fails open.
+    if (source_url.empty() || source_url.size() > 16 * 1024) {
+      return RV_CONTINUE;
+    }
 
     const std::string resource_type = ResourceTypeName(request->GetResourceType());
     const std::string method = request->GetMethod().ToString();
