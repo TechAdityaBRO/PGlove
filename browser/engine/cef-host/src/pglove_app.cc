@@ -41,7 +41,6 @@ std::string DestinationFromInput(const CefString& input) {
   if (first == std::string::npos) return {};
   const auto last = value.find_last_not_of(" \t\r\n");
   value = value.substr(first, last - first + 1);
-  // Address-bar input is untrusted; reject executable and local-file schemes.
   if (!pglove::navigation::IsSafeTypedDestination(value)) return {};
   if (value.find(' ') == std::string::npos &&
       value.find('.') != std::string::npos) {
@@ -95,7 +94,7 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
 
     Tab first_tab;
     first_tab.view = browser_view;
-    first_tab.button = CefLabelButton::CreateLabelButton(this, "Tab 1");
+    first_tab.button = CefLabelButton::CreateLabelButton(this, "New tab");
     first_tab.close_button = CefLabelButton::CreateLabelButton(this, "×");
     first_tab.button->SetBackgroundColor(0xFF287BFF);
     first_tab.close_button->SetBackgroundColor(0xFF123E7A);
@@ -151,6 +150,11 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
 
   void OnWindowCreated(CefRefPtr<CefWindow> window) override {
     window_ = window;
+    CefRefPtr<PGloveWindowDelegate> self(this);
+    client_->SetTitleChangeCallback(
+        [self](int browser_id, const CefString& title) {
+          self->UpdateTabTitle(browser_id, title);
+        });
     window->SetTitle(tor_enabled_ ? "PGlove — Tor via SOCKS5" : "PGlove");
     window->AddChildView(tab_strip_);
     window->AddChildView(toolbar_);
@@ -169,6 +173,7 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
   }
 
   void OnWindowDestroyed(CefRefPtr<CefWindow> window) override {
+    client_->SetTitleChangeCallback(nullptr);
     window_ = nullptr;
     active_view_ = nullptr;
     content_ = nullptr;
@@ -180,8 +185,6 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
   bool CanClose(CefRefPtr<CefWindow> window) override {
     CEF_REQUIRE_UI_THREAD();
     bool all_browsers_can_close = true;
-    // Ask every tab to close. Checking only the active tab can leave hidden
-    // renderers alive after the native window disappears.
     for (const auto& tab : tabs_) {
       const auto browser = tab.view ? tab.view->GetBrowser() : nullptr;
       if (browser && !browser->GetHost()->TryCloseBrowser()) {
@@ -243,6 +246,27 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
     CefRefPtr<CefButton> close_button;
   };
 
+  void UpdateTabTitle(int browser_id, const CefString& title) {
+    CEF_REQUIRE_UI_THREAD();
+    std::string label = title.ToString();
+    if (label.empty()) label = "New tab";
+    constexpr std::size_t kMaxTabTitleLength = 48;
+    if (label.size() > kMaxTabTitleLength) {
+      label.resize(kMaxTabTitleLength - 3);
+      label += "...";
+    }
+
+    for (const auto& tab : tabs_) {
+      const auto browser = tab.view ? tab.view->GetBrowser() : nullptr;
+      if (!browser || browser->GetIdentifier() != browser_id) continue;
+      tab.button->SetText(label);
+      if (tab.view == active_view_ && window_) {
+        window_->SetTitle("PGlove — " + label);
+      }
+      return;
+    }
+  }
+
   void CreateTab(const std::string& url) {
     CefRefPtr<CefBrowserView> view = CefBrowserView::CreateBrowserView(
         client_, url, browser_settings_, nullptr, nullptr, view_delegate_);
@@ -250,10 +274,9 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
       LOG(ERROR) << "Failed to create a PGlove tab.";
       return;
     }
-    const std::string label = "Tab " + std::to_string(next_tab_id_++);
     Tab tab;
     tab.view = view;
-    tab.button = CefLabelButton::CreateLabelButton(this, label);
+    tab.button = CefLabelButton::CreateLabelButton(this, "New tab");
     tab.close_button = CefLabelButton::CreateLabelButton(this, "×");
     tab.button->SetBackgroundColor(0xFF123E7A);
     tab.close_button->SetBackgroundColor(0xFF123E7A);
@@ -265,34 +288,23 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
 
   void CloseTab(std::size_t index) {
     if (index >= tabs_.size()) return;
-
-    // Keep one usable tab in the window. Create its replacement before
-    // removing the final tab so the browser window never becomes empty.
-    if (tabs_.size() == 1) {
-      CreateTab(kHomeUrl);
-    }
-
+    if (tabs_.size() == 1) CreateTab(kHomeUrl);
     if (index >= tabs_.size()) return;
+
     Tab closing_tab = tabs_[index];
     const bool was_active = closing_tab.view == active_view_;
-
     if (was_active && content_) {
       content_->RemoveChildView(closing_tab.view);
       active_view_ = nullptr;
     }
-
     if (tab_strip_) {
       tab_strip_->RemoveChildView(closing_tab.button);
       tab_strip_->RemoveChildView(closing_tab.close_button);
     }
-
     tabs_.erase(tabs_.begin() + static_cast<std::ptrdiff_t>(index));
 
-    // Close the underlying CEF browser, not just its Views wrapper.
     const auto browser = closing_tab.view ? closing_tab.view->GetBrowser() : nullptr;
-    if (browser) {
-      browser->GetHost()->CloseBrowser(true);
-    }
+    if (browser) browser->GetHost()->CloseBrowser(true);
 
     if (was_active && !tabs_.empty()) {
       const std::size_t next_index = index < tabs_.size() ? index : tabs_.size() - 1;
@@ -302,32 +314,29 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
   }
 
   void UpdateTabStyles() {
-    for (std::size_t i = 0; i < tabs_.size(); ++i) {
-      const bool selected = tabs_[i].view == active_view_;
-      tabs_[i].button->SetBackgroundColor(
-          selected ? 0xFF287BFF : 0xFF123E7A);
+    for (const auto& tab : tabs_) {
+      const bool selected = tab.view == active_view_;
+      tab.button->SetBackgroundColor(selected ? 0xFF287BFF : 0xFF123E7A);
     }
   }
 
   void SwitchToTab(std::size_t index) {
     if (index >= tabs_.size() || tabs_[index].view == active_view_) return;
-
-    // Hidden tabs keep their page state, but Chromium can throttle their
-    // background rendering and related work instead of treating every tab as
-    // an actively visible page.
     if (active_view_) {
       const auto previous_browser = active_view_->GetBrowser();
       if (previous_browser) previous_browser->GetHost()->WasHidden(true);
       content_->RemoveChildView(active_view_);
     }
-
     active_view_ = tabs_[index].view;
     const auto next_browser = active_view_ ? active_view_->GetBrowser() : nullptr;
     if (next_browser) next_browser->GetHost()->WasHidden(false);
-
     UpdateTabStyles();
     content_->AddChildView(active_view_);
     if (content_layout_) content_layout_->SetFlexForView(active_view_, 1);
+    if (next_browser) {
+      const std::string title = next_browser->GetMainFrame()->GetURL().ToString();
+      window_->SetTitle(title.empty() ? "PGlove" : "PGlove — " + title);
+    }
   }
 
   CefRefPtr<CefWindow> window_;
@@ -349,7 +358,6 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
   CefRefPtr<CefTextfield> address_;
   CefRefPtr<CefButton> go_;
   std::vector<Tab> tabs_;
-  std::size_t next_tab_id_ = 2;
 
   IMPLEMENT_REFCOUNTING(PGloveWindowDelegate);
 };
@@ -367,19 +375,10 @@ void PGloveApp::OnBeforeCommandLineProcessing(
                  << "using a closed local endpoint to prevent direct fallback.";
       endpoint = "127.0.0.1:1";
     }
-    // A single SOCKS5 proxy is configured with no DIRECT fallback. If the
-    // local Tor daemon is unavailable, network requests fail instead of
-    // silently leaving through the user's normal connection.
     command_line->AppendSwitchWithValue("proxy-server", "socks5://" + endpoint);
     command_line->AppendSwitchWithValue("proxy-bypass-list", "<-loopback>");
-    // SOCKS5 resolves destination hostnames at the proxy. Block Chromium's
-    // unrelated local DNS lookups while allowing resolution of the local
-    // Tor SOCKS endpoint itself.
     command_line->AppendSwitchWithValue(
         "host-resolver-rules", "MAP * ~NOTFOUND, EXCLUDE 127.0.0.1");
-    // Prevent speculative and asynchronous local DNS paths and explicitly
-    // disable Secure DNS/DoH for this browser process. SOCKS5 receives the
-    // destination hostname and performs the remote lookup through Tor.
     command_line->AppendSwitch("dns-prefetch-disable");
     command_line->AppendSwitch("disable-async-dns");
     command_line->AppendSwitchWithValue("disable-features", "DnsOverHttps");
@@ -392,8 +391,6 @@ void PGloveApp::OnBeforeCommandLineProcessing(
               << endpoint;
   }
 #if defined(__linux__)
-  // Prefer the native Wayland backend in Hyprland/GNOME/KDE sessions when the
-  // pinned CEF build provides it; Chromium can fall back to X11/XWayland.
   if (!command_line->HasSwitch("ozone-platform") &&
       !command_line->HasSwitch("ozone-platform-hint")) {
     command_line->AppendSwitchWithValue("ozone-platform-hint", "auto");
