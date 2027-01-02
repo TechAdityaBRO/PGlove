@@ -150,6 +150,7 @@ Community participation follows the [Code of Conduct](CODE_OF_CONDUCT.md). See [
 
 A big thank-you to everyone who stars, forks, and contributes to PGlove. These are public GitHub profile photos; select an avatar to visit that person's profile.
 
+<!-- PGlove community roster: start -->
 ### ⭐ Public stargazers (21)
 
 <a href="https://github.com/aditechsudo" title="@aditechsudo"><img src="https://avatars.githubusercontent.com/u/370591390?v=4" width="56" height="56" alt="@aditechsudo" style="border-radius:50%;object-fit:cover;vertical-align:middle;margin:4px" /></a>
@@ -200,6 +201,7 @@ A big thank-you to everyone who stars, forks, and contributes to PGlove. These a
 
 [View contribution activity](https://github.com/TechAdityaBRO/PGlove/graphs/contributors).
 
+<!-- PGlove community roster: end -->
 
 ## Links
 
