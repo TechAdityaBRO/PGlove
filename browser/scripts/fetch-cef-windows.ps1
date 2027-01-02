@@ -11,15 +11,30 @@ if ($expected -notmatch '^[A-Fa-f0-9]{40}$') { throw "Pinned Windows CEF SHA-1 i
 
 $baseUrl = "https://cef-builds.spotifycdn.com"
 $name = "cef_binary_${version}_windows64.tar.bz2"
-$downloadDir = Join-Path $env:RUNNER_TEMP "pglove-cef"
+$downloadDir = Join-Path $repoRoot "build/deps/cef-download"
 New-Item -ItemType Directory -Force $downloadDir | Out-Null
 $archive = Join-Path $downloadDir $name
 $url = "$baseUrl/$name"
 
-Write-Host "Downloading official CEF $version for Windows x64."
-Invoke-WebRequest -Uri $url -OutFile $archive
+# Reuse only a complete archive that matches the repository's pinned digest.
+if (Test-Path $archive) {
+    $cached = (Get-FileHash $archive -Algorithm SHA1).Hash.ToLowerInvariant()
+    if ($cached -ne $expected.ToLowerInvariant()) {
+        Write-Host "Cached CEF archive failed SHA-1; removing it."
+        Remove-Item $archive -Force
+    } else {
+        Write-Host "Reusing SHA-1-verified CEF archive from Actions cache."
+    }
+}
+if (-not (Test-Path $archive)) {
+    Write-Host "Downloading official CEF $version for Windows x64."
+    & curl.exe --fail --location --retry 6 --retry-all-errors --retry-delay 3 --connect-timeout 30 --continue-at - --output $archive $url
+    if ($LASTEXITCODE -ne 0) { throw "CEF download failed with curl exit code $LASTEXITCODE." }
+}
+
 $sidecarPath = "$archive.sha1"
-Invoke-WebRequest -Uri "$url.sha1" -OutFile $sidecarPath
+& curl.exe --fail --location --retry 5 --retry-all-errors --retry-delay 2 --connect-timeout 30 --output $sidecarPath "$url.sha1"
+if ($LASTEXITCODE -ne 0) { throw "CEF SHA-1 sidecar download failed with curl exit code $LASTEXITCODE." }
 $sidecar = [System.IO.File]::ReadAllText($sidecarPath).Trim()
 if ($sidecar -notmatch '^[A-Fa-f0-9]{40}(?:\s|$)') { throw "Official CEF SHA-1 sidecar is malformed." }
 if ($sidecar.Substring(0, 40).ToLowerInvariant() -ne $expected.ToLowerInvariant()) {
@@ -29,9 +44,17 @@ $actual = (Get-FileHash $archive -Algorithm SHA1).Hash.ToLowerInvariant()
 if ($actual -ne $expected.ToLowerInvariant()) { throw "CEF archive SHA-1 mismatch." }
 
 $extractDir = Join-Path $downloadDir "extracted"
-New-Item -ItemType Directory -Force $extractDir | Out-Null
-tar -xjf $archive -C $extractDir
-$root = Get-ChildItem $extractDir -Directory | Select-Object -First 1
+$root = $null
+if (Test-Path $extractDir) {
+    $root = Get-ChildItem $extractDir -Directory | Select-Object -First 1
+}
+if (-not $root -or -not (Test-Path (Join-Path $root.FullName "include/cef_app.h"))) {
+    if (Test-Path $extractDir) { Remove-Item $extractDir -Recurse -Force }
+    New-Item -ItemType Directory -Force $extractDir | Out-Null
+    tar -xjf $archive -C $extractDir
+    if ($LASTEXITCODE -ne 0) { throw "CEF archive extraction failed with exit code $LASTEXITCODE." }
+    $root = Get-ChildItem $extractDir -Directory | Select-Object -First 1
+}
 if (-not $root -or -not (Test-Path (Join-Path $root.FullName "include/cef_app.h"))) {
     throw "Invalid CEF archive: include/cef_app.h is missing."
 }
