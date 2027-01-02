@@ -48,19 +48,20 @@ pub struct FilterEngine {
 impl FilterEngine {
     /// Compile caller-supplied filter lists into an immutable matching engine.
     pub fn from_filter_lists(lists: &[&str]) -> Result<Self, FilterError> {
-        let mut set = FilterSet::new(false);
-        let mut total_bytes = 0usize;
-
-        for list in lists {
+        let total_bytes = lists.iter().try_fold(0usize, |total, list| {
             if list.len() > MAX_FILTER_LIST_BYTES {
                 return Err(FilterError::FilterListTooLarge);
             }
-            total_bytes = total_bytes
+            total
                 .checked_add(list.len())
-                .ok_or(FilterError::FilterListTooLarge)?;
-            if total_bytes > MAX_TOTAL_FILTER_LIST_BYTES {
-                return Err(FilterError::FilterListTooLarge);
-            }
+                .filter(|size| *size <= MAX_TOTAL_FILTER_LIST_BYTES)
+                .ok_or(FilterError::FilterListTooLarge)
+        })?;
+
+        // Validate the complete input before parsing any list, so an oversized
+        // aggregate is rejected without partially compiling earlier entries.
+        let mut set = FilterSet::new(false);
+        for list in lists {
             set.add_filter_list((*list).to_owned(), ParseOptions::default());
         }
 
