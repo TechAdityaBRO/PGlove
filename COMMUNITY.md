@@ -1,10 +1,10 @@
 # PGlove community
 
-Generated automatically from GitHub repository data; the scheduled workflow refreshes this page and the README galleries.
+Generated automatically from GitHub repository data on 2027-01-02.
 
-**22 stars** · **21 public stargazer profiles currently listed** · **7 forks** · **7 contributors**
+**22 stars** · **22 public stargazer profiles** · **7 forks** · **7 contributors**
 
-GitHub's star total can include accounts whose identities are not available through the stargazer listing. The README displays the repository's total star count separately from the number of public profile photos available.
+GitHub may count stars whose account identities are not returned by the stargazer API. The star total is shown separately from the number of public profiles available. Bot accounts are omitted from galleries.
 
 ## Public stargazers
 
@@ -28,19 +28,18 @@ GitHub's star total can include accounts whose identities are not available thro
 - [@TechDarshil](https://github.com/TechDarshil)
 - [@TestAksGirl](https://github.com/TestAksGirl)
 - [@ukgabi](https://github.com/ukgabi)
+- [@w4deve](https://github.com/w4deve)
 - [@wintopye](https://github.com/wintopye)
 
 ## Forks
 
+- [@aditechsudo](https://github.com/aditechsudo) — [PGlove fork](https://github.com/aditechsudo/PGlove)
+- [@AmmaTechPro](https://github.com/AmmaTechPro) — [PGlove fork](https://github.com/AmmaTechPro/PGlove)
+- [@anitagitub](https://github.com/anitagitub) — [PGlove fork](https://github.com/anitagitub/PGlove)
 - [@cuteylaila](https://github.com/cuteylaila) — [PGlove fork](https://github.com/cuteylaila/PGlove)
-- [@AmmaTechPro](https://github.com/AmmaTechPro) — PGlove fork (linked from the live fork list)
-- [@anitagitub](https://github.com/anitagitub) — PGlove fork (linked from the live fork list)
-- [@aditechsudo](https://github.com/aditechsudo) — PGlove fork (linked from the live fork list)
-- [@TestAksGirl](https://github.com/TestAksGirl) — PGlove fork (linked from the live fork list)
-- [@TechDarshil](https://github.com/TechDarshil) — PGlove fork (linked from the live fork list)
-- [@ninamaprotech-maker](https://github.com/ninamaprotech-maker) — PGlove fork (linked from the live fork list)
-
-[View all PGlove forks](https://github.com/TechAdityaBRO/PGlove/forks).
+- [@ninamaprotech-maker](https://github.com/ninamaprotech-maker) — [PGlove fork](https://github.com/ninamaprotech-maker/PGlove)
+- [@TechDarshil](https://github.com/TechDarshil) — [PGlove fork](https://github.com/TechDarshil/PGlove)
+- [@TestAksGirl](https://github.com/TestAksGirl) — [PGlove fork](https://github.com/TestAksGirl/PGlove)
 
 ## Contributors
 
