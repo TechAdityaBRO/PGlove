@@ -55,6 +55,18 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - name: Restore verified CEF download cache
+        uses: actions/cache@v4
+        with:
+          path: build/deps/cef-download
+          key: ${{ runner.os }}-pglove-cef-${{ hashFiles('browser/engine/cef-host/CEF_VERSION.txt') }}
+      - name: Restore native CEF build cache
+        uses: actions/cache@v4
+        with:
+          path: build/cef-host
+          key: ${{ runner.os }}-pglove-cef-build-${{ hashFiles('browser/engine/cef-host/CMakeLists.txt', 'browser/engine/cef-host/CEF_VERSION.txt') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-pglove-cef-build-${{ hashFiles('browser/engine/cef-host/CMakeLists.txt', 'browser/engine/cef-host/CEF_VERSION.txt') }}-
       - uses: mlugg/setup-zig@v2
         with:
           version: 0.14.1
@@ -143,6 +155,18 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - name: Restore verified CEF download cache
+        uses: actions/cache@v4
+        with:
+          path: build/deps/cef-download
+          key: ${{ runner.os }}-pglove-cef-${{ hashFiles('browser/engine/cef-host/CEF_VERSION.txt') }}
+      - name: Restore native CEF build cache
+        uses: actions/cache@v4
+        with:
+          path: build/cef-host
+          key: ${{ runner.os }}-pglove-cef-build-${{ hashFiles('browser/engine/cef-host/CMakeLists.txt', 'browser/engine/cef-host/CEF_VERSION.txt') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-pglove-cef-build-${{ hashFiles('browser/engine/cef-host/CMakeLists.txt', 'browser/engine/cef-host/CEF_VERSION.txt') }}-
       - uses: mlugg/setup-zig@v2
         with:
           version: 0.14.1
@@ -227,6 +251,18 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - name: Restore verified CEF download cache
+        uses: actions/cache@v4
+        with:
+          path: build/deps/cef-download
+          key: ${{ runner.os }}-pglove-cef-${{ hashFiles('browser/engine/cef-host/CEF_VERSION.txt') }}
+      - name: Restore native CEF build cache
+        uses: actions/cache@v4
+        with:
+          path: build/cef-host
+          key: ${{ runner.os }}-pglove-cef-build-${{ hashFiles('browser/engine/cef-host/CMakeLists.txt', 'browser/engine/cef-host/CEF_VERSION.txt') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-pglove-cef-build-${{ hashFiles('browser/engine/cef-host/CMakeLists.txt', 'browser/engine/cef-host/CEF_VERSION.txt') }}-
       - uses: mlugg/setup-zig@v2
         with:
           version: 0.14.1
