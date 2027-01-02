@@ -41,11 +41,10 @@ std::string DestinationFromInput(const CefString& input) {
   if (first == std::string::npos) return {};
   const auto last = value.find_last_not_of(" \t\r\n");
   value = value.substr(first, last - first + 1);
+  const std::string web_destination =
+      pglove::navigation::NormalizeWebDestination(value);
+  if (!web_destination.empty()) return web_destination;
   if (!pglove::navigation::IsSafeTypedDestination(value)) return {};
-  if (value.find(' ') == std::string::npos &&
-      value.find('.') != std::string::npos) {
-    return "https://" + value;
-  }
   std::string encoded;
   for (unsigned char c : value) {
     if (c == ' ') {
@@ -155,7 +154,7 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
         [self](int browser_id, const CefString& title) {
           self->UpdateTabTitle(browser_id, title);
         });
-    window->SetTitle(tor_enabled_ ? "PGlove — Tor via SOCKS5" : "PGlove");
+    window->SetTitle(tor_enabled_ ? "PGlove — SOCKS5 proxy (Tor unverified)" : "PGlove");
     window->AddChildView(tab_strip_);
     window->AddChildView(toolbar_);
     window->AddChildView(content_);
@@ -261,7 +260,7 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
       if (!browser || browser->GetIdentifier() != browser_id) continue;
       tab.button->SetText(label);
       if (tab.view == active_view_ && window_) {
-        window_->SetTitle("PGlove — " + label);
+        window_->SetTitle(tor_enabled_ ? "PGlove — " + label + " — SOCKS5 proxy (Tor unverified)" : "PGlove — " + label);
       }
       return;
     }
@@ -335,7 +334,7 @@ class PGloveWindowDelegate final : public CefWindowDelegate,
     if (content_layout_) content_layout_->SetFlexForView(active_view_, 1);
     if (next_browser) {
       const std::string title = next_browser->GetMainFrame()->GetURL().ToString();
-      window_->SetTitle(title.empty() ? "PGlove" : "PGlove — " + title);
+      window_->SetTitle(tor_enabled_ ? (title.empty() ? "PGlove — SOCKS5 proxy (Tor unverified)" : "PGlove — " + title + " — SOCKS5 proxy (Tor unverified)") : (title.empty() ? "PGlove" : "PGlove — " + title));
     }
   }
 
