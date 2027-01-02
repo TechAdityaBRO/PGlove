@@ -20,6 +20,14 @@ engine with a genuinely thread-safe design. A positive match cancels the
 request; unsupported or malformed contexts fail open to preserve browser
 compatibility.
 
+CEF favicons are classified as `image` requests so that image-specific filter
+rules apply consistently. For source attribution, PGlove prefers CEF's request
+initiator, then the originating frame URL, then the first-party cookie URL.
+It does not use the referrer as a substitute (referrers may be stripped by
+policy), and it never substitutes the destination URL for missing source
+context. If no trustworthy source context is available, the request is allowed
+rather than being incorrectly treated as first-party.
+
 ## Default rules and limitations
 
 `default-filter-list.txt` is a small PGlove-maintained bootstrap list of
@@ -28,6 +36,10 @@ a comprehensive filter subscription and does not provide Brave Shields parity.
 Remote list downloads, integrity-checked updates, cosmetic filtering, scriptlets,
 redirect resources, per-site exceptions, visible block counts, and Android
 WebView integration are not implemented.
+
+The wrapper limits each supplied filter list to 4 MiB and the aggregate input
+to 16 MiB before compilation. This bounds memory pressure from callers that
+supply multiple lists; it does not implement a subscription or update manager.
 
 Do not advertise comprehensive ad blocking until maintained lists and
 end-to-end tests have been added. A request that cannot be classified is

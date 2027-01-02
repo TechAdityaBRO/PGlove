@@ -12,6 +12,7 @@ use std::ffi::CStr;
 use std::os::raw::c_char;
 
 const MAX_FILTER_LIST_BYTES: usize = 4 * 1024 * 1024;
+const MAX_TOTAL_FILTER_LIST_BYTES: usize = 16 * 1024 * 1024;
 const MAX_URL_BYTES: usize = 16 * 1024;
 
 const REQUEST_TYPES: &[&str] = &[
@@ -48,9 +49,16 @@ impl FilterEngine {
     /// Compile caller-supplied filter lists into an immutable matching engine.
     pub fn from_filter_lists(lists: &[&str]) -> Result<Self, FilterError> {
         let mut set = FilterSet::new(false);
+        let mut total_bytes = 0usize;
 
         for list in lists {
             if list.len() > MAX_FILTER_LIST_BYTES {
+                return Err(FilterError::FilterListTooLarge);
+            }
+            total_bytes = total_bytes
+                .checked_add(list.len())
+                .ok_or(FilterError::FilterListTooLarge)?;
+            if total_bytes > MAX_TOTAL_FILTER_LIST_BYTES {
                 return Err(FilterError::FilterListTooLarge);
             }
             set.add_filter_list((*list).to_owned(), ParseOptions::default());
@@ -170,6 +178,28 @@ mod tests {
     }
 
     #[test]
+    fn accepts_image_requests_for_favicons_and_images() {
+        let engine = FilterEngine::from_filter_lists(&["||ads.example^$image"]).unwrap();
+        assert!(engine
+            .should_block(
+                "https://ads.example/favicon.ico",
+                "https://news.example/",
+                "image",
+                "GET",
+            )
+            .unwrap());
+    }
+
+    #[test]
+    fn rejects_missing_source_context() {
+        let engine = FilterEngine::from_filter_lists(&[TEST_FILTERS]).unwrap();
+        assert_eq!(
+            engine.should_block("https://ads.example/a.js", "", "script", "GET"),
+            Err(FilterError::UnsupportedScheme)
+        );
+    }
+
+    #[test]
     fn rejects_non_web_schemes() {
         let engine = FilterEngine::from_filter_lists(&[TEST_FILTERS]).unwrap();
         assert_eq!(
@@ -197,6 +227,15 @@ mod tests {
         let too_large = "x".repeat(MAX_FILTER_LIST_BYTES + 1);
         assert_eq!(
             FilterEngine::from_filter_lists(&[&too_large]).err(),
+            Some(FilterError::FilterListTooLarge)
+        );
+    }
+
+    #[test]
+    fn rejects_aggregate_filter_lists_over_limit() {
+        let list = "x".repeat(MAX_FILTER_LIST_BYTES);
+        assert_eq!(
+            FilterEngine::from_filter_lists(&[&list, &list, &list, &list, "x"]).err(),
             Some(FilterError::FilterListTooLarge)
         );
     }
